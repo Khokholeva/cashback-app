@@ -20,7 +20,7 @@ namespace cashback_infrastructure.DB
             _bankCardRepository = bankCardRepository;
         }
 
-        private async Task<IShopEntity> ReadFromDB(SqliteDataReader reader)
+        private async Task<IShopEntity> ReadFromDBAsync(SqliteDataReader reader)
         {
             var id = reader.GetInt32(0);
             var name = reader.GetString(1);
@@ -105,7 +105,7 @@ namespace cashback_infrastructure.DB
                 using (var reader = await cmd.ExecuteReaderAsync())
                 {
                     if (await reader.ReadAsync())
-                        return await ReadFromDB(reader);
+                        return await ReadFromDBAsync(reader);
 
                     throw new KeyNotFoundException(
                         $"ID {id} не нашлось в базе Shops!");
@@ -126,7 +126,7 @@ namespace cashback_infrastructure.DB
                 using (var reader = await cmd.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
-                        yield return await ReadFromDB(reader);
+                        yield return await ReadFromDBAsync(reader);
                 }
             }
         }

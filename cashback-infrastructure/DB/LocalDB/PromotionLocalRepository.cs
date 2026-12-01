@@ -1,4 +1,5 @@
 ﻿
+using System.Globalization;
 using cashback_domain.Entities;
 using cashback_domain.Enums;
 using Microsoft.Data.Sqlite;
@@ -144,7 +145,7 @@ namespace cashback_infrastructure.DB
 
                 cmd.Parameters.AddWithValue(
                     "$valid_until",
-                    DateTime.Now);
+                    (object?)entity.ValidUntil?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
 
                 cmd.Parameters.AddWithValue(
                     "$shop_id",

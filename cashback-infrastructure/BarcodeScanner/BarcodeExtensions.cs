@@ -14,12 +14,13 @@ namespace cashback_infrastructure
 
         public static BarcodeFormat ToBarcodeFormat(this string stringFormat)
         {
-            stringToBarcodeType = typeof(BarcodeFormat)
-            .GetFields()
-            .Where(field => field.IsLiteral)
-            .ToDictionary(
-                field => field.Name.ToLower(),
-                field => (BarcodeFormat)field.GetRawConstantValue());
+            if (stringToBarcodeType is null)
+                stringToBarcodeType = typeof(BarcodeFormat)
+                .GetFields()
+                .Where(field => field.IsLiteral)
+                .ToDictionary(
+                    field => field.Name.ToLower(),
+                    field => (BarcodeFormat)field.GetRawConstantValue());
 
 
             return stringToBarcodeType.TryGetValue(stringFormat.ToLower(), out var fmt)

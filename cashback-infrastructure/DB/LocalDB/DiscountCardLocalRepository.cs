@@ -30,12 +30,13 @@ namespace cashback_infrastructure.DB
             await cmd.ExecuteNonQueryAsync();
         }
 
-        private IDiscountCardEntity ReadFromDB(SqliteDataReader reader)
+        private async Task<IDiscountCardEntity> ReadFromDBAsync(SqliteDataReader reader)
         {
             var id = reader.GetInt32(0);
             var barcodeValue = reader.IsDBNull(1) ? null : reader.GetString(1);
             var barcodeTypeName = reader.IsDBNull(2) ? null : reader.GetString(2);
             var shopId = reader.GetInt32(3);
+            var notificationDate = reader.IsDBNull(4) ? null : reader.GetString(4);
 
             var barcode = barcodeValue is null || barcodeTypeName is null
                 ? null
@@ -49,9 +50,9 @@ namespace cashback_infrastructure.DB
 
             return new DiscountCardEntityFromDB(
                 barcode,
-                _shopRepository.FindByIDAsync(shopId).GetAwaiter().GetResult(),
+                await _shopRepository.FindByIDAsync(shopId),
                 DateTime.TryParse(
-                    reader.GetString(4),
+                    notificationDate,
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind,
                     out var res) ? res : null,
@@ -76,7 +77,7 @@ namespace cashback_infrastructure.DB
 
             using var reader = await cmd.ExecuteReaderAsync();
             if (await reader.ReadAsync())
-                return ReadFromDB(reader);
+                return await ReadFromDBAsync(reader);
 
             throw new KeyNotFoundException($"ID {id} не нашлось в базе DiscountCards!");
         }
@@ -92,7 +93,7 @@ namespace cashback_infrastructure.DB
 
             using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
-                yield return ReadFromDB(reader);
+                yield return await ReadFromDBAsync(reader);
         }
 
         protected override string GetTableCreationCommand()
@@ -145,7 +146,7 @@ namespace cashback_infrastructure.DB
             cmd.Parameters.AddWithValue("$barcode_value", barcodeValue);
             cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
             cmd.Parameters.AddWithValue("$shop_id", entity.Shop.Id);
-            cmd.Parameters.AddWithValue("$not", DateTime.Now);
+            cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
             cmd.Parameters.AddWithValue("$name", entity.Name);
 
@@ -169,7 +170,7 @@ namespace cashback_infrastructure.DB
             using var reader = await cmd.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
-                yield return ReadFromDB(reader);
+                yield return await ReadFromDBAsync(reader);
         }
     }
 

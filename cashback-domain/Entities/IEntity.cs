@@ -2,7 +2,7 @@
 {
     public interface IEntity<TID>
     {
-        public TID? Id { get; init; }
+        public TID? Id { get; }
     }
 
     public static class EntityExtensions

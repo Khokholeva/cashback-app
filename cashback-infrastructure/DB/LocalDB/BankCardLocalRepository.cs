@@ -1,4 +1,5 @@
 ﻿
+using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
@@ -28,7 +29,7 @@ namespace cashback_infrastructure.DB
             }
         }
 
-        private IBankCardEntity ReadFromDB(SqliteDataReader reader)
+        private async Task<IBankCardEntity> ReadFromDBAsync(SqliteDataReader reader)
         {
             var id = reader.GetInt32(0);
             var mcc_categories = reader.IsDBNull(1) ? new Dictionary<int, int>() :
@@ -55,12 +56,12 @@ namespace cashback_infrastructure.DB
 
             return new BankCardEntityFromDB(
                 mcc_categories,
-                _bankRepo.FindByIDAsync(bankId).GetAwaiter().GetResult(),
+                await _bankRepo.FindByIDAsync(bankId),
                 additional,
                 cardLimit,
                 lastDigits,
                 expires,
-                DateTime.TryParse(notificationDate, out var res) ? res : null,
+                DateTime.TryParse(notificationDate, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var res) ? res : null,
                 id,
                 backgroundColor,
                 name);
@@ -80,7 +81,7 @@ namespace cashback_infrastructure.DB
                 using (var reader = await cmd.ExecuteReaderAsync())
                 {
                     if (await reader.ReadAsync())
-                        return ReadFromDB(reader);
+                        return await ReadFromDBAsync(reader);
 
                     throw new KeyNotFoundException($"ID {id} не нашлось в базе BankCards!");
                 }
@@ -98,7 +99,7 @@ namespace cashback_infrastructure.DB
                 using (var reader = await cmd.ExecuteReaderAsync())
                 {
                     while (await reader.ReadAsync())
-                        yield return ReadFromDB(reader);
+                        yield return await ReadFromDBAsync(reader);
                 }
             }
         }
@@ -150,7 +151,7 @@ namespace cashback_infrastructure.DB
                 cmd.Parameters.AddWithValue("$mcc", mccString.Length > 0 ? mccString : DBNull.Value);
                 cmd.Parameters.AddWithValue("$bid", entity.Bank.Id);
                 cmd.Parameters.AddWithValue("$add", (object?)entity.AdditionalInfo ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("$not", DateTime.Now.ToString());
+                cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$last", (object?)entity.LastDigits ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$exp", (object?)entity.Expires ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("$card_limit", (object?)entity.Limit ?? DBNull.Value);

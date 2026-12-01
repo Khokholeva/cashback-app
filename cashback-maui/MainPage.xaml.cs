@@ -12,15 +12,24 @@ public partial class MainPage : ContentPage
     private readonly DiscountsView _discountsView;
     private readonly MenuView _menuView;
 
-    public MainPage()
+    public MainPage(
+        Func<ContentView, IContentManager> createContentManager,
+        CashbacksView cashbacksView,
+        DiscountsView discountsView,
+        MenuView menuView)
     {
         InitializeComponent();
+
+        // Присваиваем внедренные объекты
+        _cashbacksView = cashbacksView;
+        _discountsView = discountsView;
+        _menuView = menuView;
 
         _cashbacksView = new CashbacksView();
         _discountsView = new DiscountsView();
         _menuView = new MenuView();
 
-        _contentManager = new ContentManager(ContentHost);
+        _contentManager = createContentManager(ContentHost);
 
         _contentManager.NavigationChanged += OnNavigationChanged;
 

@@ -1,4 +1,5 @@
 ﻿
+using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
@@ -58,17 +59,16 @@ namespace cashback_infrastructure.DB
                 ? null
                 : reader.GetString(4);
 
-            var priceGotAt = DateTime.TryParse(
-                priceGotAtString,
-                out var date)
-                    ? date
-                    : DateTime.MinValue;
 
             return new ProductTrackerEntityFromDB(
                 name,
                 additional,
                 pricesAtShops,
-                priceGotAt,
+                DateTime.TryParse(
+                priceGotAtString,
+                out var date)
+                    ? date
+                    : null,
                 id
             );
         }
@@ -173,7 +173,7 @@ namespace cashback_infrastructure.DB
 
                 cmd.Parameters.AddWithValue(
                     "$price_got_at",
-                    DateTime.Now);
+                    (object?)entity.PriceGotAt?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
 
                 await cmd.ExecuteNonQueryAsync();
             }
@@ -186,7 +186,7 @@ namespace cashback_infrastructure.DB
             string name,
             string additionalInfo,
             Dictionary<int, (int Price, string URL)> pricesAtShops,
-            DateTime priceGotAt,
+            DateTime? priceGotAt,
             int? id)
         {
             Name = name;
