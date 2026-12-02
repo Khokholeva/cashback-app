@@ -2,7 +2,9 @@
 
 using cashback_domain.Entities;
 using cashback_infrastructure.DB;
+using Microsoft.Data.Sqlite;
 using Moq;
+
 
 [TestFixture]
 public class BankCardRepoTests
@@ -10,19 +12,21 @@ public class BankCardRepoTests
     IBankLocalRepository bankRepo;
     BankCardLocalRepository cardRepo;
 
-    [SetUp]
-    //не знаю как сделать без создания реальных бд
-    public void Setup()
+    string dbPath;
+
+    [OneTimeSetUp]
+    public void OneTimeSetup()
     {
         //создаем фейковую дб банков
         var bankRepoMock = new Mock<IBankLocalRepository>();
-        //bankRepoMock.Setup(b => b.FindByIDAsync(0)).Returns(null);
         bankRepo = bankRepoMock.Object;
 
+        //путь к тестовой дб
+        dbPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "test_card_db.sqlite");
+        
         //инициализируем тестовую дб
         cardRepo = new BankCardLocalRepository(bankRepo);
-        cardRepo.InitializeDBAsync("test_card_db").GetAwaiter().GetResult();
-
+        cardRepo.InitializeDBAsync(dbPath).GetAwaiter().GetResult();
     }
 
     [Test]
@@ -44,7 +48,7 @@ public class BankCardRepoTests
     }
 
     [Test]
-    public async Task CanAddAndFind()
+    public async Task CanAddAndFindInGetAll()
     {
         
         var cardMock = new Mock<IBankCardEntity>();
@@ -55,6 +59,14 @@ public class BankCardRepoTests
         await cardRepo.SaveAsync(cardMock.Object);
         var resNames = await cardRepo.GetAllEntriesAsync().Select(c => c.Name).ToListAsync();
         Assert.That(resNames, Does.Contain("IDCard"));
+    }
 
+    //удалить созданную дб
+    [OneTimeTearDown]
+    public void TearDown() 
+    { 
+        SqliteConnection.ClearAllPools();
+        if (File.Exists(dbPath))
+            File.Delete(dbPath);
     }
 }

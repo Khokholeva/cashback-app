@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using ZXing.Net.Maui;
-using System.Reflection;
+﻿using ZXing.Net.Maui;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure.DB;
 

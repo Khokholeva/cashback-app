@@ -1,6 +1,4 @@
-﻿using cashback_domain.Entities.Cards.Discount_Card;
-using cashback_infrastructure.DB;
-using ZXing.Net.Maui;
+﻿using ZXing.Net.Maui;
 
 namespace cashback_infrastructure
 {
