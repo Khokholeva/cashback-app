@@ -5,80 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="cashback_maui.Views.CashbacksView">
 
-    <Grid RowDefinitions="75,*"
-          BackgroundColor="White">
-
-        <!-- Верхняя панель -->
-        <Grid
-            Grid.Row="0"
-            ColumnDefinitions="40,*,50"
-            ColumnSpacing="10"
-            Padding="10,10"
-            BackgroundColor="{StaticResource AppBackground}">
-
-            <!-- Аватар -->
-            <Border
-                Grid.Column="0"
-                WidthRequest="40"
-                HeightRequest="40"
-                BackgroundColor="{StaticResource ColorSearchBorder}"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 20"
-                HorizontalOptions="Center"
-                VerticalOptions="Center">
-
-                <Image
-                    Source="account_user.svg"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center" />
-
-            </Border>
-
-            <!-- Поиск -->
-            <Border
-                Grid.Column="1"
-                BackgroundColor="White"
-                StrokeThickness="0"
-                HeightRequest="50"
-                Padding="12,0"
-                StrokeShape="RoundRectangle 12"
-                VerticalOptions="Fill">
-
-                <Entry
-                    Placeholder="Поиск по картам"
-                    FontSize="14"
-                    TextColor="{StaticResource TextColorSearch}"
-                    PlaceholderColor="{StaticResource ColorSearchBorder}"
-                    BackgroundColor="Transparent"
-                    VerticalOptions="Center" />
-
-            </Border>
-
-            <!-- Добавление карты -->
-            <Border
-                Grid.Column="2"
-                WidthRequest="55"
-                HeightRequest="50"
-                BackgroundColor="White"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 12">
-
-                <ImageButton
-                    Source="add_cashback_card.svg"
-                    BackgroundColor="Transparent"
-                    Aspect="Center"
-                    Padding="14" />
-
-            </Border>
-
+        <Grid BackgroundColor="White">
+            <!-- содержимое -->
         </Grid>
-
-        <!-- Основная белая область -->
-        <Grid Grid.Row="1"
-              BackgroundColor="White">
-
-        </Grid>
-
-    </Grid>
 
 </ContentView>

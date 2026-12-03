@@ -2,20 +2,25 @@
 
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:topPanel="clr-namespace:cashback_maui.Views.TopPanel"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="cashback_maui.MainPage">
 
-    <Grid RowDefinitions="*,54">
+    <Grid RowDefinitions="75,*,54">
+
+        <!-- Верхняя панель -->
+        <topPanel:TopPanelView
+            Grid.Row="0" />
 
         <!-- Контейнер представлений -->
         <ContentView
             x:Name="ContentHost"
-            Grid.Row="0" />
+            Grid.Row="1" />
 
         <!-- Нижняя навигация -->
         <Grid
             x:Name="BottomNavigation"
-            Grid.Row="1"
+            Grid.Row="2"
             ColumnDefinitions="*,*,*">
 
             <!-- Кэшбэк/банковские карты -->
