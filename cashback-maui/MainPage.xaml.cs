@@ -6,8 +6,6 @@ namespace cashback_maui;
 public partial class MainPage : ContentPage
 {
     private readonly IContentManager _contentManager;
-
-    //Основные представления создаются один раз
     private readonly CashbacksView _cashbacksView;
     private readonly DiscountsView _discountsView;
     private readonly MenuView _menuView;
