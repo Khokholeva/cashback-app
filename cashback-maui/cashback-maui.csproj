@@ -82,7 +82,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <MauiXaml Update="Views\DiscountCardListing\DiscountCardListItemView.xaml">
+	  <MauiXaml Update="Views\DiscountCardListing\RedactDiscountCardView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\DiscountCardListing\WatchDiscountCardView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Views\TopPanel\TopPanelRoot.xaml">

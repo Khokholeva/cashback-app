@@ -11,7 +11,7 @@ public partial class DiscountsView : ListingContentView, IAppearable
 {
     private readonly DiscountCardListViewModel viewModel;
     private readonly IContentManager contentManager;
-    private readonly DiscountCardListItemView addView;
+    private readonly RedactDiscountCardView addView;
 
     private bool _isLoaded = false; // Защита от повторной загрузки
 
@@ -19,7 +19,7 @@ public partial class DiscountsView : ListingContentView, IAppearable
         TopPanelRoot topPanel,
         DiscountCardListViewModel viewModel,
         MainPage mainPage,
-        DiscountCardListItemView addView)
+        RedactDiscountCardView addView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -67,5 +67,16 @@ public partial class DiscountsView : ListingContentView, IAppearable
     public void OnDisappear()
     {
         // Если нужно что-то очищать при уходе с экрана, делайте это тут
+    }
+
+    public void OnCardTapped(object sender, EventArgs e)
+    {
+        if (sender is TapGestureRecognizer recognizer &&
+            recognizer.BindingContext is DiscountCardListItem tappedCard)
+        {
+
+            //Здесь надо как то перейти на DI контейнер
+            contentManager.NavigateTo(new WatchDiscountCardView());
+        }
     }
 }
