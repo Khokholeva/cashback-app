@@ -14,8 +14,8 @@ public class BankCardRepoTests
 
     string dbPath;
 
-    [OneTimeSetUp]
-    public void OneTimeSetup()
+    [SetUp]
+    public void Setup()
     {
         //создаем фейковую дб банков
         var bankRepoMock = new Mock<IBankLocalRepository>();
@@ -29,10 +29,32 @@ public class BankCardRepoTests
         cardRepo.InitializeDBAsync(dbPath).GetAwaiter().GetResult();
     }
 
+    //удалить созданную дб
+    [TearDown]
+    public void TearDown()
+    {
+        SqliteConnection.ClearAllPools();
+        if (File.Exists(dbPath))
+            File.Delete(dbPath);
+    }
+
     [Test]
     public void GetAllEntriesWorks()
     {
         Assert.That(() => cardRepo.GetAllEntriesAsync(), Throws.Nothing);
+    }
+
+    public async Task GetAllEntriesAddsAll()
+    {
+        var bankMock = new Mock<IBankEntity>();
+        bankMock.Setup(c => c.Name).Returns("ACard");
+        await bankRepo.SaveAsync(bankMock.Object);
+        bankMock.Setup(c => c.Name).Returns("BCard");
+        await bankRepo.SaveAsync(bankMock.Object);
+        bankMock.Setup(c => c.Name).Returns("CCard");
+        await bankRepo.SaveAsync(bankMock.Object);
+        var res = await bankRepo.GetAllEntriesAsync().ToListAsync();
+        Assert.That(res.Count, Is.EqualTo(3));
     }
 
     [Test]
@@ -61,12 +83,133 @@ public class BankCardRepoTests
         Assert.That(resNames, Does.Contain("IDCard"));
     }
 
-    //удалить созданную дб
-    [OneTimeTearDown]
-    public void TearDown() 
-    { 
-        SqliteConnection.ClearAllPools();
-        if (File.Exists(dbPath))
-            File.Delete(dbPath);
+    [Test]
+    public async Task CanEditById()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("ChangeCard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("changeColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "ChangeCard").ToListAsync();
+        var id = res[0].Id;
+        cardMock.Setup(c => c.Id).Returns(id);
+        cardMock.Setup(c => c.BackGroundColor).Returns("newColor");
+        await cardRepo.SaveAsync(cardMock.Object);
+        res = await cardRepo.GetAllEntriesAsync().Where(c => c.Id == id).ToListAsync();
+        Assert.That(res[0].BackGroundColor, Is.EqualTo("newColor"));
+        Assert.That(res[0].Name, Is.EqualTo("ChangeCard"));
     }
+
+    [Test]
+    public async Task CanFindById()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("FindCard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("FindColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "FindCard").ToListAsync();
+        var id = res[0].Id;
+        var find = await cardRepo.FindByIDAsync(id);
+        Assert.That(find.Name, Is.EqualTo("FindCard"));
+    }
+
+    [Test]
+    public async Task FindByNullIDAsyncThrows()
+    {
+        var ex = await Assert.ThrowsAsync<ArgumentNullException>(async () => await cardRepo.FindByIDAsync(null));
+        Assert.That(ex.Message, Does.Contain("был NULL"));
+    }
+
+    [Test]
+    public async Task FindByWrongIDAsyncThrows()
+    {
+        var ex = await Assert.ThrowsAsync<KeyNotFoundException>(async () => await cardRepo.FindByIDAsync(6769));
+        Assert.That(ex.Message, Does.Contain("не нашлось в базе"));
+    }
+
+    [Test]
+    public async Task CanDeleteById()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("FindCard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("FindColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "FindCard").ToListAsync();
+        var id = res[0].Id;
+        await cardRepo.DeleteByIDAsync(id);
+        await Assert.ThrowsAsync<KeyNotFoundException>(async () => await cardRepo.FindByIDAsync(id));
+    }
+
+    [Test]
+    public async Task DeleteByNullIDAsyncThrows()
+    {
+        var ex = await Assert.ThrowsAsync<ArgumentNullException>(async () => await cardRepo.DeleteByIDAsync(null));
+
+        Assert.That(ex.Message, Does.Contain("был NULL"));
+    }
+
+    [Test]
+    public async Task DeleteByWrongIDAsyncDoesNotThrow()
+    {
+        Assert.That(async () => await cardRepo.DeleteByIDAsync(420), Throws.Nothing);
+    }
+
+    [Test]
+    public async Task CanGetWithMCC()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("ACard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("Color");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("BCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("CCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 }, { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("DCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("ECard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 3, 0 }});
+        await cardRepo.SaveAsync(cardMock.Object);
+
+        var mcc0 = await cardRepo.GetAllWithCorrectMCCs([0]).Select(c => c.Name).ToListAsync();
+        Assert.That(mcc0, Is.EquivalentTo(["ACard", "CCard", "DCard"]));
+    }
+
+    [Test]
+    public async Task CanGetWithMultMCC()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("ACard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("Color");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("BCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("CCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 }, { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("DCard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("ECard");
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 3, 0 } });
+        await cardRepo.SaveAsync(cardMock.Object);
+
+        var mcc13 = await cardRepo.GetAllWithCorrectMCCs([1, 3]).Select(c => c.Name).ToListAsync();
+        Assert.That(mcc13, Is.EquivalentTo(["BCard", "CCard", "ECard"]));
+    }
+
 }
