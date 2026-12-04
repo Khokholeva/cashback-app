@@ -8,7 +8,7 @@ namespace cashback_maui.Views.DiscountCardListing
 {
     internal class DiscountCardListViewModel
     {
-        public List<DiscountCardListItem> DiscountCards;
+        public ObservableCollection<DiscountCardListItem> DiscountCards;
         public IDiscountCardLocalRepository localRepo;
 
         public DiscountCardListViewModel(IDiscountCardLocalRepository localRepo)
@@ -16,16 +16,11 @@ namespace cashback_maui.Views.DiscountCardListing
             this.localRepo = localRepo;
         }
 
-        public bool isReady = false;
-
         public async void Load()
         {
-            isReady = false;
-            DiscountCards = await localRepo
+            DiscountCards = new ObservableCollection<DiscountCardListItem>(await localRepo
                 .GetAllEntriesAsync()
-                .Select(c => new DiscountCardListItem(c))
-                .ToListAsync();
-            isReady = true;
+                .Select(c => new DiscountCardListItem(c)));
         }
     }
 }

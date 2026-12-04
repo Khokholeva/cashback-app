@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
@@ -13,15 +12,13 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = "DELETE FROM Products WHERE id = $id";
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.CommandText = "DELETE FROM Products WHERE id = $id";
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                await cmd.ExecuteNonQueryAsync();
-            }
+            await cmd.ExecuteNonQueryAsync();
         }
 
         private IProductTrackerEntity ReadFromDB(SqliteDataReader reader)
@@ -59,16 +56,24 @@ namespace cashback_infrastructure.DB
                 ? null
                 : reader.GetString(4);
 
+            DateTime? priceGotAt = null;
+            if (!string.IsNullOrEmpty(priceGotAtString))
+            {
+                if (DateTime.TryParse(
+                    priceGotAtString,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind,
+                    out var date))
+                {
+                    priceGotAt = date;
+                }
+            }
 
             return new ProductTrackerEntityFromDB(
                 name,
                 additional,
                 pricesAtShops,
-                DateTime.TryParse(
-                priceGotAtString,
-                out var date)
-                    ? date
-                    : null,
+                priceGotAt,
                 id
             );
         }
@@ -78,44 +83,61 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = @"
-                    SELECT id, name, additional, prices_at_shops, price_got_at
-                    FROM Products
-                    WHERE id = $id";
+            cmd.CommandText = @"
+                SELECT id, name, additional, prices_at_shops, price_got_at
+                FROM Products
+                WHERE id = $id";
 
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                        return ReadFromDB(reader);
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+                return ReadFromDB(reader);
 
-                    throw new KeyNotFoundException(
-                        $"ID {id} не нашлось в базе Products!");
-                }
-            }
+            throw new KeyNotFoundException($"ID {id} не нашлось в базе Products!");
         }
 
         public override async IAsyncEnumerable<IProductTrackerEntity> GetAllEntriesAsync()
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            cmd.CommandText = @"
+                SELECT id, name, additional, prices_at_shops, price_got_at
+                FROM Products";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return ReadFromDB(reader);
+        }
+
+        public override async IAsyncEnumerable<IProductTrackerEntity> GetAllEntriesByIDsAsync(int?[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+                yield break;
+
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            // Динамически формируем параметры $id0, $id1, ... для безопасного IN (...)
+            var parameterNames = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
             {
-                var cmd = connection.CreateCommand();
-
-                cmd.CommandText = @"
-                    SELECT id, name, additional, prices_at_shops, price_got_at
-                    FROM Products";
-
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                        yield return ReadFromDB(reader);
-                }
+                parameterNames[i] = $"$id{i}";
+                cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
             }
+
+            cmd.CommandText = $@"
+                SELECT id, name, additional, prices_at_shops, price_got_at
+                FROM Products
+                WHERE id IN ({string.Join(", ", parameterNames)})";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return ReadFromDB(reader);
         }
 
         protected override string GetTableCreationCommand()
@@ -130,52 +152,59 @@ namespace cashback_infrastructure.DB
                 );";
         }
 
-        public override async Task SaveAsync(IProductTrackerEntity entity)
+        public override async Task<IProductTrackerEntity> SaveAsync(IProductTrackerEntity entity)
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            cmd.Parameters.AddWithValue("$name", entity.Name);
+            cmd.Parameters.AddWithValue("$additional", (object?)entity.AdditionalInfo ?? DBNull.Value);
+
+            var pricesString = string.Join(";",
+                entity.PricesAtShops.Select(kv =>
+                    $"{kv.Key}^{kv.Value.Price}^{kv.Value.URL}"));
+
+            cmd.Parameters.AddWithValue("$prices", pricesString.Length > 0 ? pricesString : DBNull.Value);
+            cmd.Parameters.AddWithValue("$price_got_at", (object?)entity.PriceGotAt?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+
+            if (entity.Id is null)
             {
-                var cmd = connection.CreateCommand();
+                cmd.CommandText = @"
+                    INSERT INTO Products
+                        (name, additional, prices_at_shops, price_got_at)
+                    VALUES
+                        ($name, $additional, $prices, $price_got_at)
+                    RETURNING id;";
 
-                if (entity.Id is null)
-                {
-                    cmd.CommandText = @"
-                        INSERT INTO Products
-                            (name, additional, prices_at_shops, price_got_at)
-                        VALUES
-                            ($name, $additional, $prices, $price_got_at)";
-                }
-                else
-                {
-                    cmd.CommandText = @"
-                        UPDATE Products
-                        SET
-                            name = $name,
-                            additional = $additional,
-                            prices_at_shops = $prices,
-                            price_got_at = $price_got_at
-                        WHERE id = $id";
+                // Выполняем и получаем сгенерированный ID
+                var result = await cmd.ExecuteScalarAsync();
+                var newId = Convert.ToInt32(result);
 
-                    cmd.Parameters.AddWithValue("$id", entity.Id.Value);
-                }
+                // Возвращаем новый экземпляр с заполненным ID
+                return new ProductTrackerEntityFromDB(
+                    entity.Name,
+                    entity.AdditionalInfo,
+                    entity.PricesAtShops,
+                    entity.PriceGotAt,
+                    newId);
+            }
+            else
+            {
+                cmd.CommandText = @"
+                    UPDATE Products
+                    SET
+                        name = $name,
+                        additional = $additional,
+                        prices_at_shops = $prices,
+                        price_got_at = $price_got_at
+                    WHERE id = $id";
 
-                cmd.Parameters.AddWithValue("$name", entity.Name);
-                cmd.Parameters.AddWithValue(
-                    "$additional",
-                    (object?)entity.AdditionalInfo ?? DBNull.Value);
-
-                var pricesString = string.Join(";",
-                    entity.PricesAtShops.Select(kv =>
-                        $"{kv.Key}^{kv.Value.Price}^{kv.Value.URL}"));
-
-                cmd.Parameters.AddWithValue(
-                    "$prices",
-                    pricesString.Length > 0 ? pricesString : DBNull.Value);
-
-                cmd.Parameters.AddWithValue(
-                    "$price_got_at",
-                    (object?)entity.PriceGotAt?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("$id", entity.Id.Value);
 
                 await cmd.ExecuteNonQueryAsync();
+
+                // При обновлении возвращаем исходный экземпляр
+                return entity;
             }
         }
     }
@@ -184,7 +213,7 @@ namespace cashback_infrastructure.DB
     {
         public ProductTrackerEntityFromDB(
             string name,
-            string additionalInfo,
+            string? additionalInfo,
             Dictionary<int, (int Price, string URL)> pricesAtShops,
             DateTime? priceGotAt,
             int? id)
@@ -204,6 +233,6 @@ namespace cashback_infrastructure.DB
 
         public DateTime? PriceGotAt { get; init; }
 
-        public int? Id { get; init; }
+        public int? Id { get; init; } // Оставляем init, так как при вставке возвращаем новый объект
     }
 }

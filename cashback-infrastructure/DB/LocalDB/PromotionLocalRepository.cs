@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 using cashback_domain.Entities;
 using cashback_domain.Enums;
 using Microsoft.Data.Sqlite;
@@ -13,15 +12,13 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = "DELETE FROM Promocodes WHERE id = $id";
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.CommandText = "DELETE FROM Promocodes WHERE id = $id";
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                await cmd.ExecuteNonQueryAsync();
-            }
+            await cmd.ExecuteNonQueryAsync();
         }
 
         private IPromotionEntity ReadFromDB(SqliteDataReader reader)
@@ -38,11 +35,18 @@ namespace cashback_infrastructure.DB
                 ? null
                 : reader.GetString(4);
 
-            var validUntil = DateTime.TryParse(
-                validUntilString,
-                out var date)
-                    ? date
-                    : DateTime.MinValue;
+            DateTime? validUntil = null;
+            if (!string.IsNullOrEmpty(validUntilString))
+            {
+                if (DateTime.TryParse(
+                    validUntilString,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind,
+                    out var date))
+                {
+                    validUntil = date;
+                }
+            }
 
             return new PromotionEntityFromDB(
                 discountValue,
@@ -58,44 +62,61 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = @"
-                    SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
-                    FROM Promocodes
-                    WHERE id = $id";
+            cmd.CommandText = @"
+                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                FROM Promocodes
+                WHERE id = $id";
 
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                        return ReadFromDB(reader);
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+                return ReadFromDB(reader);
 
-                    throw new KeyNotFoundException(
-                        $"ID {id} не нашлось в базе Promocodes!");
-                }
-            }
+            throw new KeyNotFoundException($"ID {id} не нашлось в базе Promocodes!");
         }
 
         public override async IAsyncEnumerable<IPromotionEntity> GetAllEntriesAsync()
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            cmd.CommandText = @"
+                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                FROM Promocodes";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return ReadFromDB(reader);
+        }
+
+        public override async IAsyncEnumerable<IPromotionEntity> GetAllEntriesByIDsAsync(int?[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+                yield break;
+
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            // Динамически формируем параметры $id0, $id1, ... для безопасного IN (...)
+            var parameterNames = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
             {
-                var cmd = connection.CreateCommand();
-
-                cmd.CommandText = @"
-                    SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
-                    FROM Promocodes";
-
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                        yield return ReadFromDB(reader);
-                }
+                parameterNames[i] = $"$id{i}";
+                cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
             }
+
+            cmd.CommandText = $@"
+                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                FROM Promocodes
+                WHERE id IN ({string.Join(", ", parameterNames)})";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return ReadFromDB(reader);
         }
 
         protected override string GetTableCreationCommand()
@@ -112,46 +133,54 @@ namespace cashback_infrastructure.DB
                 CREATE INDEX IF NOT EXISTS ix_promocodes_shop ON Promocodes (shop_id);";
         }
 
-        public override async Task SaveAsync(IPromotionEntity entity)
+        public override async Task<IPromotionEntity> SaveAsync(IPromotionEntity entity)
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            cmd.Parameters.AddWithValue("$discount", entity.DiscountValue);
+            cmd.Parameters.AddWithValue("$unit", (int)entity.DiscountMeasurementUnit);
+            cmd.Parameters.AddWithValue("$valid_until", (object?)entity.ValidUntil?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$shop_id", (object?)entity.ShopID ?? DBNull.Value);
+
+            if (entity.Id is null)
             {
-                var cmd = connection.CreateCommand();
+                cmd.CommandText = @"
+                    INSERT INTO Promocodes
+                        (discount_value, discount_measurement_unit, valid_until, shop_id)
+                    VALUES
+                        ($discount, $unit, $valid_until, $shop_id)
+                    RETURNING id;";
 
-                if (entity.Id is null)
-                {
-                    cmd.CommandText = @"
-                        INSERT INTO Promocodes
-                            (discount_value, discount_measurement_unit, valid_until, shop_id)
-                        VALUES
-                            ($discount, $unit, $valid_until, $shop_id)";
-                }
-                else
-                {
-                    cmd.CommandText = @"
-                        UPDATE Promocodes
-                        SET
-                            discount_value = $discount,
-                            discount_measurement_unit = $unit,
-                            valid_until = $valid_until,
-                            shop_id = $shop_id
-                        WHERE id = $id";
+                // Выполняем и получаем сгенерированный ID
+                var result = await cmd.ExecuteScalarAsync();
+                var newId = Convert.ToInt32(result);
 
-                    cmd.Parameters.AddWithValue("$id", entity.Id.Value);
-                }
+                // Возвращаем новый экземпляр с заполненным ID
+                return new PromotionEntityFromDB(
+                    entity.DiscountValue,
+                    entity.DiscountMeasurementUnit,
+                    entity.ShopID,
+                    entity.ValidUntil,
+                    newId);
+            }
+            else
+            {
+                cmd.CommandText = @"
+                    UPDATE Promocodes
+                    SET
+                        discount_value = $discount,
+                        discount_measurement_unit = $unit,
+                        valid_until = $valid_until,
+                        shop_id = $shop_id
+                    WHERE id = $id";
 
-                cmd.Parameters.AddWithValue("$discount", entity.DiscountValue);
-                cmd.Parameters.AddWithValue("$unit", (int)entity.DiscountMeasurementUnit);
-
-                cmd.Parameters.AddWithValue(
-                    "$valid_until",
-                    (object?)entity.ValidUntil?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
-
-                cmd.Parameters.AddWithValue(
-                    "$shop_id",
-                    (object?)entity.ShopID ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("$id", entity.Id.Value);
 
                 await cmd.ExecuteNonQueryAsync();
+
+                // При обновлении возвращаем исходный экземпляр
+                return entity;
             }
         }
     }
@@ -162,7 +191,7 @@ namespace cashback_infrastructure.DB
             double discountValue,
             DiscountMeasurementUnit discountMeasurementUnit,
             int? shopId,
-            DateTime validUntil,
+            DateTime? validUntil, // Изменено на DateTime?
             int? id)
         {
             DiscountValue = discountValue;

@@ -23,10 +23,6 @@ public partial class MainPage : ContentPage
         _discountsView = discountsView;
         _menuView = menuView;
 
-        _cashbacksView = new CashbacksView();
-        _discountsView = new DiscountsView();
-        _menuView = new MenuView();
-
         _contentManager = createContentManager(ContentHost);
 
         _contentManager.NavigationChanged += OnNavigationChanged;

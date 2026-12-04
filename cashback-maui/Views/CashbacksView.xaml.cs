@@ -1,5 +1,6 @@
 
 using cashback_domain.Entities;
+using cashback_maui.Navigation;
 
 namespace cashback_maui.Views;
 
