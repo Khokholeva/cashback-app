@@ -54,7 +54,10 @@ namespace cashback_infrastructure.DB
                 await foreach (var mcc in _mccRepository.GetAllEntriesByIDsAsync(idsArray))
                 {
                     if (mcc.Id.HasValue)
-                        mccDict[mcc.Id.Value] = mcc;
+                    {
+                        var mccCopy = mcc.Clone();
+                        mccDict[mcc.Id.Value] = mccCopy;
+                    }
                 }
             }
 

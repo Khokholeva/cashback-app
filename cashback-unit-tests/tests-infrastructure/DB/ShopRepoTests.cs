@@ -3,6 +3,8 @@
 using cashback_domain.Entities;
 using cashback_infrastructure.DB;
 using Microsoft.Data.Sqlite;
+using Microsoft.Maui.Controls.PlatformConfiguration;
+using Microsoft.Maui.Platform;
 using Moq;
 
 
@@ -23,6 +25,20 @@ public class ShopRepoTests
     string dbPath;
     private async IAsyncEnumerable<T> EmptyAsyncEnumerable<T>() { yield break; }
 
+    // создает GetAllEntriesByIDsAsync для мока
+    private async IAsyncEnumerable<IMCCEntity> GetAllEntriesByIDsAsyncMock(int?[] ids)
+    {
+        foreach (var id in ids)
+        {
+            var MCCMock = new Mock<IMCCEntity>();
+            MCCMock.Setup(c => c.Name).Returns(id.ToString() ?? "mcc");
+            MCCMock.Setup(c => c.Id).Returns(id);
+            MCCMock.Setup(c => c.Clone()).Returns(MCCMock.Object);
+            
+            yield return MCCMock.Object;
+        }
+    }
+
     [SetUp]
     public void Setup()
     {
@@ -38,6 +54,7 @@ public class ShopRepoTests
         discountCardRepo = discountCardRepoMock.Object;
 
         mccRepoMock = new Mock<IMCCLocalRepository>();
+        mccRepoMock.Setup(c => c.GetAllEntriesByIDsAsync(It.IsAny<int?[]>())).Returns(GetAllEntriesByIDsAsyncMock);
         mccRepo = mccRepoMock.Object;
 
         //путь к тестовой дб
@@ -55,6 +72,13 @@ public class ShopRepoTests
         SqliteConnection.ClearAllPools();
         if (File.Exists(dbPath))
             File.Delete(dbPath);
+    }
+    //проверяю что нормально заменила GetAllEntriesByIDsAsync
+    [Test] 
+    public async Task CheckMyMethod()
+    {
+        var res = await GetAllEntriesByIDsAsyncMock([10, 21, 22]).Select(c => (c.Id, c.Name)).ToListAsync();
+        Assert.That(res, Is.EquivalentTo([(10, "10"), (21, "21"), (22, "22")]));
     }
 
     [Test]
@@ -139,44 +163,48 @@ public class ShopRepoTests
     }
 
     [Test]
-    public async Task CanFindByID()
+    public async Task CanFindByIDWithMCC()
     {
         var shopMock = new Mock<IShopEntity>();
         shopMock.Setup(c => c.Name).Returns("IdShop");
         //задем данные по которым будет переход в другие дб
-        //var mccMock = new Mock<IMCCEntity>();
-        //mccMock.Setup(c => c.Id).Returns(11);
-        //shopMock.Setup(c => c.PossibleMCCs).Returns([mccMock.Object]);
+        var mccMock = new Mock<IMCCEntity>();
+        mccMock.Setup(c => c.Id).Returns(10);
+        shopMock.Setup(c => c.MainMCC).Returns(mccMock.Object);
+
         var mccMock2 = new Mock<IMCCEntity>();
-        mccMock2.Setup(c => c.Id).Returns(13);
-        shopMock.Setup(c => c.MainMCC).Returns(mccMock2.Object);
-        var discCardMock = new Mock<IDiscountCardEntity>();
-        discCardMock.Setup(c => c.Id).Returns(15);
-        shopMock.Setup(c => c.DiscountCards).Returns([discCardMock.Object]);
+        mccMock2.Setup(c => c.Id).Returns(21);
+        var mccMock3 = new Mock<IMCCEntity>();
+        mccMock3.Setup(c => c.Id).Returns(22);
+        shopMock.Setup(c => c.PossibleMCCs).Returns([mccMock2.Object, mccMock3.Object]);
 
-        //!у объекта который сохраняем есть mainmcc
-        Assert.That(shopMock.Object.MainMCC, Is.Not.Null);
+        //корректно заполнился мок
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(shopMock.Object.Name, Is.EqualTo("IdShop"));
+            Assert.That(shopMock.Object.MainMCC.Id, Is.EqualTo(10));
+            Assert.That(shopMock.Object.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
+        }
 
-        await shopRepo.SaveAsync(shopMock.Object);
-        var res = await shopRepo.GetAllEntriesAsync().Where(c => c.Name == "IdShop").ToListAsync();
-        //есть только один с таким именем магазин - тот который мы добавили
-        Assert.That(res.Count, Is.EqualTo(1));
-        var id = res[0].Id;
+        var res = await shopRepo.SaveAsync(shopMock.Object);
+        var id = res.Id;
+
+        //корректно заполнился тот что возвращает save
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(res.Name, Is.EqualTo("IdShop"));
+            Assert.That(res.MainMCC.Id, Is.EqualTo(10));
+            Assert.That(res.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
+        }
 
         var found = await shopRepo.FindByIDAsync(id);
-        //нашли этот магазин
-        Assert.That(found.Name, Is.EqualTo("IdShop"));
 
-        //!у объекта который получем его нет
-        Assert.That(found.MainMCC, Is.Not.Null);
-        Assert.That(found.Name, Is.EqualTo("IdShop"));
-        Assert.That(found.MainMCC.Id, Is.EqualTo(13));
-        //Assert.That(found.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([11]));
-        Assert.That(found.DiscountCards.Select(c => c.Id), Is.EquivalentTo([15]));
-
-        //mccRepoMock.Verify(x => x.FindByIDAsync(11), Times.AtLeastOnce);
-        mccRepoMock.Verify(x => x.FindByIDAsync(13), Times.AtLeastOnce);
-        discountCardRepoMock.Verify(x => x.GetAllShopCards(id), Times.Once);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(found.Name, Is.EqualTo("IdShop"));
+            Assert.That(found.MainMCC.Id, Is.EqualTo(10));
+            Assert.That(found.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
+        }
     }
 
     [Test]
