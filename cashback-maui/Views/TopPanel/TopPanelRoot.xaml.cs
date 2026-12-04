@@ -9,4 +9,14 @@ public partial class TopPanelRoot : ContentView
 	{
 		InitializeComponent();
 	}
+
+    private void OnEntryTextChanged(object sender, TextChangedEventArgs e)
+    {
+        OnSearchTextChanged?.Invoke(this, e);
+    }
+
+    private void OnPlusButtonTapped(object sender, EventArgs e)
+    {
+        OnPlusButtonClicked?.Invoke(this, e);
+    }
 }

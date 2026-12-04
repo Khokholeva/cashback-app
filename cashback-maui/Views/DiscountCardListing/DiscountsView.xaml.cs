@@ -1,28 +1,71 @@
 using cashback_domain.Entities;
+using cashback_maui.Navigation;
 using cashback_maui.Views.DiscountCardListing;
 using cashback_maui.Views.TopPanel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace cashback_maui.Views;
 
-public partial class DiscountsView : ListingContentView
+// Наследуемся от ListingContentView и реализуем IAppearable (как в вашем ContentManager)
+public partial class DiscountsView : ListingContentView, IAppearable
 {
-    private IDiscountCardLocalRepository localRepo;
-    private DiscountCardListViewModel viewModel;
+    private readonly DiscountCardListViewModel viewModel;
+    private readonly IContentManager contentManager;
+    private readonly DiscountCardListItemView addView;
 
-    public DiscountsView(IDiscountCardLocalRepository localRepo, TopPanelRoot topPanel) : base(topPanel)
+    private bool _isLoaded = false; // Защита от повторной загрузки
+
+    public DiscountsView(
+        TopPanelRoot topPanel,
+        DiscountCardListViewModel viewModel,
+        MainPage mainPage,
+        DiscountCardListItemView addView)
+        : base(topPanel)
     {
         InitializeComponent();
-        this.localRepo = localRepo;
-        viewModel = new DiscountCardListViewModel(localRepo);
+
+        this.viewModel = viewModel;
+        this.contentManager = mainPage.ContentManager;
+        this.addView = addView;
+
+        BindingContext = viewModel;
     }
 
-    public override void OnPlusButtonClicked(object sender, EventArgs e)
+    public async void OnAppear()
     {
-        throw new NotImplementedException();
+        if (_isLoaded) return;
+
+        LoadingView.IsVisible = true;
+        CardsListView.IsVisible = false;
+
+        try
+        {
+            await viewModel.LoadAsync();
+            _isLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
+        }
+        finally
+        {
+            LoadingView.IsVisible = false;
+            CardsListView.IsVisible = true;
+        }
     }
 
     public override void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        throw new NotImplementedException();
+        viewModel.ApplyFilter(e.NewTextValue);
+    }
+
+    public override void OnPlusButtonClicked(object sender, EventArgs e)
+    {
+        contentManager.NavigateTo(addView);
+    }
+
+    public void OnDisappear()
+    {
+        // Если нужно что-то очищать при уходе с экрана, делайте это тут
     }
 }
