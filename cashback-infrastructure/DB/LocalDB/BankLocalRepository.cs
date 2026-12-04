@@ -1,4 +1,6 @@
-﻿using cashback_domain.Entities;
+﻿using System;
+using System.Collections.Generic;
+using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
 namespace cashback_infrastructure.DB
@@ -57,6 +59,29 @@ namespace cashback_infrastructure.DB
                 yield return ReadFromDB(reader);
         }
 
+        public override async IAsyncEnumerable<IBankEntity> GetAllEntriesByIDsAsync(int?[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+                yield break;
+
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            // Динамически формируем параметры $id0, $id1, ... для безопасного IN (...)
+            var parameterNames = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                parameterNames[i] = $"$id{i}";
+                cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
+            }
+
+            cmd.CommandText = $"SELECT id, name FROM Banks WHERE id IN ({string.Join(", ", parameterNames)})";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return ReadFromDB(reader);
+        }
+
         protected override string GetTableCreationCommand()
         {
             return @"CREATE TABLE IF NOT EXISTS Banks (
@@ -65,28 +90,39 @@ namespace cashback_infrastructure.DB
             );";
         }
 
-        public override async Task SaveAsync(IBankEntity entity)
+        public override async Task<IBankEntity> SaveAsync(IBankEntity entity)
         {
             await using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
+
+            cmd.Parameters.AddWithValue("$name", entity.Name);
 
             if (entity.Id is null)
             {
                 cmd.CommandText =
                     "INSERT INTO Banks (name) " +
-                    "VALUES ($name)";
+                    "VALUES ($name) " +
+                    "RETURNING id;";
+
+                // Выполняем и получаем сгенерированный ID
+                var result = await cmd.ExecuteScalarAsync();
+                var newId = Convert.ToInt32(result);
+
+                // Возвращаем новый экземпляр с ID
+                return new BankEntityFromDB(entity.Name, newId);
             }
             else
             {
                 cmd.CommandText =
                     "UPDATE Banks SET name = $name " +
                     "WHERE id = $id";
-                cmd.Parameters.AddWithValue("$id", entity.Id);
+
+                cmd.Parameters.AddWithValue("$id", entity.Id.Value);
+
+                await cmd.ExecuteNonQueryAsync();
+
+                return entity;
             }
-
-            cmd.Parameters.AddWithValue("$name", entity.Name);
-
-            await cmd.ExecuteNonQueryAsync();
         }
     }
 
@@ -99,6 +135,6 @@ namespace cashback_infrastructure.DB
         }
 
         public string Name { get; init; }
-        public int? Id { get; init; }
+        public int? Id { get; init; } // Оставляем init, так как возвращаем новый экземпляр
     }
 }

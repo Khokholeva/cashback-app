@@ -1,29 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
 using cashback_domain.Entities;
 
 namespace cashback_maui.Views
 {
     internal class DiscountCardListItem : INotifyPropertyChanged
     {
-        private string _name;
-        public string Name
+        private IDiscountCardEntity _cardEntity;
+        public IDiscountCardEntity CardEntity
         {
-            get => _name;
+            get => _cardEntity;
             set
             {
-                if (_name != value)
-                {
-                    _name = value;
-                    OnPropertyChanged();
-                }
+                if (_cardEntity == value) return;
+                _cardEntity = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(BackGroundColor));
+                OnPropertyChanged(nameof(TextColor));
             }
         }
+
         public string BackGroundColor => CardEntity.BackGroundColor;
-        public IDiscountCardEntity CardEntity;
         public string TextColor => ConvertColorToBWContrast(BackGroundColor);
 
         public DiscountCardListItem(IDiscountCardEntity cardEntity)
@@ -31,20 +30,18 @@ namespace cashback_maui.Views
             CardEntity = cardEntity ?? throw new ArgumentNullException(nameof(cardEntity));
         }
 
+        public string ConvertColorToBWContrast(string colorAsHex)
+        {
+            var actualColor = Color.FromArgb(colorAsHex);
+            var yiq = (actualColor.Red * 299 + actualColor.Green * 587 + actualColor.Blue * 114) / 1000;
+            return yiq >= 0.5 ? Colors.Black.ToHex() : Colors.White.ToHex();
+        }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        public string ConvertColorToBWContrast(string color)
-        {
-            var actualColor = Color.FromArgb(color);
-
-            var yiq = (actualColor.Red * 299 + actualColor.Green * 587 + actualColor.Blue * 114) / 1000;
-
-            return yiq >= 0.5 ? Colors.Black.ToHex() : Colors.White.ToHex();
         }
     }
 }

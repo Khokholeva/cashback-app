@@ -1,9 +1,7 @@
-﻿
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using Microsoft.Data.Sqlite;
 using System.Globalization;
-using ZXing.Net.Maui;
 
 namespace cashback_infrastructure.DB
 {
@@ -40,22 +38,26 @@ namespace cashback_infrastructure.DB
 
             var barcode = barcodeValue is null || barcodeTypeName is null
                 ? null
-                : new BarcodeFromDB(
-                    barcodeTypeName,
-                    barcodeValue
-                );
+                : new BarcodeFromDB(barcodeTypeName, barcodeValue);
 
             var backgroundColor = reader.GetString(5);
             var name = reader.GetString(6);
 
+            DateTime? nextNotification = null;
+            if (!string.IsNullOrEmpty(notificationDate))
+            {
+                if (DateTime.TryParse(notificationDate, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var res))
+                    nextNotification = res;
+            }
+
+            // Внимание: здесь всё ещё выполняется отдельный запрос для каждого магазина (проблема N+1).
+            // Для оптимизации лучше использовать JOIN в SELECT или кэшировать магазины перед вызовом GetAllEntriesAsync.
+            var shop = await _shopRepository.FindByIDAsync(shopId);
+
             return new DiscountCardEntityFromDB(
                 barcode,
-                await _shopRepository.FindByIDAsync(shopId),
-                DateTime.TryParse(
-                    notificationDate,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind,
-                    out var res) ? res : null,
+                shop,
+                nextNotification,
                 id,
                 backgroundColor,
                 name);
@@ -96,6 +98,31 @@ namespace cashback_infrastructure.DB
                 yield return await ReadFromDBAsync(reader);
         }
 
+        public override async IAsyncEnumerable<IDiscountCardEntity> GetAllEntriesByIDsAsync(int?[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+                yield break;
+
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            // Динамически формируем параметры $id0, $id1, ... для безопасного IN (...)
+            var parameterNames = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                parameterNames[i] = $"$id{i}";
+                cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
+            }
+
+            cmd.CommandText =
+                $"SELECT id, barcode_value, barcode_type, shop_id, notification_date, background_color, name " +
+                $"FROM DiscountCards WHERE id IN ({string.Join(", ", parameterNames)})";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return await ReadFromDBAsync(reader);
+        }
+
         protected override string GetTableCreationCommand()
         {
             return @"
@@ -112,16 +139,40 @@ namespace cashback_infrastructure.DB
                 CREATE INDEX IF NOT EXISTS ix_discountcards_shop ON DiscountCards (shop_id);";
         }
 
-        public override async Task SaveAsync(IDiscountCardEntity entity)
+        public override async Task<IDiscountCardEntity> SaveAsync(IDiscountCardEntity entity)
         {
             await using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
+
+            var barcodeValue = entity.Barcode is null ? DBNull.Value : (object?)entity.Barcode.Value;
+            var barcodeFormat = entity.Barcode is null ? DBNull.Value : (object?)entity.Barcode.Format.ToString();
+
+            cmd.Parameters.AddWithValue("$barcode_value", barcodeValue);
+            cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
+            cmd.Parameters.AddWithValue("$shop_id", entity.Shop.Id);
+            cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
+            cmd.Parameters.AddWithValue("$name", entity.Name);
 
             if (entity.Id is null)
             {
                 cmd.CommandText =
                     "INSERT INTO DiscountCards (barcode_value, barcode_type, shop_id, notification_date, background_color, name) " +
-                    "VALUES ($barcode_value, $barcode_type, $shop_id, $not, $background_color, $name)";
+                    "VALUES ($barcode_value, $barcode_type, $shop_id, $not, $background_color, $name) " +
+                    "RETURNING id;";
+
+                // Выполняем и получаем сгенерированный ID
+                var result = await cmd.ExecuteScalarAsync();
+                var newId = Convert.ToInt32(result);
+
+                // Возвращаем новый экземпляр с заполненным ID
+                return new DiscountCardEntityFromDB(
+                    entity.Barcode,
+                    entity.Shop,
+                    entity.NextNotification,
+                    newId,
+                    entity.BackGroundColor,
+                    entity.Name);
             }
             else
             {
@@ -133,24 +184,12 @@ namespace cashback_infrastructure.DB
                     "WHERE id = $id";
 
                 cmd.Parameters.AddWithValue("$id", entity.Id.Value);
+
+                await cmd.ExecuteNonQueryAsync();
+
+                // При обновлении возвращаем тот же самый экземпляр
+                return entity;
             }
-
-            var barcodeValue = entity.Barcode is null
-                ? DBNull.Value
-                : (object?)entity.Barcode.Value;
-
-            var barcodeFormat = entity.Barcode is null
-                ? DBNull.Value
-                : (object?)entity.Barcode.Format.ToString();
-
-            cmd.Parameters.AddWithValue("$barcode_value", barcodeValue);
-            cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
-            cmd.Parameters.AddWithValue("$shop_id", entity.Shop.Id);
-            cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
-            cmd.Parameters.AddWithValue("$name", entity.Name);
-
-            await cmd.ExecuteNonQueryAsync();
         }
 
         public async IAsyncEnumerable<IDiscountCardEntity> GetAllShopCards(int? shopID)
@@ -192,7 +231,7 @@ namespace cashback_infrastructure.DB
             Name = name;
         }
 
-        public int? Id { get; init; }
+        public int? Id { get; init; } // Оставляем init, так как возвращаем новый экземпляр
         public IBarcode? Barcode { get; set; }
         public IShopEntity Shop { get; init; }
         public DateTime? NextNotification { get; set; }

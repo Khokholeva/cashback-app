@@ -1,5 +1,4 @@
-﻿
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
 namespace cashback_infrastructure.DB
@@ -25,39 +24,63 @@ namespace cashback_infrastructure.DB
             var id = reader.GetInt32(0);
             var name = reader.GetString(1);
 
-            var mainMccId = reader.IsDBNull(2)
-                ? (int?)null
-                : reader.GetInt32(2);
+            var mainMccId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+            var mccListString = reader.IsDBNull(3) ? null : reader.GetString(3);
 
-            var mainMcc = mainMccId is null
-                ? null
-                : await _mccRepository.FindByIDAsync(mainMccId);
+            // 1. Собираем все уникальные ID MCC (включая основной)
+            var mccIdsSet = new HashSet<int>();
+            if (mainMccId.HasValue) mccIdsSet.Add(mainMccId.Value);
 
-            var possibleMccs = new List<IMCCEntity>();
-
-            if (!reader.IsDBNull(3))
+            var possibleMccIds = new List<int>();
+            if (!string.IsNullOrEmpty(mccListString))
             {
-                foreach (var mccString in reader.GetString(3).Split(';'))
+                foreach (var mccStr in mccListString.Split(';'))
                 {
-                    if (int.TryParse(mccString, out var mccId))
+                    if (int.TryParse(mccStr, out var mccId))
                     {
-                        possibleMccs.Add(
-                            await _mccRepository.FindByIDAsync(mccId));
+                        possibleMccIds.Add(mccId);
+                        mccIdsSet.Add(mccId);
                     }
                 }
             }
 
+            // 2. Одним запросом достаем все нужные MCC
+            var mccDict = new Dictionary<int, IMCCEntity>();
+            if (mccIdsSet.Count > 0)
+            {
+                var idsArray = mccIdsSet.Select(i => (int?)i).ToArray();
+
+                // Используем await foreach, чтобы не требовать пакет System.Linq.Async
+                await foreach (var mcc in _mccRepository.GetAllEntriesByIDsAsync(idsArray))
+                {
+                    if (mcc.Id.HasValue)
+                        mccDict[mcc.Id.Value] = mcc;
+                }
+            }
+
+            // 3. Формируем MainMCC и PossibleMCCs на основе полученного словаря
+            IMCCEntity? mainMcc = mainMccId.HasValue && mccDict.TryGetValue(mainMccId.Value, out var main)
+                ? main
+                : null;
+
+            var possibleMccs = possibleMccIds
+                .Where(mccId => mccDict.ContainsKey(mccId))
+                .Select(mccId => mccDict[mccId])
+                .ToList();
+
+            // 4. Получаем связанные скидочные карты и банковские карты
+            // (Здесь остаются запросы к БД. Если магазинов много, это всё ещё может быть N+1, 
+            // но для одной сущности это нормально).
             var discountCards = await _discountCardRepository
                 .GetAllShopCards(id)
                 .ToArrayAsync();
 
-            var mccIds = possibleMccs.Select(mcc =>
-                mcc.Id ?? throw new InvalidOperationException(
-                    "У одного из PossibleMCCs отсутствует ID!"))
+            var mccIdsForBankCards = possibleMccs
+                .Select(mcc => mcc.Id ?? throw new InvalidOperationException("У одного из PossibleMCCs отсутствует ID!"))
                 .ToArray();
 
             var bankCards = await _bankCardRepository
-                    .GetAllWithCorrectMCCs(mccIds)
+                    .GetAllWithCorrectMCCs(mccIdsForBankCards)
                     .ToArrayAsync();
 
             return new ShopEntityFromDB(
@@ -75,15 +98,13 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = "DELETE FROM Shops WHERE id = $id";
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.CommandText = "DELETE FROM Shops WHERE id = $id";
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                await cmd.ExecuteNonQueryAsync();
-            }
+            await cmd.ExecuteNonQueryAsync();
         }
 
         public override async Task<IShopEntity> FindByIDAsync(int? id)
@@ -91,44 +112,60 @@ namespace cashback_infrastructure.DB
             if (id is null)
                 throw new ArgumentNullException($"{nameof(id)} был NULL!");
 
-            using (var connection = await GetConnection())
-            {
-                var cmd = connection.CreateCommand();
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
 
-                cmd.CommandText = @"
-                    SELECT id, name, main_mcc, mcc_list
-                    FROM Shops
-                    WHERE id = $id";
+            cmd.CommandText = @"
+                SELECT id, name, main_mcc, mcc_list
+                FROM Shops
+                WHERE id = $id";
 
-                cmd.Parameters.AddWithValue("$id", id.Value);
+            cmd.Parameters.AddWithValue("$id", id.Value);
 
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                        return await ReadFromDBAsync(reader);
+            using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+                return await ReadFromDBAsync(reader);
 
-                    throw new KeyNotFoundException(
-                        $"ID {id} не нашлось в базе Shops!");
-                }
-            }
+            throw new KeyNotFoundException($"ID {id} не нашлось в базе Shops!");
         }
 
         public override async IAsyncEnumerable<IShopEntity> GetAllEntriesAsync()
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            cmd.CommandText = @"
+                SELECT id, name, main_mcc, mcc_list
+                FROM Shops";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return await ReadFromDBAsync(reader);
+        }
+
+        public override async IAsyncEnumerable<IShopEntity> GetAllEntriesByIDsAsync(int?[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+                yield break;
+
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            var parameterNames = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
             {
-                var cmd = connection.CreateCommand();
-
-                cmd.CommandText = @"
-                    SELECT id, name, main_mcc, mcc_list
-                    FROM Shops";
-
-                using (var reader = await cmd.ExecuteReaderAsync())
-                {
-                    while (await reader.ReadAsync())
-                        yield return await ReadFromDBAsync(reader);
-                }
+                parameterNames[i] = $"$id{i}";
+                cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
             }
+
+            cmd.CommandText = $@"
+                SELECT id, name, main_mcc, mcc_list
+                FROM Shops
+                WHERE id IN ({string.Join(", ", parameterNames)})";
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                yield return await ReadFromDBAsync(reader);
         }
 
         protected override string GetTableCreationCommand()
@@ -145,54 +182,61 @@ namespace cashback_infrastructure.DB
                 ON Shops (main_mcc);";
         }
 
-        public override async Task SaveAsync(IShopEntity entity)
+        public override async Task<IShopEntity> SaveAsync(IShopEntity entity)
         {
-            using (var connection = await GetConnection())
+            await using var connection = await GetConnection();
+            var cmd = connection.CreateCommand();
+
+            if (entity.MainMCC is not null && entity.MainMCC.Id is null)
+                throw new InvalidOperationException("У MainMCC отсутствует ID!");
+
+            var mccIds = entity.PossibleMCCs.Select(mcc =>
+                mcc.Id ?? throw new InvalidOperationException("У одного из PossibleMCCs отсутствует ID!"));
+
+            var mccString = string.Join(";", mccIds);
+
+            cmd.Parameters.AddWithValue("$name", entity.Name);
+            cmd.Parameters.AddWithValue("$main_mcc", (object?)entity.MainMCC?.Id ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$mcc_list", mccString.Length > 0 ? mccString : DBNull.Value);
+
+            if (entity.Id is null)
             {
-                var cmd = connection.CreateCommand();
+                cmd.CommandText = @"
+                    INSERT INTO Shops
+                        (name, main_mcc, mcc_list)
+                    VALUES
+                        ($name, $main_mcc, $mcc_list)
+                    RETURNING id;";
 
-                if (entity.Id is null)
-                {
-                    cmd.CommandText = @"
-                        INSERT INTO Shops
-                            (name, main_mcc, mcc_list)
-                        VALUES
-                            ($name, $main_mcc, $mcc_list)";
-                }
-                else
-                {
-                    cmd.CommandText = @"
-                        UPDATE Shops
-                        SET
-                            name = $name,
-                            main_mcc = $main_mcc,
-                            mcc_list = $mcc_list
-                        WHERE id = $id";
+                // Выполняем и получаем сгенерированный ID
+                var result = await cmd.ExecuteScalarAsync();
+                var newId = Convert.ToInt32(result);
 
-                    cmd.Parameters.AddWithValue("$id", entity.Id.Value);
-                }
+                // Возвращаем новый экземпляр с заполненным ID
+                return new ShopEntityFromDB(
+                    entity.MainMCC,
+                    entity.PossibleMCCs,
+                    entity.Name,
+                    entity.DiscountCards,
+                    newId,
+                    entity.BankCardsWithShopMCCs);
+            }
+            else
+            {
+                cmd.CommandText = @"
+                    UPDATE Shops
+                    SET
+                        name = $name,
+                        main_mcc = $main_mcc,
+                        mcc_list = $mcc_list
+                    WHERE id = $id";
 
-                if (entity.MainMCC is not null && entity.MainMCC.Id is null)
-                    throw new InvalidOperationException(
-                        "У MainMCC отсутствует ID!");
-
-                var mccIds = entity.PossibleMCCs.Select(mcc =>
-                    mcc.Id ?? throw new InvalidOperationException(
-                        "У одного из PossibleMCCs отсутствует ID!"));
-
-                var mccString = string.Join(";", mccIds);
-
-                cmd.Parameters.AddWithValue("$name", entity.Name);
-
-                cmd.Parameters.AddWithValue(
-                    "$main_mcc",
-                    (object?)entity.MainMCC?.Id ?? DBNull.Value);
-
-                cmd.Parameters.AddWithValue(
-                    "$mcc_list",
-                    mccString.Length > 0 ? mccString : DBNull.Value);
+                cmd.Parameters.AddWithValue("$id", entity.Id.Value);
 
                 await cmd.ExecuteNonQueryAsync();
+
+                // При обновлении возвращаем исходный экземпляр
+                return entity;
             }
         }
     }
@@ -225,6 +269,6 @@ namespace cashback_infrastructure.DB
 
         public int? Id { get; init; }
 
-        public IBankCardEntity[] BankCardsWithShopMCCs { get; }
+        public IBankCardEntity[] BankCardsWithShopMCCs { get; init; }
     }
 }
