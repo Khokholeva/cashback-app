@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
+using ZXing.QrCode.Internal;
 
 namespace cashback_infrastructure.DB
 {
@@ -210,13 +211,10 @@ namespace cashback_infrastructure.DB
 
         public async IAsyncEnumerable<IBankCardEntity> GetAllWithCorrectMCCs(int[] mcc)
         {
+            var hashMCC = mcc.ToHashSet();
             await foreach (var entity in GetAllEntriesAsync())
-                foreach (var code in mcc)
-                    if (entity.CashBackCategories.Any(kv => kv.Key == code))
-                    {
-                        yield return entity;
-                        break;
-                    }
+                if (entity.CashBackCategories.Any(kv => hashMCC.Contains(kv.Key)))
+                    yield return entity;
         }
     }
 
