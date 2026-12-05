@@ -2,7 +2,7 @@
 
 public class DatabaseInitializer
 {
-    private const string DbFileName = "preloaded.db";
+    private const string DbFileName = "main.db";
 
     // Путь к рабочей копии базы данных
     public static string DatabasePath => Path.Combine(FileSystem.AppDataDirectory, DbFileName);
