@@ -7,13 +7,11 @@ namespace cashback_infrastructure.DB
     public class BankCardLocalRepository : SQLiteDBRepo<IBankCardEntity>, IBankCardLocalRepository
     {
         private readonly IBankLocalRepository _bankRepo;
-        private readonly IMCCLocalRepository _mccRepo;
 
         // Добавляем репозиторий MCC в конструктор
-        public BankCardLocalRepository(IBankLocalRepository bankRepo, IMCCLocalRepository mccRepo)
+        public BankCardLocalRepository(IBankLocalRepository bankRepo)
         {
             _bankRepo = bankRepo;
-            _mccRepo = mccRepo;
         }
 
         public override async Task DeleteByIDAsync(int? id)
@@ -50,22 +48,6 @@ namespace cashback_infrastructure.DB
                 }
             }
 
-            var mccCategories = new Dictionary<IMCCEntity, int>();
-            if (tempMccDict.Count > 0)
-            {
-                var mccEntities = await _mccRepo
-                    .GetAllEntriesByIDsAsync(tempMccDict.Keys.Cast<int?>().ToArray())
-                    .ToListAsync();
-
-                foreach (var mccEntity in mccEntities)
-                {
-                    if (mccEntity.Id.HasValue && tempMccDict.TryGetValue(mccEntity.Id.Value, out var cashback))
-                    {
-                        mccCategories[mccEntity] = cashback;
-                    }
-                }
-            }
-
             var bankId = reader.GetInt32(2);
             var additional = reader.IsDBNull(3) ? null : reader.GetString(3);
             var lastDigits = reader.IsDBNull(4) ? null : reader.GetString(4);
@@ -85,7 +67,7 @@ namespace cashback_infrastructure.DB
             var bank = await _bankRepo.FindByIDAsync(bankId);
 
             return new BankCardEntityFromDB(
-                mccCategories,
+                tempMccDict,
                 bank,
                 additional,
                 cardLimit,
@@ -175,12 +157,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             // Сериализуем словарь: теперь ключ — это IMCCEntity, используем его Id
-            var mccString = string.Join(";", entity.CashBackCategories.Select(kv =>
-            {
-                if (kv.Key.Id is null)
-                    throw new InvalidOperationException($"У MCC-сущности с названием '{kv.Key.Name}' отсутствует Id.");
-                return $"{kv.Key.Id}^{kv.Value}";
-            }));
+            var mccString = string.Join(";", entity.CashBackCategories.Select(kv => $"{kv.Key}^{kv.Value}"));
 
             cmd.Parameters.AddWithValue("$mcc", mccString.Length > 0 ? mccString : DBNull.Value);
             cmd.Parameters.AddWithValue("$bid", entity.Bank.Id);
@@ -235,7 +212,7 @@ namespace cashback_infrastructure.DB
         {
             await foreach (var entity in GetAllEntriesAsync())
                 foreach (var code in mcc)
-                    if (entity.CashBackCategories.Any(kv => kv.Key.Id == code))
+                    if (entity.CashBackCategories.Any(kv => kv.Key == code))
                     {
                         yield return entity;
                         break;
@@ -246,7 +223,7 @@ namespace cashback_infrastructure.DB
     internal class BankCardEntityFromDB : IBankCardEntity
     {
         public BankCardEntityFromDB(
-            Dictionary<IMCCEntity, int> cashBackCategories, // Изменён тип словаря
+            Dictionary<int, int> cashBackCategories,
             IBankEntity bank,
             string? additionalInfo,
             int? limit,
@@ -269,7 +246,7 @@ namespace cashback_infrastructure.DB
             Name = name;
         }
 
-        public Dictionary<IMCCEntity, int> CashBackCategories { get; init; }
+        public Dictionary<int, int> CashBackCategories { get; init; }
         public IBankEntity Bank { get; init; }
         public string? AdditionalInfo { get; set; }
         public DateTime? NextNotification { get; set; }
