@@ -139,7 +139,7 @@ namespace cashback_infrastructure.DB
 
             cmd.Parameters.AddWithValue("$barcode_value", barcodeValue);
             cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
-            cmd.Parameters.AddWithValue("$shop_id", entity.Shop.Id);
+            cmd.Parameters.AddWithValue("$shop_id", entity.ShopId);
             cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
             cmd.Parameters.AddWithValue("$name", entity.Name);
@@ -158,7 +158,7 @@ namespace cashback_infrastructure.DB
                 // Возвращаем новый экземпляр с заполненным ID
                 return new DiscountCardEntityFromDB(
                     entity.Barcode,
-                    entity.Shop,
+                    entity.ShopId,
                     entity.NextNotification,
                     newId,
                     entity.BackGroundColor,
