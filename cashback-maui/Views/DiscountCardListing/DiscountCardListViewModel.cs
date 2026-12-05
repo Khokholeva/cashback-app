@@ -16,9 +16,8 @@ namespace cashback_maui.Views.DiscountCardListing
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
 
-        public DiscountCardListViewModel(ObservableCollection<DiscountCardListItem> discountCards, IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo)
+        public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo)
         {
-            DiscountCards = discountCards;
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
         }

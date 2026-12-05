@@ -14,6 +14,9 @@ namespace cashback_maui
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
+            DatabaseInitializer.InitializeAsync().GetAwaiter().GetResult();
+
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
@@ -44,8 +47,36 @@ namespace cashback_maui
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
+            var buildRes = builder.Build();
 
-            return builder.Build();
+
+            // Обеспечение безопасности, если потом решим в инициализации репозиториев сделать что-то, что важно не забыть закрыть
+            using (var scope = buildRes.Services.CreateScope())
+            {
+                var sp = scope.ServiceProvider;
+                //UI поток ещё не запущен, не сделаем Deadlock
+                sp.GetRequiredService<IBankLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IBankCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IDiscountCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter().GetResult();
+                sp.GetRequiredService<IMCCLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IShopLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+            }
+
+            return buildRes;
         }
     }
 }

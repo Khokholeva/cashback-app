@@ -202,7 +202,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("DCard");
-        //cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
+        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("ECard");
         cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 3, 0 } });
