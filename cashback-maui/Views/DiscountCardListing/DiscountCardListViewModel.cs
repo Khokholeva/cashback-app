@@ -10,7 +10,7 @@ namespace cashback_maui.Views.DiscountCardListing
         public ObservableCollection<DiscountCardListItem> DiscountCards { get; } = [];
 
         // Полный список карт из БД (для фильтрации)
-        private readonly List<DiscountCardListItem> _allCards = [];
+        private readonly Dictionary<int, DiscountCardListItem> _allCards = [];
         private readonly Dictionary<int, IShopEntity> idToShop = [];
 
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
@@ -28,7 +28,7 @@ namespace cashback_maui.Views.DiscountCardListing
 
             // Загружаем всё из БД
             await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
-                _allCards.Add(new DiscountCardListItem(entity));
+                _allCards.Add(entity.Id.Value, new DiscountCardListItem(entity));
 
             await foreach (var entity in _shopLocalRepo.GetAllEntriesAsync())
                 idToShop.Add(entity.Id.Value, entity);
@@ -44,7 +44,7 @@ namespace cashback_maui.Views.DiscountCardListing
             // Если поиск пустой — показываем всё
             if (string.IsNullOrWhiteSpace(searchText))
             {
-                foreach (var card in _allCards)
+                foreach (var card in _allCards.Values)
                     DiscountCards.Add(card);
                 return;
             }
@@ -52,7 +52,7 @@ namespace cashback_maui.Views.DiscountCardListing
             // Фильтрация через регулярные выражения (без учета регистра)
             var regex = new Regex(searchText, RegexOptions.IgnoreCase);
 
-            foreach (var card in _allCards)
+            foreach (var card in _allCards.Values)
             {
                 // Проверяем имя карты
                 bool matchesName = regex.IsMatch(card.CardEntity.Name);
@@ -65,6 +65,18 @@ namespace cashback_maui.Views.DiscountCardListing
                     DiscountCards.Add(card);
                 }
             }
+        }
+
+        public async Task SaveAsync(IDiscountCardEntity card)
+        {
+            var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
+            if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
+                _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
+        }
+
+        public async Task DeleteByIDAsync(int id)
+        {
+            _allCards.Remove(id);
         }
     }
 }

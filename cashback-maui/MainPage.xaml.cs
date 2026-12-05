@@ -13,18 +13,18 @@ public partial class MainPage : ContentPage
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
         CashbacksView cashbacksView,
-        DiscountsView discountsView,
+        Func<IContentManager, DiscountsView> discountsViewFactory,
         MenuView menuView)
     {
         InitializeComponent();
 
-        // Присваиваем внедренные объекты
-        _cashbacksView = cashbacksView;
-        _discountsView = discountsView;
-        _menuView = menuView;
-
         ContentManager = createContentManager(ContentHost);
 
+        // Присваиваем внедренные объекты
+        _cashbacksView = cashbacksView;
+        _discountsView = discountsViewFactory(ContentManager);
+        _menuView = menuView;
+        
         ContentManager.NavigationChanged += OnNavigationChanged;
 
         //Начальная вкладка

@@ -18,14 +18,14 @@ public partial class DiscountsView : ListingContentView, IAppearable
     public DiscountsView(
         TopPanelRoot topPanel,
         DiscountCardListViewModel viewModel,
-        MainPage mainPage,
+        IContentManager contentManager,
         RedactDiscountCardView addView)
         : base(topPanel)
     {
         InitializeComponent();
 
         this.viewModel = viewModel;
-        this.contentManager = mainPage.ContentManager;
+        this.contentManager = contentManager;
         this.addView = addView;
 
         BindingContext = viewModel;
