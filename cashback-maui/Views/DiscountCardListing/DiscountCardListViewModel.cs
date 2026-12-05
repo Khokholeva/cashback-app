@@ -7,16 +7,20 @@ namespace cashback_maui.Views.DiscountCardListing
     public class DiscountCardListViewModel
     {
         // Коллекция, которая привязана к UI
-        public ObservableCollection<DiscountCardListItem> DiscountCards { get; } = new();
+        public ObservableCollection<DiscountCardListItem> DiscountCards { get; } = [];
 
         // Полный список карт из БД (для фильтрации)
-        private readonly List<DiscountCardListItem> _allCards = new();
+        private readonly List<DiscountCardListItem> _allCards = [];
+        private readonly Dictionary<int, IShopEntity> idToShop = [];
 
-        private readonly IDiscountCardLocalRepository _localRepo;
+        private readonly IDiscountCardLocalRepository _cardLocalRepo;
+        private readonly IShopLocalRepository _shopLocalRepo;
 
-        public DiscountCardListViewModel(IDiscountCardLocalRepository localRepo)
+        public DiscountCardListViewModel(ObservableCollection<DiscountCardListItem> discountCards, IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo)
         {
-            _localRepo = localRepo;
+            DiscountCards = discountCards;
+            _cardLocalRepo = cardLocalRepo;
+            _shopLocalRepo = shopLocalRepo;
         }
 
         public async Task LoadAsync()
@@ -24,10 +28,11 @@ namespace cashback_maui.Views.DiscountCardListing
             _allCards.Clear();
 
             // Загружаем всё из БД
-            await foreach (var entity in _localRepo.GetAllEntriesAsync())
-            {
+            await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
                 _allCards.Add(new DiscountCardListItem(entity));
-            }
+
+            await foreach (var entity in _shopLocalRepo.GetAllEntriesAsync())
+                idToShop.Add(entity.Id.Value, entity);
 
             // Сбрасываем фильтр, чтобы показать всё
             ApplyFilter(string.Empty);
@@ -54,8 +59,7 @@ namespace cashback_maui.Views.DiscountCardListing
                 bool matchesName = regex.IsMatch(card.CardEntity.Name);
 
                 // Проверяем имя магазина (если магазин привязан)
-                bool matchesShop = card.CardEntity.Shop != null &&
-                                   regex.IsMatch(card.CardEntity.Shop.Name);
+                bool matchesShop = regex.IsMatch(idToShop[card.CardEntity.ShopId].Name);
 
                 if (matchesName || matchesShop)
                 {
