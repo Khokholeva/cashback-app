@@ -32,16 +32,17 @@ namespace cashback_maui
             builder.Services.AddSingleton<IMCCLocalRepository, MCCLocalRepository>();
             builder.Services.AddSingleton<IShopLocalRepository, ShopLocalRepository>();
 
+            builder.Services.AddTransient<TopPanelRoot>();
+            builder.Services.AddTransient<RedactDiscountCardView>();
+
             builder.Services.AddTransient<CashbacksView>();
-            builder.Services.AddTransient<DiscountsView>();
+            builder.Services.AddTransient<DiscountCardListViewModel>();
             builder.Services.AddTransient<Func<IContentManager, DiscountsView>>(sp =>
                 contentManager => ActivatorUtilities.CreateInstance<DiscountsView>(
                     sp,
                     contentManager
                 ));
             builder.Services.AddTransient<MenuView>();
-            builder.Services.AddTransient<TopPanelRoot>();
-            builder.Services.AddTransient<RedactDiscountCardView>();
 
             builder.Services.AddSingleton<MainPage>();
 

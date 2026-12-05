@@ -5,9 +5,7 @@ using cashback_maui.Views.TopPanel;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace cashback_maui.Views;
-
-// Наследуемся от ListingContentView и реализуем IAppearable (как в вашем ContentManager)
-public partial class DiscountsView : ListingContentView, IAppearable
+public partial class DiscountsView : ListingContentView
 {
     private readonly DiscountCardListViewModel viewModel;
     private readonly IContentManager contentManager;
