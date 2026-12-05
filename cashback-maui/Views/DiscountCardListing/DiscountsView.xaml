@@ -1,29 +1,57 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <views:ListingContentView 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:cashback_maui.Views"
-    x:Class="cashback_maui.Views.DiscountsView">
+    x:Class="cashback_maui.Views.DiscountsView"
+    x:Name="RootView">
 
-    <!-- Создаем Grid: первая строка фиксирована (75), вторая занимает всё остальное (*) -->
+    <!-- Ваш оригинальный Grid -->
     <Grid RowDefinitions="75,*">
 
-        <!-- Контейнер-заглушка для верхней панели. Занимает 1-ю строку -->
+        <!-- 1. Верхняя панель (остается без изменений) -->
         <ContentView x:Name="TopPanelHost" Grid.Row="0" />
 
-        <!-- Ваш основной контент. Занимает 2-ю строку -->
-        <VerticalStackLayout
-            Grid.Row="1"
-            Padding="20"
-            Spacing="20"
-            VerticalOptions="Center">
+        <!-- 2. Основной контент (вторая строка) -->
+        <Grid Grid.Row="1">
 
-            <Label
-                Text="дисконтные"
-                Style="{StaticResource Headline}" />
+            <!-- Слой загрузки (по умолчанию скрыт) -->
+            <VerticalStackLayout x:Name="LoadingView" 
+                                 IsVisible="False" 
+                                 VerticalOptions="Center" 
+                                 HorizontalOptions="Center" 
+                                 Spacing="10">
+                <ActivityIndicator IsRunning="True" Color="{StaticResource TextColorSearch}" />
+                <Label Text="Загрузка карт..." HorizontalOptions="Center" />
+            </VerticalStackLayout>
 
-        </VerticalStackLayout>
+            <!-- Слой со списком (по умолчанию скрыт) -->
+            <CollectionView x:Name="CardsListView" 
+                            ItemsSource="{Binding DiscountCards}" 
+                            IsVisible="False">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="views:DiscountCardListItem">
+                        <!-- Карточка из вашей ViewModel (DiscountCardListItem) -->
+                        <Border BackgroundColor="{Binding BackGroundColor}" 
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                HeightRequest="100"
+                                Margin="10">
 
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCardTapped" />
+                            </Border.GestureRecognizers>
+
+                            <Label Text="{Binding CardEntity.Name}" 
+                                   TextColor="{Binding TextColor}" 
+                                   VerticalOptions="Center" 
+                                   HorizontalOptions="Center"
+                                   FontSize="16" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
     </Grid>
 </views:ListingContentView>

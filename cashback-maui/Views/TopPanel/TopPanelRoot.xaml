@@ -40,7 +40,7 @@
             <Entry
             Placeholder="Поиск по картам"
             FontSize="14"
-            TextChanged="OnSearchTextChanged"
+            TextChanged="OnEntryTextChanged"
             TextColor="{StaticResource TextColorSearch}"
             PlaceholderColor="{StaticResource ColorSearchBorder}"
             BackgroundColor="Transparent"
@@ -61,6 +61,7 @@
 
             <ImageButton
             Source="add_cashback_card.svg"
+            Clicked="OnPlusButtonTapped"
             BackgroundColor="Transparent"
             Aspect="Center"
             Padding="14" />

@@ -2,6 +2,7 @@
 using cashback_infrastructure.DB;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
+using cashback_maui.Views.DiscountCardListing;
 using cashback_maui.Views.TopPanel;
 using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
@@ -32,6 +33,7 @@ namespace cashback_maui
             builder.Services.AddTransient<DiscountsView>();
             builder.Services.AddTransient<MenuView>();
             builder.Services.AddTransient<TopPanelRoot>();
+            builder.Services.AddTransient<RedactDiscountCardView>();
 
             builder.Services.AddSingleton<MainPage>();
 

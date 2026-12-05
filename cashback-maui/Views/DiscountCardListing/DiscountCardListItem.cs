@@ -5,7 +5,7 @@ using cashback_domain.Entities;
 
 namespace cashback_maui.Views
 {
-    internal class DiscountCardListItem : INotifyPropertyChanged
+    public class DiscountCardListItem : INotifyPropertyChanged
     {
         private IDiscountCardEntity _cardEntity;
         public IDiscountCardEntity CardEntity

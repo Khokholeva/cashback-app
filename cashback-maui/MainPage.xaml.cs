@@ -5,7 +5,7 @@ namespace cashback_maui;
 
 public partial class MainPage : ContentPage
 {
-    private readonly IContentManager _contentManager;
+    public readonly IContentManager ContentManager;
     private readonly CashbacksView _cashbacksView;
     private readonly DiscountsView _discountsView;
     private readonly MenuView _menuView;
@@ -23,47 +23,47 @@ public partial class MainPage : ContentPage
         _discountsView = discountsView;
         _menuView = menuView;
 
-        _contentManager = createContentManager(ContentHost);
+        ContentManager = createContentManager(ContentHost);
 
-        _contentManager.NavigationChanged += OnNavigationChanged;
+        ContentManager.NavigationChanged += OnNavigationChanged;
 
         //Начальная вкладка
-        _contentManager.SetRoot(_cashbacksView);
+        ContentManager.SetRoot(_cashbacksView);
     }
 
     //Переключение вкладок
     private void OnCashbacksClicked(object sender, EventArgs e)
     {
-        _contentManager.SetRoot(_cashbacksView);
+        ContentManager.SetRoot(_cashbacksView);
     }
 
     private void OnDiscountsClicked(object sender, EventArgs e)
     {
-        _contentManager.SetRoot(_discountsView);
+        ContentManager.SetRoot(_discountsView);
     }
 
     private void OnMenuClicked(object sender, EventArgs e)
     {
-        _contentManager.SetRoot(_menuView);
+        ContentManager.SetRoot(_menuView);
     }
 
     //Обновление нижней навигации
     private void OnNavigationChanged(object? sender, EventArgs e)
     {
-        bool isRoot = _contentManager.IsAtRoot;
+        bool isRoot = ContentManager.IsAtRoot;
 
         //На подвкладках нижнее меню скрыто
         BottomNavigation.IsVisible = isRoot;
 
         //Выделение активной вкладки
         CashbackIndicator.IsVisible =
-            ReferenceEquals(_contentManager.CurrentRoot, _cashbacksView);
+            ReferenceEquals(ContentManager.CurrentRoot, _cashbacksView);
 
         DiscountIndicator.IsVisible =
-            ReferenceEquals(_contentManager.CurrentRoot, _discountsView);
+            ReferenceEquals(ContentManager.CurrentRoot, _discountsView);
 
         MenuIndicator.IsVisible =
-            ReferenceEquals(_contentManager.CurrentRoot, _menuView);
+            ReferenceEquals(ContentManager.CurrentRoot, _menuView);
 
         //Цвет иконок
         CashbackIcon.Source = CashbackIndicator.IsVisible
@@ -82,7 +82,7 @@ public partial class MainPage : ContentPage
     //Системная кнопка Android Back
     protected override bool OnBackButtonPressed()
     {
-        if (_contentManager.GoBack())
+        if (ContentManager.GoBack())
             return true;
 
         return base.OnBackButtonPressed();
