@@ -31,6 +31,7 @@ namespace cashback_maui
 
             builder.Services.AddTransient<CashbacksView>();
             builder.Services.AddTransient<DiscountsView>();
+            builder.Services.AddTransient<DiscountCardListViewModel>();
             builder.Services.AddTransient<MenuView>();
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<RedactDiscountCardView>();
