@@ -7,12 +7,6 @@ namespace cashback_infrastructure.DB
 {
     public class DiscountCardLocalRepository : SQLiteDBRepo<IDiscountCardEntity>, IDiscountCardLocalRepository
     {
-        private readonly IShopLocalRepository _shopRepository;
-
-        public DiscountCardLocalRepository(IShopLocalRepository shopRepository)
-        {
-            _shopRepository = shopRepository;
-        }
 
         public override async Task DeleteByIDAsync(int? id)
         {
@@ -50,13 +44,9 @@ namespace cashback_infrastructure.DB
                     nextNotification = res;
             }
 
-            // Внимание: здесь всё ещё выполняется отдельный запрос для каждого магазина (проблема N+1).
-            // Для оптимизации лучше использовать JOIN в SELECT или кэшировать магазины перед вызовом GetAllEntriesAsync.
-            var shop = await _shopRepository.FindByIDAsync(shopId);
-
             return new DiscountCardEntityFromDB(
                 barcode,
-                shop,
+                shopId,
                 nextNotification,
                 id,
                 backgroundColor,
@@ -217,23 +207,23 @@ namespace cashback_infrastructure.DB
     {
         public DiscountCardEntityFromDB(
             IBarcode? barcode,
-            IShopEntity shop,
+            int shopId,
             DateTime? nextNotification,
             int? id,
             string backGroundColor,
             string name)
         {
             Barcode = barcode;
-            Shop = shop;
+            ShopId = shopId;
             NextNotification = nextNotification;
             Id = id;
             BackGroundColor = backGroundColor;
             Name = name;
         }
 
-        public int? Id { get; init; } // Оставляем init, так как возвращаем новый экземпляр
+        public int? Id { get; init; }
         public IBarcode? Barcode { get; set; }
-        public IShopEntity Shop { get; init; }
+        public int ShopId { get; init; }
         public DateTime? NextNotification { get; set; }
         public string BackGroundColor { get; set; }
         public string Name { get; set; }
