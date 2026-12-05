@@ -1,0 +1,36 @@
+﻿
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="cashback_maui.Views.Loading.LoadingView">
+
+    <Grid
+        BackgroundColor="#EDDFDC"
+        VerticalOptions="Fill"
+        HorizontalOptions="Fill">
+
+        <VerticalStackLayout
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            Spacing="16">
+
+            <ActivityIndicator
+                IsRunning="True"
+                IsVisible="True"
+                Color="#3F3E3C"
+                WidthRequest="48"
+                HeightRequest="48"/>
+
+            <Label
+                Text="Загружаем данные..."
+                FontSize="16"
+                TextColor="#3F3E3C"
+                HorizontalTextAlignment="Center"/>
+
+        </VerticalStackLayout>
+
+    </Grid>
+
+</ContentView>
