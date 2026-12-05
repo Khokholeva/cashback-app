@@ -22,6 +22,8 @@ public partial class DiscountsView : ListingContentView
     {
         InitializeComponent();
 
+        TopPanelHost.Content = topPanel;
+
         this.viewModel = viewModel;
         this.contentManager = contentManager;
         this.addView = addView;

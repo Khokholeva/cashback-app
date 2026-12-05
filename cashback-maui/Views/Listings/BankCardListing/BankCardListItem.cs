@@ -4,22 +4,8 @@ using System.Runtime.CompilerServices;
 
 namespace cashback_maui.Views.BankCardListing
 {
-    internal class BankCardListItem : INotifyPropertyChanged
+    public class BankCardListItem : INotifyPropertyChanged
     {
-        private string _name;
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                if (_name != value)
-                {
-                    _name = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
 
         public string BackGroundColor => CardEntity.BackGroundColor;
 
@@ -30,7 +16,6 @@ namespace cashback_maui.Views.BankCardListing
         public BankCardListItem(IBankCardEntity cardEntity)
         {
             CardEntity = cardEntity ?? throw new ArgumentNullException(nameof(cardEntity));
-            _name = cardEntity.Name;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

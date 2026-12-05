@@ -1,13 +1,14 @@
 ﻿using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using cashback_domain.Entities;
+using cashback_maui.Views.Listings;
 
 namespace cashback_maui.Views.DiscountCardListing
 {
     public class DiscountCardListViewModel
     {
         // Коллекция, которая привязана к UI
-        public ObservableCollection<DiscountCardListItem> DiscountCards { get; } = [];
+        public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
 
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, DiscountCardListItem> _allCards = [];
@@ -15,6 +16,7 @@ namespace cashback_maui.Views.DiscountCardListing
 
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
+        private string CurrentFilter = string.Empty;
 
         public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo)
         {
@@ -34,37 +36,29 @@ namespace cashback_maui.Views.DiscountCardListing
                 idToShop.Add(entity.Id.Value, entity);
 
             // Сбрасываем фильтр, чтобы показать всё
-            ApplyFilter(string.Empty);
+            ApplyFilter(CurrentFilter);
         }
 
         public void ApplyFilter(string searchText)
         {
+            CurrentFilter = searchText;
             DiscountCards.Clear();
 
             // Если поиск пустой — показываем всё
             if (string.IsNullOrWhiteSpace(searchText))
             {
-                foreach (var card in _allCards.Values)
-                    DiscountCards.Add(card);
+                DiscountCards.ReplaceRange(_allCards.Values);
                 return;
             }
 
             // Фильтрация через регулярные выражения (без учета регистра)
             var regex = new Regex(searchText, RegexOptions.IgnoreCase);
 
-            foreach (var card in _allCards.Values)
-            {
-                // Проверяем имя карты
-                bool matchesName = regex.IsMatch(card.CardEntity.Name);
-
-                // Проверяем имя магазина (если магазин привязан)
-                bool matchesShop = regex.IsMatch(idToShop[card.CardEntity.ShopId].Name);
-
-                if (matchesName || matchesShop)
-                {
-                    DiscountCards.Add(card);
-                }
-            }
+            DiscountCards.ReplaceRange(
+                _allCards.Values
+                .Where(card =>
+                regex.IsMatch(card.CardEntity.Name)
+                || regex.IsMatch(idToShop[card.CardEntity.ShopId].Name)));
         }
 
         public async Task SaveAsync(IDiscountCardEntity card)
@@ -72,11 +66,14 @@ namespace cashback_maui.Views.DiscountCardListing
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
             if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
                 _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
+            ApplyFilter(CurrentFilter);
         }
 
         public async Task DeleteByIDAsync(int id)
         {
+            await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);
+            ApplyFilter(CurrentFilter);
         }
     }
 }
