@@ -2,28 +2,56 @@
 using cashback_infrastructure.DB;
 using cashback_maui.Navigation;
 using Microsoft.Extensions.DependencyInjection;
-using Ninject;
+using Microsoft.Extensions.Logging;
 
 namespace cashback_maui
 {
     public partial class App : Application
     {
         private readonly IServiceProvider _serviceProvider;
+        private readonly ILogger<App> _logger;
 
-        // MAUI сам внедрит сюда IServiceProvider
-        public App(IServiceProvider serviceProvider)
+        public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
             _serviceProvider = serviceProvider;
+            _logger = logger;
+
+            AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
+
+            TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
+            RegisterPlatformSpecificExceptionHandlers();
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            // Достаем MainPage из контейнера. 
-            // DI сам создаст его, передав в конструктор IContentManager, CashbacksView и т.д.
             var mainPage = _serviceProvider.GetRequiredService<MainPage>();
 
             return new Window(mainPage);
+        }
+
+        private void OnAppDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+        {
+            var ex = e.ExceptionObject as Exception;
+            _logger.LogCritical(ex, "AppDomain Unhandled Exception");
+        }
+
+        private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+        {
+            e.SetObserved();
+            _logger.LogError(e.Exception, "Unobserved Task Exception");
+        }
+
+        private void RegisterPlatformSpecificExceptionHandlers()
+        {
+
+#if ANDROID
+            Android.Runtime.AndroidEnvironment.UnhandledExceptionRaiser += (s, e) =>
+            {
+                _logger.LogError(e.Exception, "Android Unhandled Exception");
+            };
+#endif
         }
     }
 }
