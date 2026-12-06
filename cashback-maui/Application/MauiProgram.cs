@@ -40,6 +40,12 @@ namespace cashback_maui
             builder.Services.AddTransient<RedactDiscountCardView>();
             builder.Services.AddTransient<RedactBankCardView>();
 
+            builder.Services.AddTransient<Func<IContentManager, RedactBankCardView>>(sp =>
+                contentManager => ActivatorUtilities.CreateInstance<RedactBankCardView>(
+                    sp,
+                    contentManager
+                ));
+
             builder.Services.AddTransient<DiscountCardListViewModel>();
             builder.Services.AddTransient<Func<IContentManager, DiscountsView>>(sp =>
                 contentManager => ActivatorUtilities.CreateInstance<DiscountsView>(
@@ -51,6 +57,14 @@ namespace cashback_maui
                     sp,
                     contentManager
             ));
+            builder.Services.AddTransient<Func<IContentManager, DiscountCardListItem, WatchDiscountCardView>>(sp =>
+                (contentManager, item) => ActivatorUtilities.CreateInstance<WatchDiscountCardView>(
+                    sp,
+                    contentManager,
+                    item
+                ));
+
+            builder.Services.AddTransient<BankCardListViewModel>();
             builder.Services.AddTransient<MenuView>();
 
             builder.Services.AddSingleton<MainPage>();

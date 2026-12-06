@@ -2,22 +2,23 @@ using cashback_domain.Entities;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.TopPanel;
+using cashback_maui.Views.Loading;
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 
 public partial class CashbacksView : ListingContentView
 {
-    private readonly RedactBankCardView addView;
     private readonly BankCardListViewModel viewModel;
     private readonly IContentManager contentManager;
+    private readonly Func<IContentManager, RedactBankCardView> createAddView;
 
-    private bool _isLoaded = false; // Защита от повторной загрузки
+    private bool _isLoaded = false;
 
     public CashbacksView(
         TopPanelRoot topPanel,
         IContentManager contentManager,
-        // Это была заглушка для меня, так делать нельзя, addview через func создаётся, ему нужно будет contentManager передавать
-        RedactBankCardView addView)
+        BankCardListViewModel viewModel,
+        Func<IContentManager, RedactBankCardView> createAddView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -26,7 +27,7 @@ public partial class CashbacksView : ListingContentView
 
         this.viewModel = viewModel;
         this.contentManager = contentManager;
-        this.addView = addView;
+        this.createAddView = createAddView;
 
         BindingContext = viewModel;
     }
@@ -58,7 +59,8 @@ public partial class CashbacksView : ListingContentView
         object sender,
         EventArgs e)
     {
-        throw new Exception();
+        var addView = createAddView(contentManager);
+        contentManager.NavigateTo(addView);
     }
 
     public override void OnSearchTextChanged(

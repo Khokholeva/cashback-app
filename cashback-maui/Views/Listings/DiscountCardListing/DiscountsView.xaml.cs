@@ -10,7 +10,8 @@ public partial class DiscountsView : ListingContentView
 {
     private readonly DiscountCardListViewModel viewModel;
     private readonly IContentManager contentManager;
-    private readonly RedactDiscountCardView addView;
+    private readonly Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView;
+    private readonly Func<IContentManager, RedactDiscountCardView> addView;
 
     private bool _isLoaded = false; // Защита от повторной загрузки
 
@@ -18,7 +19,8 @@ public partial class DiscountsView : ListingContentView
         TopPanelRoot topPanel,
         DiscountCardListViewModel viewModel,
         IContentManager contentManager,
-        RedactDiscountCardView addView)
+        Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView,
+        Func<IContentManager, RedactDiscountCardView> addView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -28,11 +30,12 @@ public partial class DiscountsView : ListingContentView
         this.viewModel = viewModel;
         this.contentManager = contentManager;
         this.addView = addView;
+        this.createWatchView = createWatchView;
 
         BindingContext = viewModel;
     }
 
-    public async void OnAppear()
+    public override async void OnAppear()
     {
         if (_isLoaded) return;
 
@@ -62,7 +65,8 @@ public partial class DiscountsView : ListingContentView
 
     public override void OnPlusButtonClicked(object sender, EventArgs e)
     {
-        contentManager.NavigateTo(addView);
+        var createAddView = addView(contentManager);
+        contentManager.NavigateTo(createAddView);
     }
 
     public void OnDisappear()
@@ -75,9 +79,8 @@ public partial class DiscountsView : ListingContentView
         if (sender is TapGestureRecognizer recognizer &&
             recognizer.BindingContext is DiscountCardListItem tappedCard)
         {
-
-            //Здесь надо как то перейти на DI контейнер
-            contentManager.NavigateTo(new WatchDiscountCardView());
+            var watchView = createWatchView(contentManager, tappedCard);
+            contentManager.NavigateTo(watchView);
         }
     }
 }
