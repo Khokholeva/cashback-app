@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace cashback_maui
 {
-    public partial class App : Microsoft.Maui.Controls.Application
+    public partial class App : Application
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<App> _logger;
