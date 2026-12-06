@@ -5,7 +5,7 @@ using cashback_maui.Views.Listings;
 
 namespace cashback_maui.Views.DiscountCardListing
 {
-    public class DiscountCardListViewModel
+    public class DiscountCardListViewModel : BaseViewModel
     {
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
@@ -26,16 +26,10 @@ namespace cashback_maui.Views.DiscountCardListing
 
         public async Task LoadAsync()
         {
-            _allCards.Clear();
+            await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
 
-            // Загружаем всё из БД
-            await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
-                _allCards.Add(entity.Id.Value, new DiscountCardListItem(entity));
+            await ExecuteSafelyAsync(LoadShopsAsyncUnsafe, "Ошибка при загрузке магазинов");
 
-            await foreach (var entity in _shopLocalRepo.GetAllEntriesAsync())
-                idToShop.Add(entity.Id.Value, entity);
-
-            // Сбрасываем фильтр, чтобы показать всё
             ApplyFilter(CurrentFilter);
         }
 
@@ -61,6 +55,23 @@ namespace cashback_maui.Views.DiscountCardListing
                 || regex.IsMatch(idToShop[card.CardEntity.ShopId].Name)));
         }
 
+        private async Task LoadCardsAsyncUnsafe()
+        {
+            _allCards.Clear();
+
+            await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
+                _allCards.Add(entity.Id.Value, new DiscountCardListItem(entity));
+            
+        }
+
+        private async Task LoadShopsAsyncUnsafe()
+        {
+            idToShop.Clear();
+
+            await foreach (var entity in _shopLocalRepo.GetAllEntriesAsync())
+                idToShop.Add(entity.Id.Value, entity);
+        }
+
         public async Task SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
@@ -74,6 +85,11 @@ namespace cashback_maui.Views.DiscountCardListing
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);
             ApplyFilter(CurrentFilter);
+        }
+
+        public IShopEntity GetCardShopInfo(IDiscountCardEntity card)
+        {
+            return idToShop[card.ShopId];
         }
     }
 }

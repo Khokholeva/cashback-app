@@ -1,5 +1,6 @@
 ﻿using cashback_domain.Entities;
 using cashback_infrastructure.DB;
+using cashback_maui.Application;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.DiscountCardListing;
@@ -25,6 +26,9 @@ namespace cashback_maui
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 })
                 .UseBarcodeReader();
+
+            var logPath = Path.Combine(FileSystem.AppDataDirectory, "app_log.txt");
+            builder.Logging.AddProvider(new FileAllErrorAndDebugLoggerProvider(logPath));
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();
             builder.Services.AddSingleton<IBankCardLocalRepository, BankCardLocalRepository>();

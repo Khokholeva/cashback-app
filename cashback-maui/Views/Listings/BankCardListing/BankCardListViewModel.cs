@@ -7,7 +7,7 @@ using cashback_maui.Views.Listings;
 
 namespace cashback_maui.Views.DiscountCardListing
 {
-    public class BankCardListViewModel
+    public class BankCardListViewModel : BaseViewModel
     {
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<BankCardListItem> BankCards { get; private set; } = [];
@@ -20,19 +20,22 @@ namespace cashback_maui.Views.DiscountCardListing
         public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo)
         {
             _cardLocalRepo = cardLocalRepo;
-            ApplyFilter(CurrentFilter);
         }
 
         public async Task LoadAsync()
         {
+            await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
+
+            ApplyFilter(CurrentFilter);
+        }
+
+        private async Task LoadCardsAsyncUnsafe()
+        {
             _allCards.Clear();
 
-            // Загружаем всё из БД
             await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
                 _allCards.Add(entity.Id.Value, new BankCardListItem(entity));
 
-            // Сбрасываем фильтр, чтобы показать всё
-            ApplyFilter(string.Empty);
         }
 
         public void ApplyFilter(string searchText)
