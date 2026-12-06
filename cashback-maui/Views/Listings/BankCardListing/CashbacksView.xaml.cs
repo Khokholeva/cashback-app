@@ -16,6 +16,7 @@ public partial class CashbacksView : ListingContentView
     public CashbacksView(
         TopPanelRoot topPanel,
         IContentManager contentManager,
+        // Это была заглушка для меня, так делать нельзя, addview через func создаётся, ему нужно будет contentManager передавать
         RedactBankCardView addView)
         : base(topPanel)
     {
