@@ -1,6 +1,5 @@
 ﻿using cashback_domain.Entities;
 using cashback_infrastructure.DB;
-using cashback_maui.Application;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.Listings.DiscountCardListing;
@@ -39,8 +38,8 @@ namespace cashback_maui
 
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<RedactDiscountCardView>();
+            builder.Services.AddTransient<RedactBankCardView>();
 
-            //builder.Services.AddTransient<CashbacksView>();
             builder.Services.AddTransient<DiscountCardListViewModel>();
             builder.Services.AddTransient<Func<IContentManager, DiscountsView>>(sp =>
                 contentManager => ActivatorUtilities.CreateInstance<DiscountsView>(
