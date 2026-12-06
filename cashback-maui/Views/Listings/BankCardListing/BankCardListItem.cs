@@ -2,7 +2,7 @@ using cashback_domain.Entities;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace cashback_maui.Views.BankCardListing
+namespace cashback_maui.Views.Listings.BankCardListing
 {
     public class BankCardListItem : INotifyPropertyChanged
     {

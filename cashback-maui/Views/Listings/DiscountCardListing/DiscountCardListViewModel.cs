@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using cashback_domain.Entities;
 using cashback_maui.Views.Listings;
 
-namespace cashback_maui.Views.DiscountCardListing
+namespace cashback_maui.Views.Listings.DiscountCardListing
 {
     public class DiscountCardListViewModel
     {

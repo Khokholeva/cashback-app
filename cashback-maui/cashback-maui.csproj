@@ -63,7 +63,7 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-	</ItemGroup>
+	<Page Include="Views\Listings\BankCardListing\RedactBankCardView.xaml" /><Page Include="Views\Listings\BankCardListing\WatchBankCardView.xaml" /></ItemGroup>
 
 	<ItemGroup>
     <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->

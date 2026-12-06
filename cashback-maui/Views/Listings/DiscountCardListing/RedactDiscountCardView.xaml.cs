@@ -1,4 +1,4 @@
-namespace cashback_maui.Views.DiscountCardListing;
+namespace cashback_maui.Views.Listings.DiscountCardListing;
 
 public partial class RedactDiscountCardView : ContentView
 {

@@ -1,4 +1,6 @@
 ﻿using cashback_maui.Navigation;
+using cashback_maui.Views.Listings.DiscountCardListing;
+using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views;
 
 namespace cashback_maui;
@@ -12,7 +14,7 @@ public partial class MainPage : ContentPage
 
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
-        CashbacksView cashbacksView,
+        Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
         MenuView menuView)
     {
@@ -21,7 +23,7 @@ public partial class MainPage : ContentPage
         ContentManager = createContentManager(ContentHost);
 
         // Присваиваем внедренные объекты
-        _cashbacksView = cashbacksView;
+        _cashbacksView = cashbacksViewFactory(ContentManager);
         _discountsView = discountsViewFactory(ContentManager);
         _menuView = menuView;
         

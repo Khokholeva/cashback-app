@@ -2,10 +2,10 @@ using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using cashback_domain.Entities;
 using cashback_infrastructure.DB;
-using cashback_maui.Views.BankCardListing;
+using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings;
 
-namespace cashback_maui.Views.DiscountCardListing
+namespace cashback_maui.Views.Listings.BankCardListing
 {
     public class BankCardListViewModel
     {
