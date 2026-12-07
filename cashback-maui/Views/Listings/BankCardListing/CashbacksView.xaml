@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:cashback_maui.Views"
+    xmlns:bankcardlistring="clr-namespace:cashback_maui.Views.Listings.BankCardListing"
     xmlns:loading="clr-namespace:cashback_maui.Views.Loading"
     x:Class="cashback_maui.Views.Listings.BankCardListing.CashbacksView">
 
@@ -15,34 +16,65 @@
 
         <Grid Grid.Row="1">
 
-            <!-- <CollectionView
+            <CollectionView
                 x:Name="CardsListView"
-                ItemsSource="{Binding BankCards}">
+                ItemsSource="{Binding BankCards}"
+                IsVisible="{Binding IsNotBusy}">
 
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="views:BankCardListItem">
+                    <DataTemplate x:DataType="bankcardlistring:BankCardListItem">
                         <Border
                             BackgroundColor="{Binding BackGroundColor}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
-                            HeightRequest="100"
-                            Margin="10">
+                            Margin="10, 5"
+                            Padding="15">
 
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCardTapped" />
                             </Border.GestureRecognizers>
 
-                            <Label
-                                Text="{Binding CardEntity.Name}"
-                                TextColor="{Binding TextColor}"
-                                VerticalOptions="Center"
-                                HorizontalOptions="Center"
-                                FontSize="16" />
+                            <!-- Основная сетка карточки -->
+                            <Grid RowDefinitions="Auto, Auto" RowSpacing="10">
 
+                                <!-- Верхняя строка: Название + Номер + Иконки -->
+                                <Grid Grid.Row="0" ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="10">
+
+                                    <!-- Название банка -->
+                                    <Label Grid.Column="0"
+                                        Text="{Binding CardEntity.Name}"
+                                        TextColor="{Binding TextColor}"
+                                        FontSize="18"
+                                        FontAttributes="Bold"
+                                        VerticalOptions="Center" />
+
+                                    <!-- Последние 4 цифры карты (или другой текст) -->
+                                    <Label Grid.Column="1"
+                                        Text="{Binding AdditionalInfoString}" 
+                                        TextColor="{Binding TextColor}"
+                                        Opacity="0.7"
+                                        FontSize="14"
+                                        VerticalOptions="Center" />
+
+                                    <Label Grid.Column="3"
+                                        Text="⋮" 
+                                        TextColor="{Binding TextColor}"
+                                        FontSize="24"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="End" />
+                                </Grid>
+
+                                <Label Grid.Row="1"
+                                        Text="{Binding CategoriesString}"
+                                        TextColor="{Binding TextColor}"
+                                        Opacity="0.7"
+                                        FontSize="14"
+                                        VerticalOptions="Center" />
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
-            </CollectionView> -->
+            </CollectionView>
 
             <!-- Слой загрузки (по умолчанию скрыт) -->
             <loading:LoadingView
