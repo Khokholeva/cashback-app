@@ -1,6 +1,7 @@
 using cashback_domain.Entities;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -9,9 +10,38 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         public string BackGroundColor => CardEntity.BackGroundColor;
 
-        public IBankCardEntity CardEntity { get; }
+        private IBankCardEntity _cardEntity;
+        public IBankCardEntity CardEntity
+        {
+            get => _cardEntity;
+            set
+            {
+                if (_cardEntity == value) return;
+                _cardEntity = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(BackGroundColor));
+                OnPropertyChanged(nameof(TextColor));
+                OnPropertyChanged(nameof(AdditionalInfoString));
+            }
+        }
 
         public string TextColor => ConvertColorToBWContrast(BackGroundColor);
+
+        public string AdditionalInfoString => GetAdditionalString();
+
+        private string _categoriesString = string.Empty;
+
+        public string CategoriesString
+        {
+            get => _categoriesString;
+            private set
+            {
+                if (_categoriesString == value) return;
+                _categoriesString = value;
+                OnPropertyChanged();
+            }
+        }
 
         public BankCardListItem(IBankCardEntity cardEntity)
         {
@@ -39,6 +69,31 @@ namespace cashback_maui.Views.Listings.BankCardListing
             return yiq >= 0.5
                 ? Colors.Black.ToHex()
                 : Colors.White.ToHex();
+        }
+
+        private string GetAdditionalString()
+        {
+            var stringList = new List<string>();
+
+            if (CardEntity.Limit is not null)
+                stringList.Append(CardEntity.Limit.ToString() + " ₽");
+            if (CardEntity.LastDigits is not null)
+                stringList.Append(CardEntity.LastDigits);
+            if (CardEntity.Expires is not null)
+                stringList.Append(CardEntity.Expires);
+
+            return string.Join(" • ", stringList);
+        }
+
+        public void LoadCategories(Dictionary<int, string> MCCsIdToName)
+        {
+            if (CardEntity.CashBackCategories.Count == 0)
+                CategoriesString = "Пока ничего нет. Добавьте категорий!";
+
+            else
+            {
+                CategoriesString = string.Join(" • ", CardEntity.CashBackCategories.Select(kvPair => $"{kvPair.Value}% {MCCsIdToName[kvPair.Key]}"));
+            }
         }
     }
 }

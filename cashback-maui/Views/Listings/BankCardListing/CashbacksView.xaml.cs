@@ -10,7 +10,7 @@ public partial class CashbacksView : ListingContentView
 {
     private readonly BankCardListViewModel viewModel;
     private readonly IContentManager contentManager;
-    private readonly Func<IContentManager, RedactBankCardView> createAddView;
+    private readonly Func<IContentManager, BankCardListItem?, RedactBankCardView> createAddView;
 
     private bool _isLoaded = false;
 
@@ -18,7 +18,7 @@ public partial class CashbacksView : ListingContentView
         TopPanelRoot topPanel,
         IContentManager contentManager,
         BankCardListViewModel viewModel,
-        Func<IContentManager, RedactBankCardView> createAddView)
+        Func<IContentManager, BankCardListItem?, RedactBankCardView> createAddView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -32,12 +32,9 @@ public partial class CashbacksView : ListingContentView
         BindingContext = viewModel;
     }
 
-    public async void OnAppear()
+    public override async void OnAppear()
     {
         if (_isLoaded) return;
-
-        LoadingView.IsVisible = true;
-        //CardsListView.IsVisible = false;
 
         try
         {
@@ -48,18 +45,13 @@ public partial class CashbacksView : ListingContentView
         {
             System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
         }
-        finally
-        {
-            LoadingView.IsVisible = false;
-            //CardsListView.IsVisible = true;
-        }
     }
 
     public override void OnPlusButtonClicked(
         object sender,
         EventArgs e)
     {
-        var addView = createAddView(contentManager);
+        var addView = createAddView(contentManager, null);
         contentManager.NavigateTo(addView);
     }
 
@@ -67,6 +59,16 @@ public partial class CashbacksView : ListingContentView
         object sender,
         TextChangedEventArgs e)
     {
-        throw new Exception();
+        viewModel.ApplyFilter(e.NewTextValue);
+    }
+
+    public void OnCardTapped(object sender, EventArgs e)
+    {
+        if (sender is TapGestureRecognizer recognizer &&
+            recognizer.BindingContext is BankCardListItem tappedCard)
+        {
+            var watchView = createAddView(contentManager, tappedCard);
+            contentManager.NavigateTo(watchView);
+        }
     }
 }

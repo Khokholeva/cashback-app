@@ -15,16 +15,24 @@ namespace cashback_maui.Views.Listings.BankCardListing
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
         private readonly IBankCardLocalRepository _cardLocalRepo;
+        private readonly IMCCLocalRepository _mccLocalRepo;
+        private readonly Dictionary<int, string> MCCsIdsToNames = [];
         private string CurrentFilter = string.Empty;
 
-        public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo)
+        public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo)
         {
             _cardLocalRepo = cardLocalRepo;
+            _mccLocalRepo = mccLocalRepo;
         }
 
         public async Task LoadAsync()
         {
             await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
+
+            await ExecuteSafelyAsync(LoadMCCsAsyncUnsafe, "Ошибка при загрузке всех категорий");
+
+            foreach (var item in _allCards.Values)
+                item.LoadCategories(MCCsIdsToNames);
 
             ApplyFilter(CurrentFilter);
         }
@@ -36,6 +44,14 @@ namespace cashback_maui.Views.Listings.BankCardListing
             await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
                 _allCards.Add(entity.Id.Value, new BankCardListItem(entity));
 
+        }
+
+        private async Task LoadMCCsAsyncUnsafe()
+        {
+            MCCsIdsToNames.Clear();
+
+            await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
+                MCCsIdsToNames.Add(entity.Id.Value, entity.Name);
         }
 
         public void ApplyFilter(string searchText)
