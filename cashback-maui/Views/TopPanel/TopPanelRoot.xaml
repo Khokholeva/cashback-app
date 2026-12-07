@@ -3,71 +3,73 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="cashback_maui.Views.TopPanel.TopPanelRoot">
     <Grid
-    ColumnDefinitions="40,*,55"
-    ColumnSpacing="10"
-    Padding="10,10"
-    BackgroundColor="{StaticResource AppBackground}">
+        ColumnDefinitions="40,*,55"
+        ColumnSpacing="10"
+        Padding="10,10"
+        BackgroundColor="{StaticResource AppBackground}">
 
         <!-- Аватар -->
         <Border
-        Grid.Column="0"
-        WidthRequest="40"
-        HeightRequest="40"
-        BackgroundColor="{StaticResource ColorSearchBorder}"
-        StrokeThickness="0"
-        StrokeShape="RoundRectangle 20"
-        HorizontalOptions="Center"
-        VerticalOptions="Center">
+            Grid.Column="0"
+            WidthRequest="40"
+            HeightRequest="40"
+            BackgroundColor="{StaticResource ColorSearchBorder}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 20"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+            
+            <!-- Обработчик нажатия на профиль-->
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnProfileTapped" />
+            </Border.GestureRecognizers>
 
             <Image
-            Source="account_user.svg"
-            HorizontalOptions="Center"
-            VerticalOptions="Center" />
-
+                Source="account_user.svg"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
         </Border>
 
-        <!-- Поиск -->
+        <!-- Поиск (ВОЗВРАЩЕНО К ОРИГИНАЛЬНОМУ СОСТОЯНИЮ) -->
         <Border
-        x:Name="SearchEntry" 
-        Grid.Column="1"
-        BackgroundColor="White"
-        StrokeThickness="0"
-        HeightRequest="50"
-        Padding="12,0"
-        StrokeShape="RoundRectangle 12"
-        VerticalOptions="Center">
+            x:Name="SearchEntry" 
+            Grid.Column="1"
+            BackgroundColor="White"
+            StrokeThickness="0"
+            HeightRequest="50"
+            Padding="12,0"
+            StrokeShape="RoundRectangle 12"
+            VerticalOptions="Center">
 
             <Entry
-            Placeholder="Поиск по картам"
-            FontSize="14"
-            TextChanged="OnEntryTextChanged"
-            TextColor="{StaticResource TextColorSearch}"
-            PlaceholderColor="{StaticResource ColorSearchBorder}"
-            BackgroundColor="Transparent"
-            VerticalOptions="Center" />
+                Placeholder="Поиск по картам"
+                FontSize="14"
+                TextChanged="OnEntryTextChanged"
+                TextColor="{StaticResource TextColorSearch}"
+                PlaceholderColor="{StaticResource ColorSearchBorder}"
+                BackgroundColor="Transparent"
+                VerticalOptions="Center" />
 
         </Border>
 
         <!-- Добавление карты -->
         <Border
-        x:Name="PlusButton" 
-        Grid.Column="2"
-        WidthRequest="55"
-        HeightRequest="50"
-        BackgroundColor="White"
-        StrokeThickness="0"
-        StrokeShape="RoundRectangle 12"
-        VerticalOptions="Center">
+            x:Name="PlusButton" 
+            Grid.Column="2"
+            WidthRequest="55"
+            HeightRequest="50"
+            BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 12"
+            VerticalOptions="Center">
 
             <ImageButton
-            Source="add_cashback_card.svg"
-            Clicked="OnPlusButtonTapped"
-            BackgroundColor="Transparent"
-            Aspect="Center"
-            Padding="14" />
-
+                Source="add_cashback_card.svg"
+                Clicked="OnPlusButtonTapped"
+                BackgroundColor="Transparent"
+                Aspect="Center"
+                Padding="14" />
         </Border>
 
     </Grid>
-    
 </ContentView>

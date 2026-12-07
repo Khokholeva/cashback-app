@@ -2,13 +2,18 @@ namespace cashback_maui.Views.TopPanel;
 
 public partial class TopPanelRoot : ContentView
 {
-	public EventHandler? OnPlusButtonClicked;
-	public EventHandler<TextChangedEventArgs>? OnSearchTextChanged;
+    public EventHandler? OnPlusButtonClicked;
+    public EventHandler<TextChangedEventArgs>? OnSearchTextChanged;
 
-	public TopPanelRoot()
-	{
-		InitializeComponent();
-	}
+    public TopPanelRoot()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnProfileTapped(object sender, TappedEventArgs e)
+    {
+        await ShowNotImplementedMessageAsync();
+    }
 
     private void OnEntryTextChanged(object sender, TextChangedEventArgs e)
     {
@@ -18,5 +23,16 @@ public partial class TopPanelRoot : ContentView
     private void OnPlusButtonTapped(object sender, EventArgs e)
     {
         OnPlusButtonClicked?.Invoke(this, e);
+    }
+
+    private async Task ShowNotImplementedMessageAsync()
+    {
+        if (Application.Current?.MainPage is not null)
+        {
+            await Application.Current.MainPage.DisplayAlert(
+                "Внимание", 
+                "Этот функционал пока не реализован", 
+                "OK");
+        }
     }
 }
