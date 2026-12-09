@@ -2,7 +2,7 @@
 {
     public interface IBankCardEntity : INotificationEntity<int?>
     {
-        public Dictionary<int, int> CashBackCategories { get; }
+        public Dictionary<int, double> MccIdToCashbackValue { get; }
         public IBankEntity Bank { get; }
         public string? AdditionalInfo { get; }
         public int? Limit { get; }

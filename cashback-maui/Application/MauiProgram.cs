@@ -7,6 +7,7 @@ using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.TopPanel;
 using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
+using CommunityToolkit.Maui;
 
 namespace cashback_maui
 {
@@ -25,7 +26,8 @@ namespace cashback_maui
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 })
-                .UseBarcodeReader();
+                .UseBarcodeReader()
+                .UseMauiCommunityToolkit();
 
             var logPath = Path.Combine(FileSystem.AppDataDirectory, "app_log.txt");
             builder.Logging.AddProvider(new FileAllErrorAndDebugLoggerProvider(logPath));

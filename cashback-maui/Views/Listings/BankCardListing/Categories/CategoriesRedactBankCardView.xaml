@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:cashback_maui.Views.Listings.BankCardListing.Categories"
+             x:Class="cashback_maui.Views.Listings.BankCardListing.Categories.CategoriesRedactBankCardView"
+             x:Name="RootView">
+    <Grid RowDefinitions="*, Auto">
+        
+        <CollectionView Grid.Row="0"
+                    ItemsSource="{Binding Categories, Source={x:Reference RootView}}"
+                    SelectionMode="None" 
+                    VerticalScrollBarVisibility="Never">
+
+            <!-- ОТСТУПЫ ДЛЯ ВСЕГО СПИСКА -->
+            <CollectionView.Margin>
+                <Thickness Left="15" Right="15" Top="15" Bottom="15"/>
+            </CollectionView.Margin>
+
+            <!-- ШАБЛОН ОДНОЙ СТРОКИ -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:CategoryListItem">
+
+                    <Border BackgroundColor="#EAE5E5" 
+                        StrokeThickness="0" 
+                        StrokeShape="RoundRectangle 12" 
+                        Padding="10" 
+                        Margin="0,0,0,10">
+
+                        <Grid ColumnDefinitions="70, *, 40" ColumnSpacing="10">
+
+                            <!-- 1. Поле ввода процентов -->
+                            <Grid Grid.Column="0" ColumnDefinitions="*, Auto">
+                                <Entry Text="{Binding ValueString, Mode=TwoWay}" 
+                                   Keyboard="Numeric"
+                                   BackgroundColor="White"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="Black"
+                                   FontSize="16" />
+                                <Label Grid.Column="1" Text="%" 
+                                   TextColor="Black" 
+                                   VerticalOptions="Center" 
+                                   Margin="5,0,5,0" />
+                            </Grid>
+
+                            <!-- 2. Поле имени (вызывает попап) -->
+                            <Border Grid.Column="1" 
+                                BackgroundColor="White" 
+                                StrokeThickness="0" 
+                                StrokeShape="RoundRectangle 8">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCategoryNameTapped" />
+                                </Border.GestureRecognizers>
+
+                                <Label Text="{Binding Name}" 
+                                   TextColor="Black"
+                                   VerticalOptions="Center"
+                                   Padding="10,0"
+                                   FontSize="16"
+                                   LineBreakMode="TailTruncation" />
+                            </Border>
+
+                            <!-- 3. Иконка удаления -->
+                            <ImageButton Grid.Column="2" 
+                                     Source="trash_icon.png" 
+                                     BackgroundColor="Transparent"
+                                     VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Clicked="OnDeleteCategoryClicked" />
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        
+        <!-- ПОДВАЛ СПИСКА (Кнопка добавить) -->
+        <Border Grid.Row="1"
+                BackgroundColor="#EAE5E5" 
+                StrokeThickness="0" 
+                StrokeShape="RoundRectangle 12" 
+                Padding="10"
+                Margin="15, 5, 15, 15">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnAddCategoryClicked" />
+            </Border.GestureRecognizers>
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="5" Padding="10">
+                <Label Text="+" TextColor="Black" FontSize="20" VerticalOptions="Center" />
+                <Label Text="Добавить категорию" TextColor="Black" FontSize="16" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+        
+    </Grid>
+</ContentView>

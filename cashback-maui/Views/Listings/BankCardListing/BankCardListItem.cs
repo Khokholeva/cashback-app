@@ -85,14 +85,14 @@ namespace cashback_maui.Views.Listings.BankCardListing
             return string.Join(" • ", stringList);
         }
 
-        public void LoadCategories(Dictionary<int, string> MCCsIdToName)
+        public void LoadCategories(IReadOnlyDictionary<int, string> MCCsIdToMCCs)
         {
-            if (CardEntity.CashBackCategories.Count == 0)
+            if (CardEntity.MccIdToCashbackValue.Count == 0)
                 CategoriesString = "Пока ничего нет. Добавьте категорий!";
 
             else
             {
-                CategoriesString = string.Join(" • ", CardEntity.CashBackCategories.Select(kvPair => $"{kvPair.Value}% {MCCsIdToName[kvPair.Key]}"));
+                CategoriesString = string.Join(" • ", CardEntity.MccIdToCashbackValue.Select(kvPair => $"{kvPair.Value}% {MCCsIdToMCCs[kvPair.Key]}"));
             }
         }
     }

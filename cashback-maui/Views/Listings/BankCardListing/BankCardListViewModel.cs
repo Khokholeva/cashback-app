@@ -16,7 +16,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
         private readonly IBankCardLocalRepository _cardLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
-        private readonly Dictionary<int, string> MCCsIdsToNames = [];
+        private readonly Dictionary<int, string> _mCCsIdsToNames;
+        public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => new ReadOnlyDictionary<int, string>(_mCCsIdsToNames); }
         private string CurrentFilter = string.Empty;
 
         public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo)
@@ -48,10 +49,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         private async Task LoadMCCsAsyncUnsafe()
         {
-            MCCsIdsToNames.Clear();
+            _mCCsIdsToNames.Clear();
 
             await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
-                MCCsIdsToNames.Add(entity.Id.Value, entity.Name);
+                _mCCsIdsToNames.Add(entity.Id.Value, entity.Name);
         }
 
         public void ApplyFilter(string searchText)

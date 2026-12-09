@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:local="clr-namespace:cashback_maui.Views" 
+               x:Class="cashback_maui.Views.CategoryPickerPopup"
+               x:DataType="local:CategoryPickerViewModel"
+               CanBeDismissedByTappingOutsideOfPopup="True">
+
+    <Border BackgroundColor="White" 
+            StrokeShape="RoundRectangle 16" 
+            StrokeThickness="0"
+            WidthRequest="320" 
+            HeightRequest="450"
+            Padding="15">
+
+        <!-- Теперь 3 строки: Поиск, Кнопка добавления, Список -->
+        <Grid RowDefinitions="Auto, Auto, *" RowSpacing="10">
+
+            <!-- 1. Строка поиска -->
+            <SearchBar Grid.Row="0" 
+                       Text="{Binding SearchText, Mode=TwoWay}" 
+                       Placeholder="Поиск категории..."
+                       BackgroundColor="#F0F0F0"
+                       MaxLength="30"/>
+
+            
+            
+
+            <!-- 3. Список предложений -->
+            <CollectionView Grid.Row="1" 
+                            ItemsSource="{Binding Suggestions}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
+                
+                <!-- 2. КНОПКА "ДОБАВИТЬ СВОЮ КАТЕГОРИЮ" -->
+                <CollectionView.Header>
+                    <Button
+                        Command="{Binding CreateCategoryCommand}"
+                        Text="{Binding SearchText, StringFormat='+ Добавить категорию: «{0}»'}"
+                        BackgroundColor="{StaticResource AppBackground}" 
+                        TextColor="Black"
+                        CornerRadius="8"
+                        HorizontalOptions="Fill"
+                        FontSize="14"
+                        LineBreakMode="TailTruncation"/>
+                </CollectionView.Header>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Grid Padding="15,12" BackgroundColor="Transparent">
+                            <Label Text="{Binding .}" FontSize="16" VerticalOptions="Center" TextColor="Black" />
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#E5E5E5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- 4. Кнопки внизу (Выбрать / Отмена) -->
+            <Grid Grid.Row="3" ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0, 10, 0, 0">
+                <Button Grid.Column="0" 
+                        Text="Отмена" 
+                        BackgroundColor="{StaticResource AppBackground}" 
+                        TextColor="Black"
+                        CornerRadius="8"
+                        Command="{Binding CancelCommand}" />
+
+                <Button Grid.Column="1" 
+                        Text="Выбрать" 
+                        BackgroundColor="{StaticResource AppBackground}" 
+                        TextColor="Black"
+                        CornerRadius="8"
+                        IsEnabled="{Binding IsSelectEnabled}"
+                        Command="{Binding ConfirmSelectionCommand}" />
+            </Grid>
+
+        </Grid>
+    </Border>
+</toolkit:Popup>

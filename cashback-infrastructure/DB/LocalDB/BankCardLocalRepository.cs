@@ -34,7 +34,7 @@ namespace cashback_infrastructure.DB
             var id = reader.GetInt32(0);
             var mccString = reader.IsDBNull(1) ? null : reader.GetString(1);
 
-            var tempMccDict = new Dictionary<int, int>();
+            var tempMccDict = new Dictionary<int, double>();
             if (!string.IsNullOrEmpty(mccString))
             {
                 foreach (var v in mccString.Split(";"))
@@ -42,7 +42,7 @@ namespace cashback_infrastructure.DB
                     var parts = v.Split("^");
                     if (parts.Length == 2 &&
                         int.TryParse(parts[0], out var mccId) &&
-                        int.TryParse(parts[1], out var cashback))
+                        double.TryParse(parts[1], CultureInfo.InvariantCulture, out var cashback))
                     {
                         tempMccDict[mccId] = cashback;
                     }
@@ -158,7 +158,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             // Сериализуем словарь: теперь ключ — это IMCCEntity, используем его Id
-            var mccString = string.Join(";", entity.CashBackCategories.Select(kv => $"{kv.Key}^{kv.Value}"));
+            var mccString = string.Join(";", entity.MccIdToCashbackValue.Select(kv => $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
 
             cmd.Parameters.AddWithValue("$mcc", mccString.Length > 0 ? mccString : DBNull.Value);
             cmd.Parameters.AddWithValue("$bid", entity.Bank.Id);
@@ -181,7 +181,7 @@ namespace cashback_infrastructure.DB
                 var newId = Convert.ToInt32(result);
 
                 return new BankCardEntityFromDB(
-                    entity.CashBackCategories,
+                    entity.MccIdToCashbackValue,
                     entity.Bank,
                     entity.AdditionalInfo,
                     entity.Limit,
@@ -213,7 +213,7 @@ namespace cashback_infrastructure.DB
         {
             var hashMCC = mcc.ToHashSet();
             await foreach (var entity in GetAllEntriesAsync())
-                if (entity.CashBackCategories.Any(kv => hashMCC.Contains(kv.Key)))
+                if (entity.MccIdToCashbackValue.Any(kv => hashMCC.Contains(kv.Key)))
                     yield return entity;
         }
     }
@@ -221,7 +221,7 @@ namespace cashback_infrastructure.DB
     internal class BankCardEntityFromDB : IBankCardEntity
     {
         public BankCardEntityFromDB(
-            Dictionary<int, int> cashBackCategories,
+            Dictionary<int, double> cashBackCategories,
             IBankEntity bank,
             string? additionalInfo,
             int? limit,
@@ -232,7 +232,7 @@ namespace cashback_infrastructure.DB
             string backGroundColor,
             string name)
         {
-            CashBackCategories = cashBackCategories;
+            MccIdToCashbackValue = cashBackCategories;
             Bank = bank;
             AdditionalInfo = additionalInfo;
             Limit = limit;
@@ -244,7 +244,7 @@ namespace cashback_infrastructure.DB
             Name = name;
         }
 
-        public Dictionary<int, int> CashBackCategories { get; init; }
+        public Dictionary<int, double> MccIdToCashbackValue { get; init; }
         public IBankEntity Bank { get; init; }
         public string? AdditionalInfo { get; set; }
         public DateTime? NextNotification { get; set; }

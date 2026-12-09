@@ -86,7 +86,7 @@ namespace cashback_infrastructure.DB
         {
             return @"CREATE TABLE IF NOT EXISTS mcc (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL
+                name TEXT NOT NULL UNIQUE
             );";
         }
 
@@ -102,10 +102,28 @@ namespace cashback_infrastructure.DB
                 cmd.CommandText =
                     "INSERT INTO mcc (name) " +
                     "VALUES ($name) " +
+                    "ON CONFLICT(name) DO NOTHING " + // <-- Игнорируем конфликт
                     "RETURNING id;";
 
                 // Выполняем и получаем сгенерированный ID
                 var result = await cmd.ExecuteScalarAsync();
+
+                if (result == null || result == DBNull.Value)
+                {
+                    // Делаем SELECT, чтобы вернуть существующую запись
+                    var selectCmd = connection.CreateCommand();
+                    selectCmd.CommandText = "SELECT id, name FROM mcc WHERE name = $name";
+                    selectCmd.Parameters.AddWithValue("$name", entity.Name);
+
+                    using var reader = await selectCmd.ExecuteReaderAsync();
+                    if (await reader.ReadAsync())
+                    {
+                        return ReadFromDB(reader);
+                    }
+
+                    throw new InvalidOperationException("Не удалось найти запись после конфликта.");
+                }
+
                 var newId = Convert.ToInt32(result);
 
                 // Возвращаем новый экземпляр с заполненным ID
@@ -119,10 +137,17 @@ namespace cashback_infrastructure.DB
 
                 cmd.Parameters.AddWithValue("$id", entity.Id.Value);
 
-                await cmd.ExecuteNonQueryAsync();
-
-                // При обновлении возвращаем исходный экземпляр
-                return entity;
+                try
+                {
+                    await cmd.ExecuteNonQueryAsync();
+                    return entity;
+                }
+                catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // 19 = SQLITE_CONSTRAINT
+                {
+                    // Если при UPDATE мы наткнулись на UNIQUE constraint
+                    // (например, попытались переименовать в уже существующее имя)
+                    throw new InvalidOperationException($"Имя '{entity.Name}' уже занято другой записью.", ex);
+                }
             }
         }
     }

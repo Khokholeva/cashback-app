@@ -65,7 +65,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("emptyCard");
         cardMock.Setup(c => c.BackGroundColor).Returns("emptyColor");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
         Assert.That(async () => await cardRepo.SaveAsync(cardMock.Object), Throws.Nothing);
     }
 
@@ -77,7 +77,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("IDCard");
         cardMock.Setup(c => c.BackGroundColor).Returns("idColor");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
         await cardRepo.SaveAsync(cardMock.Object);
         var resNames = await cardRepo.GetAllEntriesAsync().Select(c => c.Name).ToListAsync();
         Assert.That(resNames, Does.Contain("IDCard"));
@@ -90,7 +90,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("ChangeCard");
         cardMock.Setup(c => c.BackGroundColor).Returns("changeColor");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
         await cardRepo.SaveAsync(cardMock.Object);
         var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "ChangeCard").ToListAsync();
         var id = res[0].Id;
@@ -109,7 +109,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("FindCard");
         cardMock.Setup(c => c.BackGroundColor).Returns("FindColor");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
         await cardRepo.SaveAsync(cardMock.Object);
         var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "FindCard").ToListAsync();
         var id = res[0].Id;
@@ -138,7 +138,7 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("FindCard");
         cardMock.Setup(c => c.BackGroundColor).Returns("FindColor");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int>());
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
         await cardRepo.SaveAsync(cardMock.Object);
         var res = await cardRepo.GetAllEntriesAsync().Where(c => c.Name == "FindCard").ToListAsync();
         var id = res[0].Id;
@@ -167,19 +167,19 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("ACard");
         cardMock.Setup(c => c.BackGroundColor).Returns("Color");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("BCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 1, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("CCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 }, { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 1, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("DCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 2, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("ECard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 3, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 3, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
 
         var mcc0 = await cardRepo.GetAllWithCorrectMCCs([0]).Select(c => c.Name).ToListAsync();
@@ -193,19 +193,19 @@ public class BankCardRepoTests
         cardMock.Setup(c => c.Name).Returns("ACard");
         cardMock.Setup(c => c.BackGroundColor).Returns("Color");
         cardMock.Setup(c => c.Bank.Id).Returns(0);
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("BCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 1, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("CCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 1, 0 }, { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 1, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("DCard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 2, 0 }, { 0, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 2, 0 }, { 0, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("ECard");
-        cardMock.Setup(c => c.CashBackCategories).Returns(new Dictionary<int, int> { { 3, 0 } });
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double> { { 3, 0 } });
         await cardRepo.SaveAsync(cardMock.Object);
 
         var mcc13 = await cardRepo.GetAllWithCorrectMCCs([1, 3]).Select(c => c.Name).ToListAsync();
