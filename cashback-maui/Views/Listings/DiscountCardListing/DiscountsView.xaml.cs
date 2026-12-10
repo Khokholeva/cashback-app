@@ -11,7 +11,7 @@ public partial class DiscountsView : ListingContentView
     private readonly DiscountCardListViewModel viewModel;
     private readonly IContentManager contentManager;
     private readonly Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView;
-    private readonly Func<IContentManager, RedactDiscountCardView> addView;
+    private readonly Func<IContentManager, DiscountCardListItem, RedactDiscountCardView> addView;
 
     private bool _isLoaded = false; // Защита от повторной загрузки
 
@@ -20,7 +20,7 @@ public partial class DiscountsView : ListingContentView
         DiscountCardListViewModel viewModel,
         IContentManager contentManager,
         Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView,
-        Func<IContentManager, RedactDiscountCardView> addView)
+        Func<IContentManager, DiscountCardListItem, RedactDiscountCardView> addView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -65,7 +65,7 @@ public partial class DiscountsView : ListingContentView
 
     public override void OnPlusButtonClicked(object sender, EventArgs e)
     {
-        var createAddView = addView(contentManager);
+        var createAddView = addView(contentManager, null);
         contentManager.NavigateTo(createAddView);
     }
 
