@@ -2,7 +2,7 @@
 using CommunityToolkit.Maui.Views;
 
 namespace cashback_maui.Views;
-public partial class CategoryPickerPopup : Popup
+public partial class CategoryPickerPopup : Popup<string>
 {
     public CategoryPickerPopup(CategoryPickerViewModel viewModel)
     {

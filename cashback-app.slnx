@@ -1,11 +1,10 @@
 <Solution>
-  <Folder Name="/BACK/">
-    <Project Path="back-ui/back-ui.csproj" Id="96933835-cf55-41ff-9595-51dbad0c32b6" />
-  </Folder>
   <Folder Name="/FRONT/">
     <Project Path="cashback-domain/cashback-domain.csproj" />
     <Project Path="cashback-infrastructure/cashback-infrastructure.csproj" Id="b24d891d-ac67-4dfe-a0d2-81aaf91fe4b0" />
-    <Project Path="cashback-maui/cashback-maui.csproj" />
+    <Project Path="cashback-maui/cashback-maui.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
     <Project Path="cashback-unit-tests/cashback-unit-tests.csproj" Id="7a8e3094-8f26-4486-89b4-df4ac4d3d830" />
     <Project Path="CreatePreloaded/CreatePreloaded.csproj" Id="eb73a21d-be9d-41db-9126-668a709cf26b" />
   </Folder>

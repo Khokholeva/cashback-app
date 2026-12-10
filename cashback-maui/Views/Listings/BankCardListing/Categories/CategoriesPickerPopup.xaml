@@ -5,6 +5,8 @@
                xmlns:local="clr-namespace:cashback_maui.Views" 
                x:Class="cashback_maui.Views.CategoryPickerPopup"
                x:DataType="local:CategoryPickerViewModel"
+               xmlns:system="clr-namespace:System;assembly=mscorlib"
+               x:TypeArguments="system:String"
                CanBeDismissedByTappingOutsideOfPopup="True">
 
     <Border BackgroundColor="White" 

@@ -74,7 +74,7 @@
 		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
 		<PackageReference Include="Ninject" Version="3.3.6" />
 		<PackageReference Include="ninject.extensions.conventions" Version="3.3.0" />
 		<PackageReference Include="Ninject.Extensions.Factory" Version="3.3.3" />
