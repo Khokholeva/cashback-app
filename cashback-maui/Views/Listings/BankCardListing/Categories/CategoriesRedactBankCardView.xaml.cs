@@ -8,20 +8,21 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories;
 public partial class CategoriesRedactBankCardView : ContentView
 {
 	private readonly BankCardListViewModel CardViewModel;
-    private readonly BankCardListItem Item;
     private readonly ObservableCollection<CategoryListItem> Categories;
     private readonly CategoryPickerViewModel CategoryViewModel;
     private readonly CategoryPickerPopup Popup;
-    public CategoriesRedactBankCardView(BankCardListViewModel cardViewModel, BankCardListItem item, CategoryPickerViewModel categoryViewModel, CategoryPickerPopup popup)
+    public CategoriesRedactBankCardView(BankCardListViewModel cardViewModel, BankCardListItem? item, CategoryPickerViewModel categoryViewModel, CategoryPickerPopup popup)
 	{
 		InitializeComponent();
 		CardViewModel = cardViewModel;
-		Item = item;
 		var MccIdsToNames = cardViewModel.MCCsIdsToNames;
-		Categories = new ObservableCollection<CategoryListItem>(
-			Item.CardEntity.MccIdToCashbackValue
-			.Select(kv => 
-			new CategoryListItem(MccIdsToNames[kv.Key], kv.Value.ToString())));
+        if (item is not null)
+            Categories = new ObservableCollection<CategoryListItem>(
+                item.CardEntity.MccIdToCashbackValue
+                .Select(kv =>
+                new CategoryListItem(MccIdsToNames[kv.Key], kv.Value.ToString())));
+        else
+            Categories = [];
         CategoryViewModel = categoryViewModel;
         Popup = popup;
 

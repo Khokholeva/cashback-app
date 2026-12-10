@@ -13,7 +13,7 @@ public partial class RedactDiscountCardView : ContentView
     public RedactDiscountCardView(
     TopPanelCard topPanel,
     IContentManager contentManager,
-    Func<IContentManager, DiscountCardListItem?, WatchDiscountCardView> createWatchView,
+    Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView,
     DiscountCardListViewModel viewModel,
     DiscountCardListItem? fillData)
     {

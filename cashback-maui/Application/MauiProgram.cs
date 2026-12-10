@@ -69,12 +69,29 @@ namespace cashback_maui
                     item
                 ));
 
-            builder.Services.AddTransient<Func<IContentManager, DiscountCardListItem, RedactDiscountCardView>>(sp =>
-                (contentManager, item) => ActivatorUtilities.CreateInstance<RedactDiscountCardView>(
-                    sp,
+            builder.Services.AddTransient<Func<IContentManager, DiscountCardListItem?, RedactDiscountCardView>>(sp => //не ActivatorUtilities так как в Item
+                                                                                                                      //может прийти null и тогда он сломается
+                (contentManager, item) => new RedactDiscountCardView(
+                    sp.GetRequiredService<TopPanelCard>(),
                     contentManager,
-                    item
-                ));
+                    sp.GetRequiredService<Func<IContentManager, DiscountCardListItem?, WatchDiscountCardView>>(),
+                    sp.GetRequiredService<DiscountCardListViewModel>(),
+                    item));
+
+            builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp =>
+                (contentManager, item) => new RedactBankCardView(
+                    contentManager,
+                    sp.GetRequiredService<BankCardListViewModel>(),
+                    item,
+                    sp.GetRequiredService<Func<BankCardListItem?, CategoriesRedactBankCardView>>(),
+                    sp.GetRequiredService<Func<string, ColorPickerPopup>>()));
+
+            builder.Services.AddTransient<Func<BankCardListItem?, CategoriesRedactBankCardView>>(sp =>
+                item => new CategoriesRedactBankCardView(
+                    sp.GetRequiredService<BankCardListViewModel>(),
+                    item,
+                    sp.GetRequiredService<CategoryPickerViewModel>(),
+                    sp.GetRequiredService<CategoryPickerPopup>()));
 
             builder.Services.AddTransient<BankCardListViewModel>();
             builder.Services.AddTransient<MenuView>();
@@ -84,12 +101,6 @@ namespace cashback_maui
             builder.Services.AddTransient<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
 
-            builder.Services.AddTransient<Func<BankCardListItem, CategoriesRedactBankCardView>>(sp =>
-                item => ActivatorUtilities.CreateInstance<CategoriesRedactBankCardView>(
-                    sp,
-                    item
-                    )
-                );
             builder.Services.AddTransient<CategoryPickerPopup>();
             builder.Services.AddTransient<CategoryPickerViewModel>();
             builder.Services.AddTransient<Func<string, ColorPickerPopup>>(sp =>

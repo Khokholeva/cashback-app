@@ -20,7 +20,7 @@ public partial class DiscountsView : ListingContentView
         DiscountCardListViewModel viewModel,
         IContentManager contentManager,
         Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView,
-        Func<IContentManager, DiscountCardListItem, RedactDiscountCardView> addView)
+        Func<IContentManager, DiscountCardListItem?, RedactDiscountCardView> addView)
         : base(topPanel)
     {
         InitializeComponent();

@@ -16,8 +16,8 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     public RedactBankCardView(
     IContentManager contentManager,
     BankCardListViewModel cardViewModel,
-    BankCardListItem fillData,
-    Func<BankCardListItem, CategoriesRedactBankCardView> createCategoriesRedactView,
+    BankCardListItem? fillData,
+    Func<BankCardListItem?, CategoriesRedactBankCardView> createCategoriesRedactView,
     Func<string, ColorPickerPopup> colorPickerPopupFactory)
     {
         InitializeComponent();
@@ -53,7 +53,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     private async void OnPickColorClicked(object sender, EventArgs e)
     {
         // 1. Создаем Popup, передавая ему текущий цвет
-        var popup = new ColorPickerPopup(_viewModel.SelectedColorHex);
+        var popup = _colorPickerPopupFactory(_viewModel.SelectedColorHex);
 
         // 2. Находим родительскую страницу, чтобы вызвать ShowPopupAsync
         var parentPage = this.Parent.FindParent<Page>();
