@@ -33,7 +33,6 @@ public class ShopRepoTests
             var MCCMock = new Mock<IMCCEntity>();
             MCCMock.Setup(c => c.Name).Returns(id.ToString() ?? "mcc");
             MCCMock.Setup(c => c.Id).Returns(id);
-            MCCMock.Setup(c => c.Clone()).Returns(MCCMock.Object);
             
             yield return MCCMock.Object;
         }

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using cashback_maui.Extensions;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 
@@ -32,7 +33,7 @@ public partial class CategoriesRedactBankCardView : ContentView
         if (sender is not Border border || border.BindingContext is not CategoryListItem item)
             return;
 
-        var parentPage = Parent as ContentPage;
+        var parentPage = Parent.FindParent<Page>();
         if (parentPage == null) return;
 
         var result = await parentPage.ShowPopupAsync(Popup);

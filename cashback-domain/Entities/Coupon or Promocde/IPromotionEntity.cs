@@ -4,9 +4,10 @@ namespace cashback_domain.Entities
 {
     public interface IPromotionEntity : IEntity<int?>
     {
-        public double DiscountValue { get; }
-        public DiscountMeasurementUnit DiscountMeasurementUnit { get; }
         public int? ShopID { get; }
         public DateTime? ValidUntil { get; }
+        public bool IsUsed { get; }
+        public string Name { get; }
+        public string Description { get; }
     }
 }

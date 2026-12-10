@@ -162,12 +162,6 @@ namespace cashback_infrastructure.DB
 
         public string Name { get; init; }
 
-        public int? Id { get; init; } // Оставляем init, так как при вставке возвращаем новый объект
-
-        //чтобы копировать в методах где просят интерфейс
-        public IMCCEntity Clone()
-        {
-            return (IMCCEntity)this.MemberwiseClone();
-        }
+        public int? Id { get; init; }
     }
 }

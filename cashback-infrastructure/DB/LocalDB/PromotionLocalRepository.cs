@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using cashback_domain.Entities;
-using cashback_domain.Enums;
 using Microsoft.Data.Sqlite;
 
 namespace cashback_infrastructure.DB
@@ -24,17 +23,10 @@ namespace cashback_infrastructure.DB
         private IPromotionEntity ReadFromDB(SqliteDataReader reader)
         {
             var id = reader.GetInt32(0);
-            var discountValue = reader.GetDouble(1);
-            var discountMeasurementUnit = (DiscountMeasurementUnit)reader.GetInt32(2);
 
-            var shopId = reader.IsDBNull(3)
-                ? (int?)null
-                : reader.GetInt32(3);
+            var shopId = reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1);
 
-            var validUntilString = reader.IsDBNull(4)
-                ? null
-                : reader.GetString(4);
-
+            var validUntilString = reader.IsDBNull(2) ? null : reader.GetString(2);
             DateTime? validUntil = null;
             if (!string.IsNullOrEmpty(validUntilString))
             {
@@ -48,11 +40,17 @@ namespace cashback_infrastructure.DB
                 }
             }
 
+            // SQLite хранит bool как 0 или 1
+            var isUsed = reader.GetInt32(3) == 1;
+            var name = reader.GetString(4);
+            var description = reader.IsDBNull(5) ? string.Empty : reader.GetString(5);
+
             return new PromotionEntityFromDB(
-                discountValue,
-                discountMeasurementUnit,
                 shopId,
                 validUntil,
+                isUsed,
+                name,
+                description,
                 id
             );
         }
@@ -66,7 +64,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText = @"
-                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                SELECT id, shop_id, valid_until, is_used, name, description
                 FROM Promocodes
                 WHERE id = $id";
 
@@ -85,7 +83,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText = @"
-                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                SELECT id, shop_id, valid_until, is_used, name, description
                 FROM Promocodes";
 
             using var reader = await cmd.ExecuteReaderAsync();
@@ -101,7 +99,6 @@ namespace cashback_infrastructure.DB
             await using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            // Динамически формируем параметры $id0, $id1, ... для безопасного IN (...)
             var parameterNames = new string[ids.Length];
             for (int i = 0; i < ids.Length; i++)
             {
@@ -110,7 +107,7 @@ namespace cashback_infrastructure.DB
             }
 
             cmd.CommandText = $@"
-                SELECT id, discount_value, discount_measurement_unit, shop_id, valid_until
+                SELECT id, shop_id, valid_until, is_used, name, description
                 FROM Promocodes
                 WHERE id IN ({string.Join(", ", parameterNames)})";
 
@@ -124,10 +121,11 @@ namespace cashback_infrastructure.DB
             return @"
                 CREATE TABLE IF NOT EXISTS Promocodes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    discount_value REAL NOT NULL,
-                    discount_measurement_unit INTEGER NOT NULL,
-                    valid_until TEXT NOT NULL,
-                    shop_id INTEGER
+                    shop_id INTEGER,
+                    valid_until TEXT,
+                    is_used INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    description TEXT
                 );
 
                 CREATE INDEX IF NOT EXISTS ix_promocodes_shop ON Promocodes (shop_id);";
@@ -138,30 +136,30 @@ namespace cashback_infrastructure.DB
             await using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            cmd.Parameters.AddWithValue("$discount", entity.DiscountValue);
-            cmd.Parameters.AddWithValue("$unit", (int)entity.DiscountMeasurementUnit);
-            cmd.Parameters.AddWithValue("$valid_until", (object?)entity.ValidUntil?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$shop_id", (object?)entity.ShopID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$valid_until", (object?)entity.ValidUntil?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$is_used", entity.IsUsed ? 1 : 0);
+            cmd.Parameters.AddWithValue("$name", entity.Name);
+            cmd.Parameters.AddWithValue("$description", (object?)entity.Description ?? DBNull.Value);
 
             if (entity.Id is null)
             {
                 cmd.CommandText = @"
                     INSERT INTO Promocodes
-                        (discount_value, discount_measurement_unit, valid_until, shop_id)
+                        (shop_id, valid_until, is_used, name, description)
                     VALUES
-                        ($discount, $unit, $valid_until, $shop_id)
+                        ($shop_id, $valid_until, $is_used, $name, $description)
                     RETURNING id;";
 
-                // Выполняем и получаем сгенерированный ID
                 var result = await cmd.ExecuteScalarAsync();
                 var newId = Convert.ToInt32(result);
 
-                // Возвращаем новый экземпляр с заполненным ID
                 return new PromotionEntityFromDB(
-                    entity.DiscountValue,
-                    entity.DiscountMeasurementUnit,
                     entity.ShopID,
                     entity.ValidUntil,
+                    entity.IsUsed,
+                    entity.Name,
+                    entity.Description,
                     newId);
             }
             else
@@ -169,17 +167,17 @@ namespace cashback_infrastructure.DB
                 cmd.CommandText = @"
                     UPDATE Promocodes
                     SET
-                        discount_value = $discount,
-                        discount_measurement_unit = $unit,
+                        shop_id = $shop_id,
                         valid_until = $valid_until,
-                        shop_id = $shop_id
+                        is_used = $is_used,
+                        name = $name,
+                        description = $description
                     WHERE id = $id";
 
                 cmd.Parameters.AddWithValue("$id", entity.Id.Value);
 
                 await cmd.ExecuteNonQueryAsync();
 
-                // При обновлении возвращаем исходный экземпляр
                 return entity;
             }
         }
@@ -188,27 +186,26 @@ namespace cashback_infrastructure.DB
     internal class PromotionEntityFromDB : IPromotionEntity
     {
         public PromotionEntityFromDB(
-            double discountValue,
-            DiscountMeasurementUnit discountMeasurementUnit,
             int? shopId,
-            DateTime? validUntil, // Изменено на DateTime?
+            DateTime? validUntil,
+            bool isUsed,
+            string name,
+            string description,
             int? id)
         {
-            DiscountValue = discountValue;
-            DiscountMeasurementUnit = discountMeasurementUnit;
             ShopID = shopId;
             ValidUntil = validUntil;
+            IsUsed = isUsed;
+            Name = name;
+            Description = description;
             Id = id;
         }
 
-        public double DiscountValue { get; init; }
-
-        public DiscountMeasurementUnit DiscountMeasurementUnit { get; init; }
-
         public int? ShopID { get; init; }
-
         public DateTime? ValidUntil { get; init; }
-
+        public bool IsUsed { get; init; }
+        public string Name { get; init; }
+        public string Description { get; init; }
         public int? Id { get; init; }
     }
 }

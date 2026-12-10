@@ -30,15 +30,12 @@ namespace cashback_infrastructure.DB
             // 1. Собираем все уникальные ID MCC (включая основной)
             var mccIdsSet = new HashSet<int>();
             if (mainMccId.HasValue) mccIdsSet.Add(mainMccId.Value);
-
-            var possibleMccIds = new List<int>();
             if (!string.IsNullOrEmpty(mccListString))
             {
                 foreach (var mccStr in mccListString.Split(';'))
                 {
                     if (int.TryParse(mccStr, out var mccId))
                     {
-                        possibleMccIds.Add(mccId);
                         mccIdsSet.Add(mccId);
                     }
                 }
@@ -48,14 +45,14 @@ namespace cashback_infrastructure.DB
             var mccDict = new Dictionary<int, IMCCEntity>();
             if (mccIdsSet.Count > 0)
             {
-                var idsArray = mccIdsSet.Select(i => (int?)i).ToArray();
+                var idsArray = mccIdsSet.Cast<int?>().ToArray();
 
                 // Используем await foreach, чтобы не требовать пакет System.Linq.Async
                 await foreach (var mcc in _mccRepository.GetAllEntriesByIDsAsync(idsArray))
                 {
                     if (mcc.Id.HasValue)
                     {
-                        var mccCopy = mcc.Clone();
+                        var mccCopy = mcc;
                         mccDict[mcc.Id.Value] = mccCopy;
                     }
                 }
@@ -66,10 +63,9 @@ namespace cashback_infrastructure.DB
                 ? main
                 : null;
 
-            var possibleMccs = possibleMccIds
-                .Where(mccId => mccDict.ContainsKey(mccId))
-                .Select(mccId => mccDict[mccId])
-                .ToList();
+            var possibleMccs = mccIdsSet
+                .Where(mccDict.ContainsKey)
+                .Select(mccId => mccDict[mccId]);
 
             // 4. Получаем связанные скидочные карты и банковские карты
             // (Здесь остаются запросы к БД. Если магазинов много, это всё ещё может быть N+1, 

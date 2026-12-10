@@ -3,7 +3,5 @@
     public interface IMCCEntity : IEntity<int?>
     {
         public string Name { get; }
-
-        public IMCCEntity Clone();
     }
 }
