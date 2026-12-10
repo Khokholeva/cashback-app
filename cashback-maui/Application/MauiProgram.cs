@@ -2,12 +2,13 @@
 using cashback_infrastructure.DB;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
-using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.BankCardListing;
+using cashback_maui.Views.Listings.BankCardListing.Categories;
+using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.TopPanel;
+using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
-using CommunityToolkit.Maui;
 
 namespace cashback_maui
 {
@@ -43,10 +44,11 @@ namespace cashback_maui
             builder.Services.AddTransient<RedactDiscountCardView>();
             builder.Services.AddTransient<RedactBankCardView>();
 
-            builder.Services.AddTransient<Func<IContentManager, RedactBankCardView>>(sp =>
-                contentManager => ActivatorUtilities.CreateInstance<RedactBankCardView>(
+            builder.Services.AddTransient<Func<IContentManager, BankCardListItem, RedactBankCardView>>(sp =>
+                (contentManager, item) => ActivatorUtilities.CreateInstance<RedactBankCardView>(
                     sp,
-                    contentManager
+                    contentManager,
+                    item
                 ));
 
             builder.Services.AddTransient<DiscountCardListViewModel>();
@@ -55,11 +57,6 @@ namespace cashback_maui
                     sp,
                     contentManager
                 ));
-            builder.Services.AddTransient<Func<IContentManager, RedactDiscountCardView>>(sp =>
-                contentManager => ActivatorUtilities.CreateInstance<RedactDiscountCardView>(
-                    sp,
-                    contentManager
-                ));   
             builder.Services.AddTransient<Func<IContentManager, CashbacksView>>(sp =>
                 contentManager => ActivatorUtilities.CreateInstance<CashbacksView>(
                     sp,
@@ -86,6 +83,15 @@ namespace cashback_maui
 
             builder.Services.AddTransient<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
+
+            builder.Services.AddTransient<Func<BankCardListItem, CategoriesRedactBankCardView>>(sp =>
+                item => ActivatorUtilities.CreateInstance<CategoriesRedactBankCardView>(
+                    sp,
+                    item
+                    )
+                );
+            builder.Services.AddTransient<CategoryPickerPopup>();
+            builder.Services.AddTransient<CategoryPickerViewModel>();
 
 #if DEBUG
             builder.Logging.AddDebug();

@@ -10,6 +10,14 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories
         [ObservableProperty]
         private string name;
 
+        partial void OnNameChanged(string value)
+        {
+            if (string.IsNullOrEmpty(value.Trim()))
+                name = "Нажмите, чтобы выбрать...";
+            else
+                name = value.Trim();
+        }
+
         [ObservableProperty]
         private string valueString;
 

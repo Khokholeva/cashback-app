@@ -95,6 +95,9 @@
 	  <MauiXaml Update="Views\Listings\BankCardListing\Categories\CategoriesRedactBankCardView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\Listings\BankCardListing\ColorPickerPopup.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\Listings\DiscountCardListing\RedactDiscountCardView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

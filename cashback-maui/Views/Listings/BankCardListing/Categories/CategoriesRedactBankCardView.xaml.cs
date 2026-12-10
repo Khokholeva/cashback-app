@@ -38,9 +38,9 @@ public partial class CategoriesRedactBankCardView : ContentView
 
         var result = await parentPage.ShowPopupAsync<string>(Popup);
 
-        if (result.Result is string selectedCategory)
+        if (result.Result is not null)
         {
-            item.Name = selectedCategory;
+            item.Name = result.Result;
         }
     }
 
@@ -55,6 +55,6 @@ public partial class CategoriesRedactBankCardView : ContentView
     // --- Обработчик добавления новой категории ---
     private void OnAddCategoryClicked(object sender, TappedEventArgs e)
     {
-        Categories.Add(new CategoryListItem("Нажмите, чтобы выбрать...", string.Empty));
+        Categories.Add(new CategoryListItem("", string.Empty));
     }
 }

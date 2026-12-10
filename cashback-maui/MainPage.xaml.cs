@@ -84,8 +84,34 @@ public partial class MainPage : ContentPage
     //Системная кнопка Android Back
     protected override bool OnBackButtonPressed()
     {
+        // Получаем текущее активное представление из вашего менеджера
+        var currentView = ContentManager.Current;
+
+        // Если текущее представление умеет перехватывать кнопку "Назад"
+        if (currentView is IBackButtonInterceptor interceptor)
+        {
+            // Запускаем асинхронную логику
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+                // Спрашиваем у View, можно ли выходить
+                bool handled = await interceptor.OnBackButtonPressedAsync();
+
+                if (!handled)
+                {
+                    // Если View сказал "можно", вызываем стандартный GoBack
+                    ContentManager.GoBack();
+                }
+                // Если handled == true, значит View сам показал диалог и отменил выход
+            });
+
+            return true; // Говорим системе: "Мы сами разберемся, не закрывай приложение"
+        }
+
+        // Если текущее представление не умеет перехватывать, работает стандартная логика:
         if (ContentManager.GoBack())
+        {
             return true;
+        }
 
         return base.OnBackButtonPressed();
     }

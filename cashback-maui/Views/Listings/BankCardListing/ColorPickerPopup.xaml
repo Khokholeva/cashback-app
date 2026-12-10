@@ -1,0 +1,57 @@
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               xmlns:system="clr-namespace:System;assembly=System.Runtime"
+               x:Class="cashback_maui.Views.ColorPickerPopup"
+               x:TypeArguments="system:String"
+               CanBeDismissedByTappingOutsideOfPopup="True">
+
+    <Border BackgroundColor="White" StrokeShape="RoundRectangle 16" StrokeThickness="0" Padding="15" WidthRequest="300">
+        <VerticalStackLayout Spacing="15">
+            <Label Text="Выберите цвет" FontAttributes="Bold" FontSize="16" TextColor="Black" />
+
+            <!-- Поле ввода HEX -->
+            <Entry x:Name="HexEntry" Placeholder="#RRGGBB" TextColor="Black" BackgroundColor="#F0F0F0" />
+
+            <!-- Сетка с цветами (как на скрине "Недавние") -->
+            <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="Auto, Auto, Auto" RowSpacing="10" ColumnSpacing="10">
+                <!-- Пример нескольких цветов. Можно сгенерировать через BindableLayout -->
+                <Ellipse Fill="#FF3B30" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#FF3B30"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+                <Ellipse Grid.Column="1" Fill="#FF9500" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#FF9500"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+                <Ellipse Grid.Column="2" Fill="#FFCC00" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#FFCC00"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+                <Ellipse Grid.Column="3" Fill="#34C759" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#34C759"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+                <Ellipse Grid.Column="4" Fill="#007AFF" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#007AFF"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+                <Ellipse Grid.Column="5" Fill="#AF52DE" WidthRequest="30" HeightRequest="30">
+                    <Ellipse.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnColorTapped" CommandParameter="#AF52DE"/>
+                    </Ellipse.GestureRecognizers>
+                </Ellipse>
+            </Grid>
+
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                <Button Text="Отмена" BackgroundColor="#EAE5E5" TextColor="Black" Clicked="OnCancelClicked" />
+                <Button Grid.Column="1" Text="ОК" BackgroundColor="#252525" TextColor="White" Clicked="OnOkClicked" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</toolkit:Popup>

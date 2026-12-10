@@ -11,13 +11,8 @@ public partial class CategoryPickerPopup : Popup<string>
     }
 
     // Отмена — возвращаем null
-    public void OnCancelClicked(object sender, EventArgs e)
+    public async void OnCancelClicked(object sender, EventArgs e)
     {
-        Close();
-    }
-
-    public async void Close()
-    {
-        await CloseAsync();
+        await CloseAsync(null);
     }
 }
