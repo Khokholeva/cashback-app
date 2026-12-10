@@ -5,7 +5,10 @@
     <ActiveDebugFramework>net10.0-android</ActiveDebugFramework>
     <ActiveDebugProfile>pixel_7_-_api_36_0 (Android 16.0 — API 36)</ActiveDebugProfile>
     <SelectedPlatformGroup>Emulator</SelectedPlatformGroup>
-    <DefaultDevice>Pixel_3a_API_34_extension_level_7_x86_64</DefaultDevice>
+    <DefaultDevice>pixel_7_-_api_36_0</DefaultDevice>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
+    <DebuggerFlavor>ProjectDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemGroup>
     <None Update="MainPage.xaml">

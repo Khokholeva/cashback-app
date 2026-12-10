@@ -8,7 +8,7 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories;
 public partial class CategoriesRedactBankCardView : ContentView
 {
 	private readonly BankCardListViewModel CardViewModel;
-    private readonly ObservableCollection<CategoryListItem> Categories;
+    public ObservableCollection<CategoryListItem> Categories { get; }
     private readonly CategoryPickerViewModel CategoryViewModel;
     private readonly CategoryPickerPopup Popup;
     public CategoriesRedactBankCardView(BankCardListViewModel cardViewModel, BankCardListItem? item, CategoryPickerViewModel categoryViewModel, CategoryPickerPopup popup)
@@ -56,6 +56,17 @@ public partial class CategoriesRedactBankCardView : ContentView
     // --- Обработчик добавления новой категории ---
     private void OnAddCategoryClicked(object sender, TappedEventArgs e)
     {
-        Categories.Add(new CategoryListItem("", string.Empty));
+        System.Diagnostics.Debug.WriteLine("=== КНОПКА ДОБАВЛЕНИЯ НАЖАТА ===");
+
+        try
+        {
+            Categories.Add(new CategoryListItem("", string.Empty));
+            System.Diagnostics.Debug.WriteLine($"=== ДОБАВЛЕНО. ТЕКУЩИЙ РАЗМЕР: {Categories.Count} ===");
+        }
+        catch (Exception ex)
+        {
+            // Если CategoryListItem выдает ошибку при создании, мы ее увидим
+            System.Diagnostics.Debug.WriteLine($"=== ОШИБКА: {ex.Message} ===");
+        }
     }
 }

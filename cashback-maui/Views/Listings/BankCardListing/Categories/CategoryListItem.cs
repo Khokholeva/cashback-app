@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace cashback_maui.Views.Listings.BankCardListing.Categories
 {
-    internal partial class CategoryListItem : ObservableObject
+    public partial class CategoryListItem : ObservableObject
     {
         [ObservableProperty]
         private string name;

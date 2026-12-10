@@ -7,7 +7,7 @@
     <Grid RowDefinitions="*, Auto">
         
         <CollectionView Grid.Row="0"
-                    ItemsSource="{Binding Categories, Source={x:Reference RootView}}"
+                    ItemsSource="{Binding Categories}"
                     SelectionMode="None" 
                     VerticalScrollBarVisibility="Never">
 
