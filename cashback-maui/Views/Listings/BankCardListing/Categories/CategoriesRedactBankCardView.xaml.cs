@@ -36,9 +36,9 @@ public partial class CategoriesRedactBankCardView : ContentView
         var parentPage = Parent.FindParent<Page>();
         if (parentPage == null) return;
 
-        var result = await parentPage.ShowPopupAsync(Popup);
+        var result = await parentPage.ShowPopupAsync<string>(Popup);
 
-        if (result is string selectedCategory)
+        if (result.Result is string selectedCategory)
         {
             item.Name = selectedCategory;
         }
