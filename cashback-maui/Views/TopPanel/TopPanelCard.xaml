@@ -33,7 +33,7 @@
             TextColor="{StaticResource Primary}" />
 
         <Border
-            x:Name="3_points_button"
+            x:Name="three_points_button"
             Grid.Column="2"
             WidthRequest="20"
             HeightRequest="20"
@@ -42,7 +42,7 @@
 
             <ImageButton 
                 Clicked="OnBackClicked"
-                Source="3_points.svg"
+                Source="three_points.svg"
                 BackgroundColor="Transparent"
                 Aspect="Center"/>
         </Border>
