@@ -1,11 +1,52 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="cashback_maui.Views.TopPanel.TopPanelCard">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             x:Class="cashback_maui.Views.TopPanel.TopPanelCard"
+             x:Name="Root">
+
+    <Grid
+        HeightRequest="56"
+        Padding="10"
+        ColumnDefinitions="20,*,20"
+        BackgroundColor="{StaticResource AppBackground}">
+
+        <Border
+            x:Name="go_back_button"
+            Grid.Column="0"
+            WidthRequest="20"
+            HeightRequest="20"
+            BackgroundColor="{StaticResource AppBackground}"
+            VerticalOptions="Center">
+
+            <ImageButton 
+                Clicked="OnBackClicked"
+                Source="go_back_icon.svg"
+                BackgroundColor="Transparent"
+                Aspect="Center"/>
+        </Border>
+
+        <Label
+            Grid.Column="1"
+            Text="{Binding Title, Source={x:Reference Root}}"
+            VerticalOptions="Center"
+            FontSize="16"
+            TextColor="{StaticResource Primary}" />
+
+        <Border
+            x:Name="3_points_button"
+            Grid.Column="2"
+            WidthRequest="20"
+            HeightRequest="20"
+            BackgroundColor="{StaticResource AppBackground}"
+            VerticalOptions="Center">
+
+            <ImageButton 
+                Clicked="OnBackClicked"
+                Source="3_points.svg"
+                BackgroundColor="Transparent"
+                Aspect="Center"/>
+        </Border>
+
+    </Grid>
+
 </ContentView>
