@@ -16,7 +16,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
         private readonly IBankCardLocalRepository _cardLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
-        private readonly Dictionary<int, string> _mCCsIdsToNames;
+        private readonly Dictionary<int, string> _mCCsIdsToNames = [];
         public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => new ReadOnlyDictionary<int, string>(_mCCsIdsToNames); }
         private string CurrentFilter = string.Empty;
 
