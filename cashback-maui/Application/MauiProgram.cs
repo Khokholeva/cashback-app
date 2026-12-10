@@ -92,6 +92,11 @@ namespace cashback_maui
                 );
             builder.Services.AddTransient<CategoryPickerPopup>();
             builder.Services.AddTransient<CategoryPickerViewModel>();
+            builder.Services.AddTransient<Func<string, ColorPickerPopup>>(sp =>
+                color => ActivatorUtilities.CreateInstance<ColorPickerPopup>(
+                    sp,
+                    color
+                ));
 
 #if DEBUG
             builder.Logging.AddDebug();
