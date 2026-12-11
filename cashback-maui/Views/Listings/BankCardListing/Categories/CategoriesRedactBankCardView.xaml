@@ -62,7 +62,7 @@
 
                             <!-- 3. Иконка удаления -->
                             <ImageButton Grid.Column="2" 
-                                     Source="trash_icon.png" 
+                                     Source="trash_icon.svg" 
                                      BackgroundColor="Transparent"
                                      VerticalOptions="Center"
                                      HorizontalOptions="Center"
