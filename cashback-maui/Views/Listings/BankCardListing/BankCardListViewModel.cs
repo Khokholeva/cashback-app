@@ -16,14 +16,22 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
         private readonly IBankCardLocalRepository _cardLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
+        private readonly IBankLocalRepository _bankLocalRepo;
         private readonly Dictionary<int, string> _mCCsIdsToNames = [];
         public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => new ReadOnlyDictionary<int, string>(_mCCsIdsToNames); }
+
+        private readonly Dictionary<string, int> _mCCsNamesToIds = [];
+        public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => new ReadOnlyDictionary<string, int>(_mCCsNamesToIds); }
+
+        private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
+        public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => new ReadOnlyDictionary<string, IBankEntity>(_bankNameToBank); }
         private string CurrentFilter = string.Empty;
 
-        public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo)
+        public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo, IBankLocalRepository bankLocalRepo)
         {
             _cardLocalRepo = cardLocalRepo;
             _mccLocalRepo = mccLocalRepo;
+            _bankLocalRepo = bankLocalRepo;
         }
 
         public async Task LoadAsync()
@@ -31,6 +39,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
             await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
 
             await ExecuteSafelyAsync(LoadMCCsAsyncUnsafe, "Ошибка при загрузке всех категорий");
+
+            await ExecuteSafelyAsync(LoadBanksAsyncUnsafe, "Ошибка при загрузке банков");
 
             foreach (var item in _allCards.Values)
                 item.LoadCategories(MCCsIdsToNames);
@@ -50,9 +60,22 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private async Task LoadMCCsAsyncUnsafe()
         {
             _mCCsIdsToNames.Clear();
+            _mCCsNamesToIds.Clear();
 
             await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
+            {
                 _mCCsIdsToNames.Add(entity.Id.Value, entity.Name);
+                _mCCsNamesToIds.Add(entity.Name, entity.Id.Value);
+            }
+        }
+
+        private async Task LoadBanksAsyncUnsafe()
+        {
+            _bankNameToBank.Clear();
+            await foreach (var entity in _bankLocalRepo.GetAllEntriesAsync())
+            {
+                _bankNameToBank.Add(entity.Name, entity);
+            }
         }
 
         public void ApplyFilter(string searchText)
@@ -93,6 +116,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         {
             var mccWithId = await _mccLocalRepo.SaveAsync(mCCEntity);
             _mCCsIdsToNames.Add(mccWithId.Id.Value, mccWithId.Name);
+            _mCCsNamesToIds.Add(mccWithId.Name, mccWithId.Id.Value);
 
         }
     }

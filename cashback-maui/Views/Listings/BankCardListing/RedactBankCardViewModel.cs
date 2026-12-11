@@ -62,6 +62,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public ObservableCollection<CategoryListItem> Categories { get; } = [];
         public Action<string> ShowFillAllFieldsAlert;
         public event Action<int>? ScrollToCategoryRequested;
+        public event Action<string>? ScrollToFieldRequested;
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel, BankCardListItem? fillData)
         {
@@ -114,8 +115,29 @@ namespace cashback_maui.Views.Listings.BankCardListing
         [RelayCommand]
         private async Task Save()
         {
-            await CheckAndAddCategories();
+            if (!await CheckAndAddCategories())
+                return;
+            if (!await ValidateAllFields())
+                return;
 
+            await _listViewModel.SaveAsync(
+                new BankCardFromUI(
+                    Categories
+                    .ToDictionary(
+                        c => _listViewModel.MCCsNamesToIds[c.Name],
+                        c => double.Parse(c.ValueString)
+                        ),
+                    _listViewModel.BankNameToBank[BankName],
+                    Note,
+                    int.Parse(Limit),
+                    LastDigits,
+                    string.Join("/", [ExpiresMonth, ExpiresYear]),
+                    SelectedColorHex,
+                    CardName,
+                    DateTime.Now,
+                    _originalItem is null ? null : _originalItem.CardEntity.Id
+                    )
+                );
 
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
         }
@@ -157,26 +179,32 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         private async Task<bool> CheckAndAddCategories()
         {
-            return await Task.Run(async () =>
+
+            // 2. Делаем локальную копию списка, чтобы безопасно читать его в цикле
+            var categoriesCopy = Categories.ToList();
+
+            for (var i = 0; i < categoriesCopy.Count; i++)
             {
-                var allCategories = _listViewModel.MCCsIdsToNames.Values.Select(c => c.ToLowerInvariant()).ToHashSet();
-                for (var i = 0; i < Categories.Count; i++)
+                var category = categoriesCopy[i];
+                if (category.IsErrorName ^ category.IsErrorValue)
                 {
-                    var category = Categories[i];
-                    if (category.IsErrorName ^ category.IsErrorValue)
+                    MainThread.BeginInvokeOnMainThread(() =>
                     {
-                        MainThread.BeginInvokeOnMainThread(() =>
-                        {
-                            ShowFillAllFieldsAlert?.Invoke(category.IsErrorName ? "имя категории" : "процент кэшбека");
-                            ScrollToCategoryRequested?.Invoke(i);
-                        });
-                        return false;
-                    }
-                    if (!allCategories.Contains(category.Name.ToLowerInvariant()))
-                        await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
+                        ShowFillAllFieldsAlert?.Invoke(category.IsErrorName ? "имя категории" : "процент кэшбека");
+                        ScrollToCategoryRequested?.Invoke(i);
+                    });
+                    return false;
                 }
-                return true;
-            });
+
+                if (category.IsErrorName && category.IsErrorValue)
+                    continue;
+
+                // 4. Если категории нет в базе
+                if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name.ToLowerInvariant()))
+                    await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
+            }
+
+            return true;
         }
 
         private async Task<bool> ValidateAllFields()
@@ -186,8 +214,23 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 // 1. Проверка банка
                 if (string.IsNullOrWhiteSpace(BankName) || BankName == StartBankName)
                     return (false, "имя банка");
-                if (string.IsNullOrWhiteSpace(BankName)
+                if (string.IsNullOrWhiteSpace(CardName))
+                    return (false, "имя карты");
+
+                return (true, "");
             });
+
+            if (!validationRes.Item1)
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    ShowFillAllFieldsAlert?.Invoke(validationRes.Item2);
+                    ScrollToFieldRequested?.Invoke(validationRes.Item2);
+                });
+                return false;
+            }
+
+            return true;
         }
     }
 }

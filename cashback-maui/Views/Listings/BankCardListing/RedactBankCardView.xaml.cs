@@ -60,6 +60,36 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
 
             BindingContext = _viewModel;
         };
+
+        _viewModel.ScrollToFieldRequested += (fieldName) =>
+        {
+            // 1. Прокручиваем CollectionView в самое начало (где находится наша форма)
+            // Так как форма в Header, индекс 0 прокрутит экран наверх
+            MainCollectionView.ScrollTo(0, position: ScrollToPosition.Start, animate: true);
+
+            // 2. Ставим фокус в нужное поле (опционально)
+            // Небольшая задержка нужна, чтобы анимация скролла началась и элементы обновили свои координаты
+            Dispatcher.StartTimer(TimeSpan.FromMilliseconds(200), () =>
+            {
+                if (fieldName == "имя карты")
+                {
+                    CardNameEntry.Focus();
+                }
+                else if (fieldName == "имя банка")
+                {
+                    // На некоторых платформах Picker.Focus() может не открывать список, 
+                    // но он хотя бы подсветит элемент
+                    BankPicker.Focus();
+                }
+                return false; // Таймер срабатывает один раз
+            });
+        };
+
+        _viewModel.ScrollToCategoryRequested += (index) =>
+        {
+            // index - это порядковый номер категории из коллекции Categories
+            MainCollectionView.ScrollTo(index, position: ScrollToPosition.Center, animate: true);
+        };
     }
 
     private async void OnPickColorClicked(object sender, EventArgs e)

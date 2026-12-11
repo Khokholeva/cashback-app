@@ -6,7 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="cashback_maui.MainPage">
 
-    <Grid RowDefinitions="*,54">
+    <Grid RowDefinitions="*,Auto">
 
         <!-- Контейнер представлений -->
         <ContentView
@@ -16,6 +16,7 @@
         <!-- Нижняя навигация -->
         <Grid
             x:Name="BottomNavigation"
+            HeightRequest="54"
             Grid.Row="1"
             ColumnDefinitions="*,*,*">
 

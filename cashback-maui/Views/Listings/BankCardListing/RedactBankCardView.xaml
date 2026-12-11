@@ -7,7 +7,8 @@
 
     <Grid RowDefinitions="*, Auto">
 
-        <CollectionView Grid.Row="0"
+        <CollectionView x:Name="MainCollectionView"
+                    Grid.Row="0"
                     ItemsSource="{Binding Categories}"
                     SelectionMode="None"
                     VerticalScrollBarVisibility="Never">
@@ -15,38 +16,39 @@
             <CollectionView.Header>
                 <VerticalStackLayout Padding="15" Spacing="15">
 
-                        <!-- Контейнер формы (серый фон) -->
-                        <Border BackgroundColor="#EAE5E5" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="15">
-                            <VerticalStackLayout Spacing="15">
+                    <!-- Контейнер формы (серый фон) -->
+                    <Border BackgroundColor="#EAE5E5" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="15">
+                        <VerticalStackLayout Spacing="15">
 
-                                <!-- Банк -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Банк" TextColor="Black" />
-                                    <Picker Title="Выберите банк" TextColor="Black" BackgroundColor="White" />
-                                </VerticalStackLayout>
+                            <!-- Банк -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Банк" TextColor="Black" />
+                                <Picker Title="Выберите банк" x:Name="BankPicker" TextColor="Black" BackgroundColor="White" />
+                            </VerticalStackLayout>
 
                             <!-- Имя карты -->
                             <VerticalStackLayout Spacing="5">
                                 <Label Text="Имя карты" TextColor="Black" />
                                 <Entry Text="{Binding CardName}" 
+                                    x:Name="CardNameEntry"
                                     Placeholder="Например: Зарплатная" 
                                     BackgroundColor="White" 
                                     TextColor="Black" />
                             </VerticalStackLayout>
 
                             <!-- Последние 4 цифры -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Последние четыре цифры" TextColor="Black" />
-                                    <Entry Text="{Binding LastDigits}" MaxLength="4" Keyboard="Numeric" BackgroundColor="White" TextColor="Black" />
-                                </VerticalStackLayout>
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Последние четыре цифры" TextColor="Black" />
+                                <Entry Text="{Binding LastDigits}" MaxLength="4" Keyboard="Numeric" BackgroundColor="White" TextColor="Black" />
+                            </VerticalStackLayout>
 
-                                <!-- Срок действия (Expires) -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Срок действия" TextColor="Black" />
-                                    <Grid ColumnDefinitions="*, Auto, *" ColumnSpacing="10" VerticalOptions="Center">
+                            <!-- Срок действия (Expires) -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Срок действия" TextColor="Black" />
+                                <Grid ColumnDefinitions="*, Auto, *" ColumnSpacing="10" VerticalOptions="Center">
 
-                                        <!-- Месяц -->
-                                        <Entry Grid.Column="0"
+                                    <!-- Месяц -->
+                                    <Entry Grid.Column="0"
                                        x:Name="MonthEntry"
                                        Text="{Binding ExpiresMonth}"
                                        TextChanged="OnMonthEntryTextChanged"
@@ -57,15 +59,15 @@
                                        TextColor="Black"
                                        HorizontalTextAlignment="Center" />
 
-                                        <!-- Разделитель -->
-                                        <Label Grid.Column="1"
+                                    <!-- Разделитель -->
+                                    <Label Grid.Column="1"
                                        Text="/"
                                        TextColor="Black"
                                        FontSize="20"
                                        VerticalOptions="Center" />
 
-                                        <!-- Год -->
-                                        <Entry Grid.Column="2"
+                                    <!-- Год -->
+                                    <Entry Grid.Column="2"
                                        x:Name="YearEntry"
                                        Text="{Binding ExpiresYear}"
                                        MaxLength="2"
@@ -74,69 +76,69 @@
                                        BackgroundColor="White"
                                        TextColor="Black"
                                        HorizontalTextAlignment="Center" />
-                                    </Grid>
-                                </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
 
-                                <!-- Цвет карты -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Цвет карты" TextColor="Black" />
-                                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                            <!-- Цвет карты -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Цвет карты" TextColor="Black" />
+                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
 
-                                        <!-- Кружок текущего цвета -->
-                                        <Border BackgroundColor="{Binding SelectedColorHex}" 
+                                    <!-- Кружок текущего цвета -->
+                                    <Border BackgroundColor="{Binding SelectedColorHex}" 
                                     StrokeShape="RoundRectangle 20" 
                                     StrokeThickness="1" 
                                     Stroke="#CCCCCC" 
                                     WidthRequest="40" 
                                     HeightRequest="40" />
 
-                                        <!-- Кнопка выбора цвета (изменено на Clicked) -->
-                                        <Button Grid.Column="1" 
+                                    <!-- Кнопка выбора цвета (изменено на Clicked) -->
+                                    <Button Grid.Column="1" 
                                     Text="Выбрать цвет" 
                                     Clicked="OnPickColorClicked" 
                                     BackgroundColor="White" 
                                     TextColor="Black" 
                                     CornerRadius="8" />
-                                    </Grid>
-                                </VerticalStackLayout>
-
-                                <!-- Заметка -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Заметка" TextColor="Black" />
-                                    <Entry Text="{Binding Note}" Placeholder="Например: Кредитная карта" BackgroundColor="White" TextColor="Black" />
-                                </VerticalStackLayout>
-
-                                <!-- Лимит кэшбэка -->
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="Лимит кэшбэка" TextColor="Black" />
-                                    <Entry Text="{Binding Limit}" Placeholder="3000₽" Keyboard="Numeric" BackgroundColor="White" TextColor="Black" />
-                                </VerticalStackLayout>
-
-                                <!-- Уведомления -->
-                                <Grid ColumnDefinitions="*, Auto" Margin="0,5,0,0">
-                                    <VerticalStackLayout>
-                                        <Label Text="Уведомления" TextColor="Black" />
-                                        <Label Text="Напомним, когда откроется выбор категорий" FontSize="12" TextColor="Gray" />
-                                    </VerticalStackLayout>
-                                    <Switch Grid.Column="1" IsToggled="{Binding AreNotificationsEnabled}" OnColor="#252525" VerticalOptions="Center" />
                                 </Grid>
+                            </VerticalStackLayout>
 
-                                <!-- Дата (скрывается, если уведомления выключены) -->
-                                <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
-                                    <Picker Title="Выберите дату..." 
+                            <!-- Заметка -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Заметка" TextColor="Black" />
+                                <Entry Text="{Binding Note}" Placeholder="Например: Кредитная карта" BackgroundColor="White" TextColor="Black" />
+                            </VerticalStackLayout>
+
+                            <!-- Лимит кэшбэка -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Лимит кэшбэка" TextColor="Black" />
+                                <Entry Text="{Binding Limit}" Placeholder="3000₽" Keyboard="Numeric" BackgroundColor="White" TextColor="Black" />
+                            </VerticalStackLayout>
+
+                            <!-- Уведомления -->
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,5,0,0">
+                                <VerticalStackLayout>
+                                    <Label Text="Уведомления" TextColor="Black" />
+                                    <Label Text="Напомним, когда откроется выбор категорий" FontSize="12" TextColor="Gray" />
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1" IsToggled="{Binding AreNotificationsEnabled}" OnColor="#252525" VerticalOptions="Center" />
+                            </Grid>
+
+                            <!-- Дата (скрывается, если уведомления выключены) -->
+                            <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
+                                <Picker Title="Выберите дату..." 
                                     ItemsSource="{Binding AvailableDays}" 
                                     SelectedItem="{Binding SelectedDay}" 
                                     BackgroundColor="White" 
                                     TextColor="Black" />
-                                </VerticalStackLayout>
-
-                                <!-- Время (скрывается, если уведомления выключены) -->
-                                <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
-                                    <TimePicker Time="{Binding SelectedTime}" Format="HH:mm" BackgroundColor="White" TextColor="Black" />
-                                </VerticalStackLayout>
-
                             </VerticalStackLayout>
-                        </Border>
+
+                            <!-- Время (скрывается, если уведомления выключены) -->
+                            <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
+                                <TimePicker Time="{Binding SelectedTime}" Format="HH:mm" BackgroundColor="White" TextColor="Black" />
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+                    </Border>
 
                     <!--Кнопка добавить-->
                     <Border
