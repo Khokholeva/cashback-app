@@ -63,7 +63,7 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-	<Page Include="Views\Listings\BankCardListing\RedactBankCardView.xaml" /><Page Include="Views\TopPanel\TopPanelCard.xaml" /></ItemGroup>
+	</ItemGroup>
 
 	<ItemGroup>
     <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
@@ -104,6 +104,12 @@
 	  <MauiXaml Update="Views\TopPanel\TopPanelRoot.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\TopPanel\TopPanelCard.xaml">
+        <Generator>MSBuild:Compile</Generator>
+      </MauiXaml>
+	  <MauiXaml Update="Views\TopPanel\TopPanelMenuPopup.xaml">
+        <Generator>MSBuild:Compile</Generator>
+      </MauiXaml>
 	</ItemGroup>
 
 </Project>
