@@ -9,21 +9,74 @@ public partial class TopPanelCard : ContentView
             typeof(TopPanelCard),
             string.Empty);
 
+    public static readonly BindableProperty EditActionProperty =
+        BindableProperty.Create(
+            nameof(EditAction),
+            typeof(Action),
+            typeof(TopPanelCard),
+            null,
+            propertyChanged: OnMenuActionsChanged);
+
+    public static readonly BindableProperty DeleteActionProperty =
+        BindableProperty.Create(
+            nameof(DeleteAction),
+            typeof(Action),
+            typeof(TopPanelCard),
+            null,
+            propertyChanged: OnMenuActionsChanged);
+
     public string Title
     {
         get => (string)GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
+    public Action? EditAction
+    {
+        get => (Action?)GetValue(EditActionProperty);
+        set => SetValue(EditActionProperty, value);
+    }
+
+    public Action? DeleteAction
+    {
+        get => (Action?)GetValue(DeleteActionProperty);
+        set => SetValue(DeleteActionProperty, value);
+    }
+
     public event EventHandler? BackButtonClicked;
+    public event EventHandler? MenuButtonClicked;
 
     public TopPanelCard()
     {
         InitializeComponent();
+        UpdateMenuButtonVisibility();
+    }
+
+    private static void OnMenuActionsChanged(
+        BindableObject bindable,
+        object oldValue,
+        object newValue)
+    {
+        if (bindable is TopPanelCard topPanel)
+            topPanel.UpdateMenuButtonVisibility();
+    }
+
+    private void UpdateMenuButtonVisibility()
+    {
+        three_points_button.IsVisible =
+            EditAction != null || DeleteAction != null;
     }
 
     private void OnBackClicked(object sender, EventArgs e)
     {
         BackButtonClicked?.Invoke(this, e);
+    }
+
+    private void OnMenuClicked(object sender, EventArgs e)
+    {
+        if (EditAction == null && DeleteAction == null)
+            return;
+
+        MenuButtonClicked?.Invoke(this, EventArgs.Empty);
     }
 }

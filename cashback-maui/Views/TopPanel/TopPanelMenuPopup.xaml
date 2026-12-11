@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:Class="cashback_maui.Views.TopPanel.TopPanelMenuPopup"
+    x:Name="Root"
+    Padding="0"
+    HorizontalOptions="End"
+    VerticalOptions="Start"
+    Margin="0,64,10,0">
+
+    <Border
+        WidthRequest="320"
+        BackgroundColor="{StaticResource AppBackground}"
+        StrokeThickness="0"
+        StrokeShape="RoundRectangle 20"
+        Padding="0">
+
+        <VerticalStackLayout Spacing="0">
+
+            <Button
+                x:Name="EditButton"
+                Text="Изменить карту"
+                ImageSource="edit_card.svg"
+                ContentLayout="Left, 16"
+                FontSize="20"
+                TextColor="{StaticResource Primary}"
+                BackgroundColor="Transparent"
+                BorderWidth="0"
+                Padding="28,0"
+                HeightRequest="76"
+                HorizontalOptions="Fill"
+                Clicked="OnEditClicked"
+                IsVisible="False"/>
+
+            <BoxView
+                x:Name="Separator"
+                HeightRequest="1"
+                Margin="20,0"
+                BackgroundColor="#D8D0CC"
+                IsVisible="False"/>
+
+            <Button
+                x:Name="DeleteButton"
+                Text="Удалить"
+                ImageSource="delete_icon.svg"
+                ContentLayout="Left, 16"
+                FontSize="20"
+                TextColor="#D32F2F"
+                BackgroundColor="Transparent"
+                BorderWidth="0"
+                Padding="28,0"
+                HeightRequest="76"
+                HorizontalOptions="Fill"
+                Clicked="OnDeleteClicked"
+                IsVisible="False"/>
+
+        </VerticalStackLayout>
+
+    </Border>
+
+</toolkit:Popup>
