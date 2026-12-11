@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
+using cashback_domain.Entities;
+using cashback_maui.EntitiesFromUI;
+using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,8 +15,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
+        private const string StartBankName = "Выберите банк";
+
         [ObservableProperty]
-        private string bankName = "Выберите банк";
+        private string bankName = StartBankName;
+
+        [ObservableProperty]
+        private string cardName = string.Empty;
 
         [ObservableProperty]
         private string lastDigits = string.Empty;
@@ -46,10 +55,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private string expiresYear = string.Empty;
 
         // Событие для закрытия страницы (возврата назад)
-        public event Action? OnCloseRequested;
+        public event Action<bool>? OnCloseRequested; //Аргумент - сохранили ли мы данные при вызове функции
         public event Action? OnEditCategoriesRequested;
         [ObservableProperty]
         private bool isDirty = false;
+        public ObservableCollection<CategoryListItem> Categories { get; } = [];
+        public Action<string> ShowFillAllFieldsAlert;
+        public event Action<int>? ScrollToCategoryRequested;
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel, BankCardListItem? fillData)
         {
@@ -60,6 +72,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             {
                 // Заполняем поля, если редактируем существующую карту
                 BankName = fillData.CardEntity.Bank.Name;
+                CardName = fillData.CardEntity.Name;
                 LastDigits = fillData.CardEntity.LastDigits ?? "";
                 SelectedColorHex = fillData.CardEntity.BackGroundColor;
                 Note = fillData.CardEntity.AdditionalInfo ?? "";
@@ -79,29 +92,58 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     }
                 }
 
+                var MccIdsToNames = listViewModel.MCCsIdsToNames;
+                if (fillData is not null)
+                    Categories = new ObservableCollection<CategoryListItem>(
+                        fillData.CardEntity.MccIdToCashbackValue
+                        .Select(kv =>
+                        new CategoryListItem(MccIdsToNames[kv.Key], kv.Value.ToString())));
+                else
+                    Categories = [];
+
                 // AreNotificationsEnabled = ... (если есть)
             }
         }
 
-        [RelayCommand]
-        private void EditCategories()
-        {
-            OnEditCategoriesRequested?.Invoke();
-        }
+        //[RelayCommand]
+        //private void EditCategories()
+        //{
+        //    OnEditCategoriesRequested?.Invoke();
+        //}
 
         [RelayCommand]
         private async Task Save()
         {
-            // TODO: Валидация данных и сохранение в БД через _listViewModel.SaveAsync()
-            // Здесь нужно создать или обновить IBankCardEntity
+            await CheckAndAddCategories();
 
-            OnCloseRequested?.Invoke(); // Закрываем экран после сохранения
+
+            OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
         }
 
         [RelayCommand]
         private void Cancel()
         {
-            OnCloseRequested?.Invoke();
+            OnCloseRequested?.Invoke(false);
+        }
+
+
+
+        [RelayCommand]
+        private void DeleteCategory(CategoryListItem item)
+        {
+            if (item != null)
+            {
+                Categories.Remove(item);
+                IsDirty = true;
+            }
+        }
+
+        // Генерирует публичное свойство AddCategoryCommand
+        [RelayCommand]
+        private void AddCategory()
+        {
+            Categories.Add(new CategoryListItem("", string.Empty));
+            IsDirty = true;
         }
 
         // CommunityToolkit.Mvvm автоматически вызывает эти методы при изменении свойств
@@ -112,6 +154,40 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnNoteChanged(string value) => IsDirty = true;
         partial void OnLimitChanged(string value) => IsDirty = true;
         partial void OnAreNotificationsEnabledChanged(bool value) => IsDirty = true;
-    }
 
+        private async Task<bool> CheckAndAddCategories()
+        {
+            return await Task.Run(async () =>
+            {
+                var allCategories = _listViewModel.MCCsIdsToNames.Values.Select(c => c.ToLowerInvariant()).ToHashSet();
+                for (var i = 0; i < Categories.Count; i++)
+                {
+                    var category = Categories[i];
+                    if (category.IsErrorName ^ category.IsErrorValue)
+                    {
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            ShowFillAllFieldsAlert?.Invoke(category.IsErrorName ? "имя категории" : "процент кэшбека");
+                            ScrollToCategoryRequested?.Invoke(i);
+                        });
+                        return false;
+                    }
+                    if (!allCategories.Contains(category.Name.ToLowerInvariant()))
+                        await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
+                }
+                return true;
+            });
+        }
+
+        private async Task<bool> ValidateAllFields()
+        {
+            var validationRes = await Task.Run(async () =>
+            {
+                // 1. Проверка банка
+                if (string.IsNullOrWhiteSpace(BankName) || BankName == StartBankName)
+                    return (false, "имя банка");
+                if (string.IsNullOrWhiteSpace(BankName)
+            });
+        }
+    }
 }

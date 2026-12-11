@@ -88,5 +88,12 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _allCards.Remove(id);
             ApplyFilter(CurrentFilter);
         }
+
+        public async Task SaveMCCAsync(IMCCEntity mCCEntity)
+        {
+            var mccWithId = await _mccLocalRepo.SaveAsync(mCCEntity);
+            _mCCsIdsToNames.Add(mccWithId.Id.Value, mccWithId.Name);
+
+        }
     }
 }

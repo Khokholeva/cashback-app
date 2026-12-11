@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using cashback_maui.Extensions;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Views;
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 
@@ -9,45 +11,55 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
 {
     private readonly IContentManager _contentManager;
     private readonly RedactBankCardViewModel _viewModel;
-
-    private readonly Func<BankCardListItem, CategoriesRedactBankCardView> _createCategoriesRedactView;
     private readonly Func<string, ColorPickerPopup> _colorPickerPopupFactory;
+    private readonly Func<CategoryPickerPopup> CreateCategoryPickerPopup;
 
     public RedactBankCardView(
     IContentManager contentManager,
     BankCardListViewModel cardViewModel,
     BankCardListItem? fillData,
-    Func<BankCardListItem?, CategoriesRedactBankCardView> createCategoriesRedactView,
-    Func<string, ColorPickerPopup> colorPickerPopupFactory)
+    Func<string, ColorPickerPopup> colorPickerPopupFactory,
+    Func<CategoryPickerPopup> createCategoryPickerPopup)
     {
         InitializeComponent();
 
+        CreateCategoryPickerPopup = createCategoryPickerPopup;
         _colorPickerPopupFactory = colorPickerPopupFactory;
         _contentManager = contentManager;
         _viewModel = new RedactBankCardViewModel(cardViewModel, fillData);
 
-        _createCategoriesRedactView = createCategoriesRedactView;
-
-        // Прокидываем логику показа Попапа цвета
-
-        // Обработка нажатия "Редактировать категории"
-        _viewModel.OnEditCategoriesRequested += () =>
-        {
-            // Переходим на ранее созданный экран редактирования категорий
-            // (Передаем туда текущую карту. Если fillData null, нужно создать пустую сущность)
-            var categoriesView = createCategoriesRedactView(fillData);
-            _contentManager.NavigateTo(categoriesView);
-        };
+        //// Обработка нажатия "Редактировать категории"
+        //_viewModel.OnEditCategoriesRequested += () =>
+        //{
+        //    // Переходим на ранее созданный экран редактирования категорий
+        //    // (Передаем туда текущую карту. Если fillData null, нужно создать пустую сущность)
+        //    var categoriesView = createCategoriesRedactView(fillData);
+        //    _contentManager.NavigateTo(categoriesView);
+        //};
 
         // Обработка закрытия (нажатие Отмена или Сохранить)
-        _viewModel.OnCloseRequested += () =>
+        _viewModel.OnCloseRequested += async willSave =>
         {
-            // Здесь должен быть метод возврата назад в вашем IContentManager
-            // Например: _contentManager.NavigateBack();
+            if (willSave || !await OnBackButtonPressedAsync())
+                _contentManager.GoBack();
             System.Diagnostics.Debug.WriteLine("Вернуться на главный экран");
         };
 
-        BindingContext = _viewModel;
+        _viewModel.ShowFillAllFieldsAlert += async fieldName =>
+        {
+            var page = this.Parent.FindParent<Page>();
+
+            if (page != null)
+            {
+                await page.DisplayAlertAsync(
+                    "Заполните все поля!",
+                    $"У вас не заполено обязательное поле {fieldName}!",
+                    "ОК"
+                    );
+            }
+
+            BindingContext = _viewModel;
+        };
     }
 
     private async void OnPickColorClicked(object sender, EventArgs e)
@@ -110,4 +122,35 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         // Пользователь нажал "Отмена". Запрещаем выход (говорим MainPage, что мы всё обработали).
         return true;
     }
+
+    public async void OnCategoryNameTapped(object sender, TappedEventArgs e)
+    {
+        if (sender is not Border border || border.BindingContext is not CategoryListItem item)
+            return;
+
+        var parentPage = Parent.FindParent<Page>();
+        if (parentPage == null) return;
+
+        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup());
+
+        if (result.Result is not null)
+        {
+            item.Name = result.Result;
+            _viewModel.IsDirty = true;
+        }
+    }
+
+    //private void OnDeleteCategoryClicked(object sender, EventArgs e)
+    //{
+    //    if (sender is ImageButton button && button.BindingContext is CategoryListItem item)
+    //    {
+    //        Categories.Remove(item);
+    //    }
+    //}
+
+    //// --- Обработчик добавления новой категории ---
+    //private void OnAddCategoryClicked(object sender, TappedEventArgs e)
+    //{
+    //    Categories.Add(new CategoryListItem("", string.Empty));
+    //}
 }

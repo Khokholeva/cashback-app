@@ -5,10 +5,21 @@ public class DatabaseInitializer
     private const string DbFileName = "main.db";
 
     // Путь к рабочей копии базы данных
-    public static string DatabasePath => Path.Combine(FileSystem.AppDataDirectory, DbFileName);
+    public static readonly string DatabasePath;
+
+
+    static DatabaseInitializer()
+    {
+#if ANDROID
+        var context = Android.App.Application.Context;
+        var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
+        DatabasePath = Path.Combine(externalDir ?? FileSystem.AppDataDirectory, DbFileName);
+#endif
+    }
 
     public static async Task InitializeAsync()
     {
+
         // Проверяем, существует ли уже рабочая копия
         if (File.Exists(DatabasePath))
             return;

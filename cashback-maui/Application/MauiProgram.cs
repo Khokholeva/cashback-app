@@ -29,9 +29,12 @@ namespace cashback_maui
                 })
                 .UseBarcodeReader()
                 .UseMauiCommunityToolkit();
-
-            var logPath = Path.Combine(FileSystem.AppDataDirectory, "app_log.txt");
+#if ANDROID
+            var context = Android.App.Application.Context;
+            var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
+            var logPath = Path.Combine(externalDir ?? FileSystem.AppDataDirectory, "app_log.txt");
             builder.Logging.AddProvider(new FileAllErrorAndDebugLoggerProvider(logPath));
+#endif
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();
             builder.Services.AddSingleton<IBankCardLocalRepository, BankCardLocalRepository>();
@@ -42,16 +45,8 @@ namespace cashback_maui
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<TopPanelCard>();
             builder.Services.AddTransient<RedactDiscountCardView>();
-            builder.Services.AddTransient<RedactBankCardView>();
 
-            builder.Services.AddTransient<Func<IContentManager, BankCardListItem, RedactBankCardView>>(sp =>
-                (contentManager, item) => ActivatorUtilities.CreateInstance<RedactBankCardView>(
-                    sp,
-                    contentManager,
-                    item
-                ));
-
-            builder.Services.AddTransient<DiscountCardListViewModel>();
+            builder.Services.AddSingleton<DiscountCardListViewModel>();
             builder.Services.AddTransient<Func<IContentManager, DiscountsView>>(sp =>
                 contentManager => ActivatorUtilities.CreateInstance<DiscountsView>(
                     sp,
@@ -83,22 +78,15 @@ namespace cashback_maui
                     contentManager,
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
-                    sp.GetRequiredService<Func<BankCardListItem?, CategoriesRedactBankCardView>>(),
-                    sp.GetRequiredService<Func<string, ColorPickerPopup>>()));
+                    sp.GetRequiredService<Func<string, ColorPickerPopup>>(),
+                    () => sp.GetRequiredService<CategoryPickerPopup>()));
 
-            builder.Services.AddTransient<Func<BankCardListItem?, CategoriesRedactBankCardView>>(sp =>
-                item => new CategoriesRedactBankCardView(
-                    sp.GetRequiredService<BankCardListViewModel>(),
-                    item,
-                    sp.GetRequiredService<CategoryPickerViewModel>(),
-                    sp.GetRequiredService<CategoryPickerPopup>()));
-
-            builder.Services.AddTransient<BankCardListViewModel>();
+            builder.Services.AddSingleton<BankCardListViewModel>();
             builder.Services.AddTransient<MenuView>();
 
             builder.Services.AddSingleton<MainPage>();
 
-            builder.Services.AddTransient<Func<ContentView, IContentManager>>(sp =>
+            builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
 
             builder.Services.AddTransient<CategoryPickerPopup>();
