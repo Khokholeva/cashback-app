@@ -11,10 +11,10 @@ public partial class CategoryPickerViewModel : ObservableObject
 {
     private readonly IEnumerable<string> _allCategories;
 
-    private readonly Action<string?> CloseModalWithResult;
+    public Action<string?> CloseModalWithResult;
 
     // Список отфильтрованных подсказок
-    public readonly ObservableRangeCollection<string> Suggestions = new();
+    public ObservableRangeCollection<string> Suggestions { get; } = [];
 
     // Текст, который ввел пользователь
     [ObservableProperty]

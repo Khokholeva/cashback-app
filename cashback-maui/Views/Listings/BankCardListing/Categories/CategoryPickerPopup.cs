@@ -8,6 +8,7 @@ public partial class CategoryPickerPopup : Popup<string>
     {
         InitializeComponent();
         BindingContext = viewModel;
+        viewModel.CloseModalWithResult += async word => await CloseAsync(word);
     }
 
     // Отмена — возвращаем null

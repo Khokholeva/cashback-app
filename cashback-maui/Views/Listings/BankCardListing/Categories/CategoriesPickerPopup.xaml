@@ -17,7 +17,7 @@
             Padding="15">
 
         <!-- Теперь 3 строки: Поиск, Кнопка добавления, Список -->
-        <Grid RowDefinitions="Auto, Auto, *" RowSpacing="10">
+        <Grid RowDefinitions="Auto, *, Auto" RowSpacing="10">
 
             <!-- 1. Строка поиска -->
             <SearchBar Grid.Row="0" 
@@ -75,7 +75,7 @@
             </CollectionView>
 
             <!-- 4. Кнопки внизу (Выбрать / Отмена) -->
-            <Grid Grid.Row="3" ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0, 10, 0, 0">
+            <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="10" Margin="0, 10, 0, 0">
                 <Button Grid.Column="0" 
                         Text="Отмена" 
                         BackgroundColor="{StaticResource AppBackground}" 

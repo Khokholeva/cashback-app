@@ -135,7 +135,7 @@
         </ScrollView>
 
         <!-- НИЖНИЕ КНОПКИ (Всегда видны внизу) -->
-        <Grid Grid.Row="1" ColumnDefinitions="*, *" ColumnSpacing="10" Padding="15, 10, 15, 20">
+        <Grid Grid.Row="1" ColumnDefinitions="*, *" ColumnSpacing="10" Padding="15, 10, 15, 20" VerticalOptions="End">
             <Button Text="Отменить" Command="{Binding CancelCommand}" BackgroundColor="#EAE5E5" TextColor="Black" CornerRadius="8" />
             <Button Grid.Column="1" Text="Сохранить" Command="{Binding SaveCommand}" BackgroundColor="#252525" TextColor="White" CornerRadius="8" />
         </Grid>
