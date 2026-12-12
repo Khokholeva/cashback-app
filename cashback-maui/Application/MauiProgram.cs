@@ -5,9 +5,12 @@ using cashback_maui.Views;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using cashback_maui.Views.Listings.DiscountCardListing;
+using cashback_maui.Application.Notifications;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.Core.Models.AndroidOption;
 using ZXing.Net.Maui.Controls;
 
 namespace cashback_maui
@@ -28,7 +31,22 @@ namespace cashback_maui
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 })
                 .UseBarcodeReader()
-                .UseMauiCommunityToolkit();
+                .UseMauiCommunityToolkit()
+                .UseLocalNotification(config =>
+                {
+                    config.AddAndroid(android =>
+                    {
+                        android.AddChannel(new AndroidNotificationChannelRequest
+                        {
+                            Id = "cashback_reminders",
+                            Name = "Напоминания",
+                            Description = "Напоминания о банковских и дисконтных картах, а также промокодах",
+                            Importance = AndroidImportance.Default,
+                            EnableVibration = true,
+                            EnableSound = true
+                        });
+                    });
+                });
 #if ANDROID
             var context = Android.App.Application.Context;
             var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
@@ -41,6 +59,7 @@ namespace cashback_maui
             builder.Services.AddSingleton<IDiscountCardLocalRepository, DiscountCardLocalRepository>();
             builder.Services.AddSingleton<IMCCLocalRepository, MCCLocalRepository>();
             builder.Services.AddSingleton<IShopLocalRepository, ShopLocalRepository>();
+            builder.Services.AddSingleton<INotificationManager, NotificationManager>();
 
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<TopPanelCard>();

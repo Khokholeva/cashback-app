@@ -1,0 +1,18 @@
+using cashback_domain.Entities;
+
+namespace cashback_maui.Application.Notifications;
+
+public interface INotificationManager
+{
+    Task ScheduleBankCardNotification(IBankCardEntity entity);
+
+    Task ScheduleDiscountCardNotification(IDiscountCardEntity entity);
+
+    Task SchedulePromotionNotifications(IPromotionEntity entity);
+
+    Task CancelBankCardNotifications(int? entityId);
+
+    Task CancelDiscountCardNotifications(int? entityId);
+
+    Task CancelPromotionNotifications(int? entityId);
+}

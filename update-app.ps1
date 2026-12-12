@@ -6,7 +6,7 @@ Set-Location $PSScriptRoot
 
 $adb = "G:\Android\Sdk\platform-tools\adb.exe"
 $project = ".\cashback-maui\cashback-maui.csproj"
-$apk = ".\cashback-maui\bin\Debug\net10.0-android\com.companyname.cashbackmaui-Signed.apk"
+$apk = ".\cashback-maui\bin\Debug\net10.0-android\ru.fiit.cashback_maui-Signed.apk"
 
 if (!(Test-Path $adb)) {
     throw "ADB not found"
@@ -48,7 +48,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "`n=== 4. Launching application ===" -ForegroundColor Cyan
 
-& $adb shell monkey -p com.companyname.cashbackmaui 1
+& $adb shell monkey -p ru.fiit.cashback_maui 1
 
 if ($LASTEXITCODE -ne 0) {
     throw "Launch failed"
