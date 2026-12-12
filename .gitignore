@@ -9,6 +9,7 @@
 
 # Build results
 .vs
+.vscode
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

@@ -42,6 +42,8 @@ public partial class DiscountsView : ListingContentView
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
 
+        await Task.Delay(50);
+
         try
         {
             await viewModel.LoadAsync();

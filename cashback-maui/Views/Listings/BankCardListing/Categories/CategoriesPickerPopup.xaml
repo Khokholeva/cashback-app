@@ -26,26 +26,43 @@
                        BackgroundColor="#F0F0F0"
                        MaxLength="30"/>
 
-            
-            
+
+
 
             <!-- 3. Список предложений -->
             <CollectionView Grid.Row="1" 
                             ItemsSource="{Binding Suggestions}"
                             SelectionMode="Single"
                             SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
-                
+
                 <!-- 2. КНОПКА "ДОБАВИТЬ СВОЮ КАТЕГОРИЮ" -->
                 <CollectionView.Header>
-                    <Button
-                        Command="{Binding CreateCategoryCommand}"
-                        Text="{Binding SearchText, StringFormat='+ Добавить категорию: «{0}»'}"
-                        BackgroundColor="{StaticResource AppBackground}" 
-                        TextColor="Black"
-                        CornerRadius="8"
-                        HorizontalOptions="Fill"
-                        FontSize="14"
-                        LineBreakMode="TailTruncation"/>
+                    <VerticalStackLayout Spacing="8" Margin="0,0,0,5">
+
+                        <!-- Кнопка "Добавить свою" (появляется при вводе текста) -->
+                        <Button
+                Command="{Binding CreateCategoryCommand}"
+                Text="{Binding SearchText, StringFormat='+ Добавить: «{0}»'}"
+                IsVisible="{Binding IsAddButtonVisible}"
+                BackgroundColor="{StaticResource AppBackground}" 
+                TextColor="Black"
+                CornerRadius="8"
+                HorizontalOptions="Fill"
+                FontSize="14"
+                LineBreakMode="TailTruncation"/>
+
+                        <!-- НОВАЯ КНОПКА "Выбрать по умолчанию" -->
+                        <Button
+                Command="{Binding SelectDefaultCommand}"
+                Text="{Binding DefaultCategory, StringFormat='Выбрать по умолчанию: «{0}»'}"
+                IsVisible="{Binding IsDefaultButtonVisible}"
+                BackgroundColor="{StaticResource AppBackground}" 
+                TextColor="Black"
+                CornerRadius="8"
+                HorizontalOptions="Fill"
+                FontSize="14"/>
+
+                    </VerticalStackLayout>
                 </CollectionView.Header>
 
                 <CollectionView.ItemTemplate>

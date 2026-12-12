@@ -36,6 +36,11 @@ public partial class CashbacksView : ListingContentView
     {
         if (_isLoaded) return;
 
+        LoadingView.IsVisible = true;
+        CardsListView.IsVisible = false;
+
+        await Task.Delay(50);
+
         try
         {
             await viewModel.LoadAsync();
@@ -44,6 +49,11 @@ public partial class CashbacksView : ListingContentView
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
+        }
+        finally
+        {
+            LoadingView.IsVisible = false;
+            CardsListView.IsVisible = true;
         }
     }
 

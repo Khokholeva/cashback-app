@@ -47,8 +47,7 @@
             </CollectionView>
 
             <loading:LoadingView
-                x:Name="LoadingView"
-                IsVisible="{Binding IsBusy}" />
+                x:Name="LoadingView" />
 
         </Grid>
     </Grid>

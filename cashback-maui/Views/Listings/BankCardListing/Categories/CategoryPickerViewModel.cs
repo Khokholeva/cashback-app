@@ -9,7 +9,9 @@ namespace cashback_maui.Views;
 
 public partial class CategoryPickerViewModel : ObservableObject
 {
-    private readonly IEnumerable<string> _allCategories;
+    private readonly HashSet<string> _allCategories;
+    private readonly string _default;
+    public string DefaultCategory => _default;
 
     public Action<string?> CloseModalWithResult;
 
@@ -18,6 +20,7 @@ public partial class CategoryPickerViewModel : ObservableObject
 
     // Текст, который ввел пользователь
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAddButtonVisible))]
     private string searchText;
 
     [ObservableProperty]
@@ -28,9 +31,16 @@ public partial class CategoryPickerViewModel : ObservableObject
     // Кнопка активна только если выбран не null
     public bool IsSelectEnabled => !string.IsNullOrWhiteSpace(SelectedCategory);
 
-    public CategoryPickerViewModel(BankCardListViewModel viewModel)
+    public bool IsDefaultButtonVisible => !string.IsNullOrWhiteSpace(_default);
+
+    public bool IsAddButtonVisible => canAddButtonBeVisible && SearchText.Length > 0;
+    private bool canAddButtonBeVisible;
+
+    public CategoryPickerViewModel(IEnumerable<string> allCategories, string _default, bool isAddButtonVisible)
     {
-        _allCategories = viewModel.MCCsIdsToNames.Values;
+        _allCategories = allCategories.Concat([_default]).ToHashSet();
+        this._default = _default;
+        canAddButtonBeVisible = isAddButtonVisible;
         UpdateSuggestions();
     }
 
@@ -81,5 +91,14 @@ public partial class CategoryPickerViewModel : ObservableObject
     private void Cancel()
     {
         CloseModalWithResult?.Invoke(null);
+    }
+
+    [RelayCommand]
+    private void SelectDefault()
+    {
+        if (!string.IsNullOrWhiteSpace(_default))
+        {
+            CloseModalWithResult?.Invoke(_default);
+        }
     }
 }

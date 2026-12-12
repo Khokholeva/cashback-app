@@ -10,16 +10,19 @@ namespace cashback_maui.Views.Listings.BankCardListing;
 public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
 {
     private readonly IContentManager _contentManager;
+    private readonly BankCardListViewModel _cardViewModel;
     private readonly RedactBankCardViewModel _viewModel;
     private readonly Func<string, ColorPickerPopup> _colorPickerPopupFactory;
-    private readonly Func<CategoryPickerPopup> CreateCategoryPickerPopup;
+    private readonly Func<IEnumerable<string>, string, bool, CategoryPickerPopup> CreateCategoryPickerPopup;
+
+    public const string BankDefault = "Другой";
 
     public RedactBankCardView(
     IContentManager contentManager,
     BankCardListViewModel cardViewModel,
     BankCardListItem? fillData,
     Func<string, ColorPickerPopup> colorPickerPopupFactory,
-    Func<CategoryPickerPopup> createCategoryPickerPopup)
+    Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup)
     {
         InitializeComponent();
 
@@ -27,6 +30,8 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         _colorPickerPopupFactory = colorPickerPopupFactory;
         _contentManager = contentManager;
         _viewModel = new RedactBankCardViewModel(cardViewModel, fillData);
+        _cardViewModel = cardViewModel;
+        BindingContext = _viewModel;
 
         //// Обработка нажатия "Редактировать категории"
         //_viewModel.OnEditCategoriesRequested += () =>
@@ -58,8 +63,9 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
                     );
             }
 
-            BindingContext = _viewModel;
+
         };
+
 
         _viewModel.ScrollToFieldRequested += (fieldName) =>
         {
@@ -79,7 +85,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
                 {
                     // На некоторых платформах Picker.Focus() может не открывать список, 
                     // но он хотя бы подсветит элемент
-                    BankPicker.Focus();
+                    BankSelectorBorder.Focus();
                 }
                 return false; // Таймер срабатывает один раз
             });
@@ -161,11 +167,25 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         var parentPage = Parent.FindParent<Page>();
         if (parentPage == null) return;
 
-        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup());
+        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.MCCsNamesToIds.Keys, "Все покупки", true ));
 
         if (result.Result is not null)
         {
             item.Name = result.Result;
+            _viewModel.IsDirty = true;
+        }
+    }
+
+    private async void OnBankClicked(object sender, TappedEventArgs e)
+    {
+        var parentPage = Parent.FindParent<Page>();
+        if (parentPage == null) return;
+
+        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.BankNameToBank.Keys, BankDefault, true));
+
+        if (result.Result is not null)
+        {
+            BankSelectorLabel.Text = result.Result;
             _viewModel.IsDirty = true;
         }
     }

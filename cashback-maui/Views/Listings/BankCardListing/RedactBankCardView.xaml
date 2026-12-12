@@ -23,7 +23,26 @@
                             <!-- Банк -->
                             <VerticalStackLayout Spacing="5">
                                 <Label Text="Банк" TextColor="Black" />
-                                <Picker Title="Выберите банк" x:Name="BankPicker" TextColor="Black" BackgroundColor="White" />
+
+                                <!-- Заменяем Picker на Border -->
+                                <Border x:Name="BankSelectorBorder"
+                                    BackgroundColor="White" 
+                                    StrokeThickness="0" 
+                                    StrokeShape="RoundRectangle 8" 
+                                    Padding="12, 10">
+                                    <!-- Отступы, чтобы было похоже на Entry -->
+
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnBankClicked" />
+                                    </Border.GestureRecognizers>
+
+                                    <!-- Привязываем текст к свойству BankName из ViewModel -->
+                                    <Label Text="{Binding BankName}" 
+                                        x:Name="BankSelectorLabel"
+                                        TextColor="Black" 
+                                        VerticalOptions="Center" 
+                                        FontSize="16" />
+                                </Border>
                             </VerticalStackLayout>
 
                             <!-- Имя карты -->

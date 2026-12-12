@@ -18,8 +18,7 @@
 
             <CollectionView
                 x:Name="CardsListView"
-                ItemsSource="{Binding BankCards}"
-                IsVisible="{Binding IsNotBusy}">
+                ItemsSource="{Binding BankCards}">
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="bankcardlistring:BankCardListItem">
@@ -78,8 +77,7 @@
 
             <!-- Слой загрузки (по умолчанию скрыт) -->
             <loading:LoadingView
-                x:Name="LoadingView"
-                IsVisible="{Binding IsBusy}" />
+                x:Name="LoadingView" />
 
         </Grid>
 
