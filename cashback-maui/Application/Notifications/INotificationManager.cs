@@ -15,4 +15,11 @@ public interface INotificationManager
     Task CancelDiscountCardNotifications(int? entityId);
 
     Task CancelPromotionNotifications(int? entityId);
+
+    DateTime AddOneMonth(DateTime date);
+
+    Task ScheduleNotificationForNextMonth(
+        int notificationId,
+        string title,
+        string description);
 }
