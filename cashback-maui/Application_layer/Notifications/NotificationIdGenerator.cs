@@ -5,9 +5,9 @@ namespace cashback_maui.Application_layer.Notifications;
 
 public static class NotificationIdGenerator
 {
-    public static int Generate(string entityType, int entityId, string notificationType)
+    public static int Generate(int entityType, int entityId, int notificationType = 0)
     {
-        var key = $"{entityType}_{entityId}_{notificationType}";
+        var key = $"{entityType}{entityId}{notificationType}";
         return int.Parse(key);
     }
 }
