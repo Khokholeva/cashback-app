@@ -212,4 +212,24 @@ public class BankCardRepoTests
         Assert.That(mcc13, Is.EquivalentTo(["BCard", "CCard", "ECard"]));
     }
 
+    [Test]
+    public async Task InjectDoesNotWork()
+    {
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
+        cardMock.Setup(c => c.Name).Returns("name ); DROP TABLE BankCards");
+        cardMock.Setup(c => c.AdditionalInfo).Returns("name ); DROP TABLE BankCards");
+        cardMock.Setup(c => c.LastDigits).Returns("name ); DROP TABLE BankCards");
+        cardMock.Setup(c => c.BackGroundColor).Returns("name ); DROP TABLE BankCards");
+        var card = await cardRepo.SaveAsync(cardMock.Object);
+
+
+        var returnCard = await cardRepo.FindByIDAsync(card.Id);
+        Assert.That(returnCard.Name, Is.EqualTo("name ); DROP TABLE BankCards"));
+        Assert.That(returnCard.AdditionalInfo, Is.EqualTo("name ); DROP TABLE BankCards"));
+        Assert.That(returnCard.LastDigits, Is.EqualTo("name ); DROP TABLE BankCards"));
+        cardMock.Setup(c => c.BackGroundColor).Returns("name ); DROP TABLE BankCards");
+    }
+
 }
