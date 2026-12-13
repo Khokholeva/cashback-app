@@ -13,15 +13,26 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, DiscountCardListItem> _allCards = [];
         private readonly Dictionary<int, IShopEntity> idToShop = [];
+        private readonly Dictionary<string, IShopEntity> nameToShop = [];
+        public IReadOnlyDictionary<string, IShopEntity> NameToShop { get => nameToShop; }
+
+
+        private readonly Dictionary<int, string> _mCCsIdsToNames = [];
+        public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => _mCCsIdsToNames; }
+
+        private readonly Dictionary<string, int> _mCCsNamesToIds = [];
+        public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => _mCCsNamesToIds; }
 
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
+        private readonly IMCCLocalRepository _mccLocalRepo;
         private string CurrentFilter = string.Empty;
 
-        public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo)
+        public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo, IMCCLocalRepository mCCLocalRepository)
         {
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
+            _mccLocalRepo = mCCLocalRepository;
         }
 
         public async Task LoadAsync()
@@ -29,6 +40,8 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
 
             await ExecuteSafelyAsync(LoadShopsAsyncUnsafe, "Ошибка при загрузке магазинов");
+
+            await ExecuteSafelyAsync(LoadMCCsAsyncUnsafe, "Ошибка при загрузке всех категорий");
 
             ApplyFilter(CurrentFilter);
         }
@@ -67,17 +80,34 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         private async Task LoadShopsAsyncUnsafe()
         {
             idToShop.Clear();
+            nameToShop.Clear();
 
             await foreach (var entity in _shopLocalRepo.GetAllEntriesAsync())
+            {
                 idToShop.Add(entity.Id.Value, entity);
+                nameToShop.Add(entity.Name, entity);
+            }
         }
 
-        public async Task SaveAsync(IDiscountCardEntity card)
+        private async Task LoadMCCsAsyncUnsafe()
+        {
+            _mCCsIdsToNames.Clear();
+            _mCCsNamesToIds.Clear();
+
+            await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
+            {
+                _mCCsIdsToNames.Add(entity.Id.Value, entity.Name);
+                _mCCsNamesToIds.Add(entity.Name, entity.Id.Value);
+            }
+        }
+
+        public async Task<DiscountCardListItem> SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
             if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
                 _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
+            return cardWithId;
         }
 
         public async Task DeleteByIDAsync(int id)
@@ -90,6 +120,14 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         public IShopEntity GetCardShopInfo(IDiscountCardEntity card)
         {
             return idToShop[card.ShopId];
+        }
+
+        public async Task SaveMCCAsync(IMCCEntity mCCEntity)
+        {
+            var mccWithId = await _mccLocalRepo.SaveAsync(mCCEntity);
+            _mCCsIdsToNames.Add(mccWithId.Id.Value, mccWithId.Name);
+            _mCCsNamesToIds.Add(mccWithId.Name, mccWithId.Id.Value);
+
         }
     }
 }

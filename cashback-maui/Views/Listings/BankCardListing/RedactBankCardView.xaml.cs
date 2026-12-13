@@ -181,13 +181,10 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         var parentPage = Parent.FindParent<Page>();
         if (parentPage == null) return;
 
-        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.BankNameToBank.Keys, BankDefault, true));
+        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.BankNameToBank.Keys, BankDefault, false));
 
         if (result.Result is not null)
-        {
-            BankSelectorLabel.Text = result.Result;
-            _viewModel.IsDirty = true;
-        }
+            _viewModel.BankName = result.Result;
     }
 
     //private void OnDeleteCategoryClicked(object sender, EventArgs e)

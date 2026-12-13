@@ -3,7 +3,7 @@ using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 
-namespace cashback_maui.Application.Notifications;
+namespace cashback_maui.Application_layer.Notifications;
 
 public class NotificationManager : INotificationManager
 {

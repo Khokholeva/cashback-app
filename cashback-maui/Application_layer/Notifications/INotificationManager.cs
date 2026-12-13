@@ -1,6 +1,6 @@
 using cashback_domain.Entities;
 
-namespace cashback_maui.Application.Notifications;
+namespace cashback_maui.Application_layer.Notifications;
 
 public interface INotificationManager
 {

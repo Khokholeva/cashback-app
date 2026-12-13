@@ -6,7 +6,7 @@ namespace cashback_domain.Entities.Cards.Discount_Card
 {
     public interface IBarcode
     {
-        string Format { get; init; }
-        string Value { get; init; }
+        string Format { get; }
+        string Value { get; }
     }
 }

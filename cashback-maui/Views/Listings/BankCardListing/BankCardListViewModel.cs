@@ -18,13 +18,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly IMCCLocalRepository _mccLocalRepo;
         private readonly IBankLocalRepository _bankLocalRepo;
         private readonly Dictionary<int, string> _mCCsIdsToNames = [];
-        public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => new ReadOnlyDictionary<int, string>(_mCCsIdsToNames); }
+        public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => _mCCsIdsToNames; }
 
         private readonly Dictionary<string, int> _mCCsNamesToIds = [];
-        public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => new ReadOnlyDictionary<string, int>(_mCCsNamesToIds); }
+        public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => _mCCsNamesToIds; }
 
         private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
-        public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => new ReadOnlyDictionary<string, IBankEntity>(_bankNameToBank); }
+        public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => _bankNameToBank; }
         private string CurrentFilter = string.Empty;
 
         public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo, IBankLocalRepository bankLocalRepo)
@@ -100,6 +100,9 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public async Task SaveAsync(IBankCardEntity card)
         {
             var cardWithId = new BankCardListItem(await _cardLocalRepo.SaveAsync(card));
+
+            cardWithId.LoadCategories(MCCsIdsToNames);
+
             if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
                 _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
             ApplyFilter(CurrentFilter);

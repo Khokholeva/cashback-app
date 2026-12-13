@@ -74,8 +74,8 @@ public partial class CashbacksView : ListingContentView
 
     public void OnCardTapped(object sender, EventArgs e)
     {
-        if (sender is TapGestureRecognizer recognizer &&
-            recognizer.BindingContext is BankCardListItem tappedCard)
+        if (sender is Border border &&
+            border.BindingContext is BankCardListItem tappedCard)
         {
             var watchView = createAddView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);

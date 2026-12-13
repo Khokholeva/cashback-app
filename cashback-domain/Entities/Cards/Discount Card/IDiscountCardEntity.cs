@@ -9,6 +9,7 @@ namespace cashback_domain.Entities
         public int ShopId { get; }
         public string BackGroundColor { get; }
         public string Name { get; }
+        public Dictionary<int, double> CategoryIdToCashbackValue { get; }
 
     }
 }

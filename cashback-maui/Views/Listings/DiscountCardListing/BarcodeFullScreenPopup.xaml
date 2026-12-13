@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="cashback_maui.Views.Listings.DiscountCardListing.BarcodeFullscreenPopup"
+               CanBeDismissedByTappingOutsideOfPopup="True"
+               BackgroundColor="#80000000">
+    <!-- Полупрозрачный черный фон -->
+
+    <Grid>
+        <Border BackgroundColor="White" StrokeShape="RoundRectangle 16" Padding="15" Margin="20">
+            <Grid RowDefinitions="Auto, *">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Text="{Binding CardNumber}" TextColor="Black" FontSize="18" VerticalOptions="Center" />
+                    <ImageButton Grid.Column="1" Source="close_icon.png" Clicked="OnCloseClicked" WidthRequest="24" HeightRequest="24" />
+                </Grid>
+
+                <Image Grid.Row="1" Source="{Binding BarcodeImage}" Aspect="AspectFit" Margin="0, 20, 0, 0" />
+            </Grid>
+        </Border>
+    </Grid>
+</toolkit:Popup>

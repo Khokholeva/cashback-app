@@ -51,6 +51,26 @@ public class ContentManager : IContentManager
         ShowCurrent();
     }
 
+    // Замена текущей вкладки на переданную
+    public void Replace(ContentView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+
+        if (CurrentRoot == null)
+            throw new InvalidOperationException(
+                "Cannot replace without a root view.");
+
+        if (ReferenceEquals(Current, view))
+            return;
+
+        (Current as IAppearable)?.OnDisappear();
+
+        _subviewHistory.Pop();
+        _subviewHistory.Push(view);
+
+        ShowCurrent();
+    }
+
     //Переключение основной вкладки
     public void SetRoot(ContentView view)
     {

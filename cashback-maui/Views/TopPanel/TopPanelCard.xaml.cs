@@ -1,3 +1,7 @@
+using cashback_maui.Extensions;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+
 namespace cashback_maui.Views.TopPanel;
 
 public partial class TopPanelCard : ContentView
@@ -72,11 +76,24 @@ public partial class TopPanelCard : ContentView
         BackButtonClicked?.Invoke(this, e);
     }
 
-    private void OnMenuClicked(object sender, EventArgs e)
+    private async void OnMenuClicked(object sender, EventArgs e)
     {
         if (EditAction == null && DeleteAction == null)
             return;
 
-        MenuButtonClicked?.Invoke(this, EventArgs.Empty);
+        var popup = new TopPanelMenuPopup(
+            EditAction,
+            DeleteAction);
+
+        var parentPage = Parent.FindParent<Page>();
+        if (parentPage == null) return;
+
+        await parentPage.ShowPopupAsync(
+            popup,
+            new PopupOptions
+            {
+                PageOverlayColor = Colors.Transparent,
+                CanBeDismissedByTappingOutsideOfPopup = true
+            });
     }
 }

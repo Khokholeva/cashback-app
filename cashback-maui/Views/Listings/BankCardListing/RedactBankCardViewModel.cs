@@ -15,7 +15,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
-        private const string StartBankName = "Выберите банк";
+        private const string StartBankName = RedactBankCardView.BankDefault;
 
         [ObservableProperty]
         private string bankName = StartBankName;
@@ -69,7 +69,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _listViewModel = listViewModel;
             _originalItem = fillData;
 
-            if (fillData != null)
+            if (fillData is not null)
             {
                 // Заполняем поля, если редактируем существующую карту
                 BankName = fillData.CardEntity.Bank.Name;
@@ -93,17 +93,32 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     }
                 }
 
-                var MccIdsToNames = listViewModel.MCCsIdsToNames;
-                if (fillData is not null)
-                    Categories = new ObservableCollection<CategoryListItem>(
-                        fillData.CardEntity.MccIdToCashbackValue
-                        .Select(kv =>
-                        new CategoryListItem(MccIdsToNames[kv.Key], kv.Value.ToString())));
-                else
-                    Categories = [];
 
-                // AreNotificationsEnabled = ... (если есть)
+                if (fillData.CardEntity.MccIdToCashbackValue is not null)
+                {
+                    // Правильное заполнение существующей коллекции, чтобы не ломать биндинги
+                    foreach (var kv in fillData.CardEntity.MccIdToCashbackValue)
+                    {
+                        Categories.Add(new CategoryListItem(
+                            _listViewModel.MCCsIdsToNames[kv.Key],
+                            kv.Value.ToString()));
+                    }
+                }
+
+
+                AreNotificationsEnabled = fillData.CardEntity.NextNotification is not null;
+                if (AreNotificationsEnabled)
+                {
+                    selectedDay = fillData.CardEntity.NextNotification.Value.Day;
+                    selectedTime = fillData.CardEntity.NextNotification.Value.TimeOfDay;
+                }
             }
+
+            Categories.CollectionChanged += (s, e) => IsDirty = true;
+
+            // В самом конце конструктора сбрасываем флаг, 
+            // так как начальное заполнение не считается изменением пользователя
+            IsDirty = false;
         }
 
         //[RelayCommand]
@@ -120,6 +135,27 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (!await ValidateAllFields())
                 return;
 
+            DateTime? nextNotification = null;
+
+            if (AreNotificationsEnabled)
+            {
+                var now = DateTime.Now;
+
+                // Создаем дату на текущий месяц с выбранным днем и временем
+                // (Мы используем год и месяц текущей даты)
+                var targetDate = new DateTime(now.Year, now.Month, SelectedDay, SelectedTime.Hours, SelectedTime.Minutes, 0);
+
+                // Если пользователь выбрал день, который уже прошел в этом месяце,
+                // то переносим уведомление на следующий месяц
+                if (targetDate <= now)
+                {
+                    targetDate = targetDate.AddMonths(1);
+                }
+
+                nextNotification = targetDate;
+            }
+
+            System.Diagnostics.Debug.WriteLine($"bankname {BankName}");
             await _listViewModel.SaveAsync(
                 new BankCardFromUI(
                     Categories
@@ -129,17 +165,19 @@ namespace cashback_maui.Views.Listings.BankCardListing
                         ),
                     _listViewModel.BankNameToBank[BankName],
                     Note,
-                    int.Parse(Limit),
+                    int.TryParse(Limit, out var res) ? res : null,
                     LastDigits,
                     string.Join("/", [ExpiresMonth, ExpiresYear]),
                     SelectedColorHex,
                     CardName,
-                    DateTime.Now,
+                    nextNotification,
                     _originalItem is null ? null : _originalItem.CardEntity.Id
                     )
                 );
 
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
+
+            IsDirty = false;
         }
 
         [RelayCommand]
@@ -212,7 +250,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             var validationRes = await Task.Run(async () =>
             {
                 // 1. Проверка банка
-                if (string.IsNullOrWhiteSpace(BankName) || BankName == StartBankName)
+                if (string.IsNullOrWhiteSpace(BankName))
                     return (false, "имя банка");
                 if (string.IsNullOrWhiteSpace(CardName))
                     return (false, "имя карты");
