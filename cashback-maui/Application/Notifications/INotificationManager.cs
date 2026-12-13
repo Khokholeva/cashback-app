@@ -4,21 +4,28 @@ namespace cashback_maui.Application.Notifications;
 
 public interface INotificationManager
 {
+    IReadOnlyList<int> GetNotificationIds(IBankCardEntity entity);
+
+    IReadOnlyList<int> GetNotificationIds(IDiscountCardEntity entity);
+
+    IReadOnlyList<int> GetNotificationIds(IPromotionEntity entity);
+
     Task ScheduleBankCardNotification(IBankCardEntity entity);
 
     Task ScheduleDiscountCardNotification(IDiscountCardEntity entity);
 
     Task SchedulePromotionNotifications(IPromotionEntity entity);
 
-    Task CancelBankCardNotifications(int? entityId);
+    Task CancelBankCardNotifications(IBankCardEntity entity);
 
-    Task CancelDiscountCardNotifications(int? entityId);
+    Task CancelDiscountCardNotifications(IDiscountCardEntity entity);
 
-    Task CancelPromotionNotifications(int? entityId);
+    Task CancelPromotionNotifications(IPromotionEntity entity);
 
     DateTime AddOneMonth(DateTime date);
 
     Task ScheduleNotificationForNextMonth(
+        DateTime notificationDate,
         int notificationId,
         string title,
         string description);
