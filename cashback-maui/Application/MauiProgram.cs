@@ -101,7 +101,7 @@ namespace cashback_maui
                     () => sp.GetRequiredService<CategoryPickerPopup>()));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
-            builder.Services.AddTransient<MenuView>();
+            builder.Services.AddTransient<PromotionView>();
 
             builder.Services.AddSingleton<MainPage>();
 

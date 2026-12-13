@@ -10,13 +10,13 @@ public partial class MainPage : ContentPage
     public readonly IContentManager ContentManager;
     private readonly CashbacksView _cashbacksView;
     private readonly DiscountsView _discountsView;
-    private readonly MenuView _menuView;
+    private readonly PromotionView _promotionView;
 
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
-        MenuView menuView)
+        PromotionView promotionView)
     {
         InitializeComponent();
 
@@ -25,7 +25,7 @@ public partial class MainPage : ContentPage
         // Присваиваем внедренные объекты
         _cashbacksView = cashbacksViewFactory(ContentManager);
         _discountsView = discountsViewFactory(ContentManager);
-        _menuView = menuView;
+        _promotionView = promotionView;
         
         ContentManager.NavigationChanged += OnNavigationChanged;
 
@@ -44,9 +44,9 @@ public partial class MainPage : ContentPage
         ContentManager.SetRoot(_discountsView);
     }
 
-    private void OnMenuClicked(object sender, EventArgs e)
+    private void OnPromotionClicked(object sender, EventArgs e)
     {
-        ContentManager.SetRoot(_menuView);
+        ContentManager.SetRoot(_promotionView);
     }
 
     //Обновление нижней навигации
@@ -64,8 +64,8 @@ public partial class MainPage : ContentPage
         DiscountIndicator.IsVisible =
             ReferenceEquals(ContentManager.CurrentRoot, _discountsView);
 
-        MenuIndicator.IsVisible =
-            ReferenceEquals(ContentManager.CurrentRoot, _menuView);
+        PromotionIndicator.IsVisible =
+            ReferenceEquals(ContentManager.CurrentRoot, _promotionView);
 
         //Цвет иконок
         CashbackIcon.Source = CashbackIndicator.IsVisible
@@ -76,9 +76,9 @@ public partial class MainPage : ContentPage
             ? "discount_cards_light.svg"
             : "discount_cards_dark.svg";
 
-        MenuIcon.Source = MenuIndicator.IsVisible
-            ? "menu_light.svg"
-            : "menu_dark.svg";
+        PromotionIcon.Source = PromotionIndicator.IsVisible
+            ? "promotion_light.svg"
+            : "promotion_dark.svg";
     }
 
     //Системная кнопка Android Back

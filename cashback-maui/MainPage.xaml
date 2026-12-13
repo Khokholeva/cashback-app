@@ -86,7 +86,7 @@
             <Grid Grid.Column="2">
 
                 <Ellipse
-                    x:Name="MenuIndicator"
+                    x:Name="PromotionIndicator"
                     WidthRequest="42"
                     HeightRequest="42"
                     Fill="#252525"
@@ -95,8 +95,8 @@
                     IsVisible="False" />
 
                 <Image
-                    x:Name="MenuIcon"
-                    Source="menu_dark.svg"
+                    x:Name="PromotionIcon"
+                    Source="promotion_dark.svg"
                     WidthRequest="13.91"
                     HeightRequest="9.27"
                     Aspect="AspectFit"
@@ -109,7 +109,7 @@
                     Padding="0"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill"
-                    Clicked="OnMenuClicked" />
+                    Clicked="OnPromotionClicked" />
 
             </Grid>
 
