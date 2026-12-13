@@ -7,6 +7,14 @@ namespace cashback_infrastructure
     public static class BarcodeExtensions
     {
         private static Dictionary<string, BarcodeFormat> stringToBarcodeType;
+        public static IReadOnlyDictionary<string, BarcodeFormat> StringToBarcodeType => 
+            stringToBarcodeType ??= 
+            typeof(BarcodeFormat)
+                .GetFields()
+                .Where(_field => _field.IsLiteral)
+                .ToDictionary(
+                    _field => _field.Name.ToLower(),
+                    _field => (BarcodeFormat)_field.GetRawConstantValue());
 
         public static BarcodeFormat ToBarcodeFormat(this string stringFormat)
         {

@@ -1,18 +1,176 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentView
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="cashback_maui.Views.Listings.DiscountCardListing.RedactDiscountCardView">
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:cashback_maui.Views.Listings.DiscountCardListing"
+             xmlns:categories="clr-namespace:cashback_maui.Views.Listings.BankCardListing.Categories"
+             x:Class="cashback_maui.Views.Listings.DiscountCardListing.RedactDiscountCardView"
+             x:Name="RootView">
 
-    <Grid RowDefinitions="56,*">
-        <ContentView x:Name="TopPanelHost"
-                     Grid.Row="0" />
+    <Grid RowDefinitions="75, *, Auto">
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="16"
-                                 Spacing="12">
+        <!-- ИЗМЕНЕНО: Добавлен контейнер для верхней панели -->
+        <ContentView x:Name="TopPanelHost" Grid.Row="0" />
 
-            </VerticalStackLayout>
-        </ScrollView>
+        <!-- ГЛАВНЫЙ СПИСОК (включает форму в Header) -->
+        <CollectionView x:Name="MainCollectionView"
+                        Grid.Row="1"
+                        ItemsSource="{Binding Categories}"
+                        SelectionMode="None"
+                        VerticalScrollBarVisibility="Never">
+
+            <!-- ВСЯ ФОРМА В HEADER -->
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="15" Spacing="15">
+                    <Border BackgroundColor="#EAE5E5" StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="15">
+                        <VerticalStackLayout Spacing="15">
+
+                            <!-- Магазин -->
+                            <VerticalStackLayout Spacing="5">
+                                <Border BackgroundColor="White" x:Name="ShopSelectorBorder" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="12,10">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnShopClicked" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding ShopName}" TextColor="Black" FontSize="16" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!-- Название карты -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Название карты*" TextColor="Black" />
+                                <Entry Text="{Binding CardName}" x:Name="CardNameEntry" Placeholder="Введите название карты..." BackgroundColor="White" TextColor="Black" />
+                            </VerticalStackLayout>
+
+                            <!-- Номер карты и тип -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Номер карты*" TextColor="Black" />
+                                <Grid ColumnDefinitions="*, 120" ColumnSpacing="10">
+                                    <Entry Grid.Column="0" Text="{Binding CardNumber}" BackgroundColor="White" TextColor="Black" />
+                                    <Picker Grid.Column="1" ItemsSource="{Binding BarcodeTypes}" SelectedItem="{Binding BarcodeType}" BackgroundColor="White" TextColor="Black" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <!-- Кнопки сканирования -->
+                            <VerticalStackLayout Spacing="8">
+                                <Button Text="📷 Сканировать штрих-код" 
+                                        Clicked="OnScanBarcodeClicked" 
+                                        BackgroundColor="#252525" TextColor="White" CornerRadius="8" />
+
+                                <Button Text="🖼 Добавить из галереи" 
+                                        Clicked="OnPickFromGalleryClicked" 
+                                        BackgroundColor="Transparent" TextColor="Black" BorderColor="#252525" BorderWidth="1" CornerRadius="8" />
+
+                                <Label Text="При сканировании код номер карты добавится автоматически" FontSize="12" TextColor="Gray" />
+                            </VerticalStackLayout>
+
+                            <!-- Цвет -->
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Цвет карты" TextColor="Black" />
+                                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="10">
+                                    <Border BackgroundColor="{Binding SelectedColorHex}" WidthRequest="40" HeightRequest="40" StrokeShape="RoundRectangle 20" Stroke="#CCCCCC" />
+                                    <Button Grid.Column="1" Text="Выбрать цвет" Clicked="OnPickColorClicked" BackgroundColor="White" TextColor="Black" CornerRadius="8" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <!-- Уведомления -->
+                            <Grid ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout>
+                                    <Label Text="Уведомления" TextColor="Black" />
+                                    <Label Text="Напомним выбрать категории" FontSize="12" TextColor="Gray" />
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1" IsToggled="{Binding AreNotificationsEnabled}" OnColor="#252525" />
+                            </Grid>
+                            <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
+                                <Picker ItemsSource="{Binding AvailableDays}" SelectedItem="{Binding SelectedDay}" BackgroundColor="White" Title="Выберите дату..." />
+                                <TimePicker Time="{Binding SelectedTime}" BackgroundColor="White" />
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Кнопка ДОБАВИТЬ КАТЕГОРИЮ (внутри Header) -->
+                    <Border BackgroundColor="#EAE5E5" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10" Margin="0, 5, 0, 0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AddCategoryCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout HorizontalOptions="Center" Spacing="5" Padding="10">
+                            <Label Text="+" TextColor="Black" FontSize="20" VerticalOptions="Center" />
+                            <Label Text="Добавить категорию" TextColor="Black" FontSize="16" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- ШАБЛОН СТРОКИ КАТЕГОРИИ -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="categories:CategoryListItem">
+
+                    <Border BackgroundColor="#EAE5E5" 
+            StrokeThickness="0" 
+            StrokeShape="RoundRectangle 12" 
+            Padding="10" 
+            Margin="15,0,15,10">
+
+                        <Grid ColumnDefinitions="70, *, 40" ColumnSpacing="10">
+
+                            <!-- 1. Поле ввода процентов -->
+                            <Grid Grid.Column="0" ColumnDefinitions="*, Auto">
+                                <Entry Text="{Binding ValueString, Mode=TwoWay}" 
+                       Keyboard="Numeric"
+                       BackgroundColor="White"
+                       HorizontalTextAlignment="Center"
+                       TextColor="Black"
+                       FontSize="16" />
+                                <Label Grid.Column="1" Text="%" 
+                       TextColor="Black" 
+                       VerticalOptions="Center" 
+                       Margin="5,0,5,0" />
+                            </Grid>
+
+                            <!-- 2. Поле имени (вызывает попап) -->
+                            <Border Grid.Column="1" 
+                    BackgroundColor="White" 
+                    StrokeThickness="0" 
+                    StrokeShape="RoundRectangle 8">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCategoryNameTapped" />
+                                </Border.GestureRecognizers>
+
+                                <Label Text="{Binding Name}" 
+                       TextColor="Black"
+                       VerticalOptions="Center"
+                       Padding="10,0"
+                       FontSize="16"
+                       LineBreakMode="TailTruncation" />
+                            </Border>
+
+                            <!-- 3. Иконка удаления -->
+                            <ImageButton Grid.Column="2" 
+                         Source="trash_icon.svg" 
+                         BackgroundColor="Transparent"
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center"
+                         Command="{Binding Source={x:Reference RootView}, Path=BindingContext.DeleteCategoryCommand}"
+                         CommandParameter="{Binding .}" />
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- НИЖНИЕ КНОПКИ (Всегда видны внизу) -->
+        <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="10" Padding="15, 10, 15, 20" VerticalOptions="End">
+            <Button Text="Отменить" 
+                    Command="{Binding CancelCommand}" 
+                    BackgroundColor="#EAE5E5" TextColor="Black" CornerRadius="8" />
+
+            <Button Grid.Column="1" 
+                    Text="Сохранить" 
+                    Command="{Binding SaveCommand}" 
+                    BackgroundColor="#252525" TextColor="White" CornerRadius="8" />
+        </Grid>
+
     </Grid>
 </ContentView>

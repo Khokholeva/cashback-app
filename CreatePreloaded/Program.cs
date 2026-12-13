@@ -97,17 +97,12 @@ public class Program
 
                 // Формат: Имя*ГлавныйMCC*СписокMCC(через ;)
                 var parts = line.Split('*');
-                if (parts.Length < 3)
-                {
-                    Console.WriteLine($"Некорректная строка в shops.txt: {line}");
-                    continue;
-                }
 
                 var name = parts[0].Trim();
-                var mainMcc = int.Parse(parts[1].Trim()) - 1;
-                var possibleMccNames = parts[2].Split(';', StringSplitOptions.RemoveEmptyEntries)
+                var mainMcc = parts.Length >= 2 ? (int?)int.Parse(parts[1].Trim()) - 1 : null;
+                var possibleMccNames = parts.Length >= 3 ? parts[2].Split(';', StringSplitOptions.RemoveEmptyEntries)
                                               .Select(x => int.Parse(x.Trim()))
-                                              .ToArray();
+                                              .ToArray() : [];
 
                 var possibleMccs = new List<IMCCEntity>();
                 foreach (var mccName in possibleMccNames)
@@ -125,7 +120,7 @@ public class Program
                 var shopDto = new ShopDto
                 {
                     Name = name,
-                    MainMCC = mccDict[mainMcc],
+                    MainMCC = mainMcc.HasValue ? mccDict[mainMcc.Value] : null,
                     PossibleMCCs = possibleMccs.ToArray()
                 };
 

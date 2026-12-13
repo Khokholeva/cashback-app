@@ -53,5 +53,37 @@ namespace cashback_maui
             };
 #endif
         }
+
+        protected override async void OnStart()
+        {
+            base.OnStart();
+
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var sp = scope.ServiceProvider;
+
+                await DatabaseInitializer.InitializeAsync();
+
+                sp.GetRequiredService<IBankLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IBankCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IDiscountCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter().GetResult();
+                sp.GetRequiredService<IMCCLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+                sp.GetRequiredService<IShopLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
+                    .GetAwaiter()
+                    .GetResult();
+            }
+        }
     }
 }

@@ -25,4 +25,6 @@ public interface IContentManager
 
     //Вернуться назад
     bool GoBack();
+
+    void Replace(ContentView view);
 }

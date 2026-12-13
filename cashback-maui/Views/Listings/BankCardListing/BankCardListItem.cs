@@ -76,11 +76,11 @@ namespace cashback_maui.Views.Listings.BankCardListing
             var stringList = new List<string>();
 
             if (CardEntity.Limit is not null)
-                stringList.Append(CardEntity.Limit.ToString() + " ₽");
+                stringList.Add(CardEntity.Limit.ToString() + " ₽");
             if (CardEntity.LastDigits is not null)
-                stringList.Append(CardEntity.LastDigits);
+                stringList.Add(CardEntity.LastDigits);
             if (CardEntity.Expires is not null)
-                stringList.Append(CardEntity.Expires);
+                stringList.Add(CardEntity.Expires);
 
             return string.Join(" • ", stringList);
         }

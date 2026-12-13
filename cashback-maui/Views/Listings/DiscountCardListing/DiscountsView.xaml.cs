@@ -11,16 +11,16 @@ public partial class DiscountsView : ListingContentView
     private readonly DiscountCardListViewModel viewModel;
     private readonly IContentManager contentManager;
     private readonly Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView;
-    private readonly Func<IContentManager, DiscountCardListItem, RedactDiscountCardView> addView;
+    private readonly Func<IContentManager, DiscountCardListItem, RedactDiscountCardView> CreateAddView;
 
-    private bool _isLoaded = false; // Защита от повторной загрузки
+    private bool _isLoaded = false;
 
     public DiscountsView(
         TopPanelRoot topPanel,
         DiscountCardListViewModel viewModel,
         IContentManager contentManager,
         Func<IContentManager, DiscountCardListItem, WatchDiscountCardView> createWatchView,
-        Func<IContentManager, DiscountCardListItem?, RedactDiscountCardView> addView)
+        Func<IContentManager, DiscountCardListItem?, RedactDiscountCardView> CreateAddView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -29,7 +29,7 @@ public partial class DiscountsView : ListingContentView
 
         this.viewModel = viewModel;
         this.contentManager = contentManager;
-        this.addView = addView;
+        this.CreateAddView = CreateAddView;
         this.createWatchView = createWatchView;
 
         BindingContext = viewModel;
@@ -51,7 +51,7 @@ public partial class DiscountsView : ListingContentView
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"������ ��� �������� ���������� ����: {ex.Message}");
         }
         finally
         {
@@ -67,18 +67,13 @@ public partial class DiscountsView : ListingContentView
 
     public override void OnPlusButtonClicked(object sender, EventArgs e)
     {
-        var createAddView = addView(contentManager, null);
-        contentManager.NavigateTo(createAddView);
-    }
-
-    public void OnDisappear()
-    {
-        // Если нужно что-то очищать при уходе с экрана, делайте это тут
+        var addView = CreateAddView(contentManager, null);
+        contentManager.NavigateTo(addView);
     }
 
     public void OnCardTapped(object sender, EventArgs e)
     {
-        if (sender is TapGestureRecognizer recognizer &&
+        if (sender is Border recognizer &&
             recognizer.BindingContext is DiscountCardListItem tappedCard)
         {
             var watchView = createWatchView(contentManager, tappedCard);

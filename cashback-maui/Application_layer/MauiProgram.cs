@@ -1,11 +1,10 @@
 ﻿using cashback_domain.Entities;
 using cashback_infrastructure.DB;
+using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.Listings.BankCardListing;
-using cashback_maui.Views.Listings.BankCardListing.Categories;
 using cashback_maui.Views.Listings.DiscountCardListing;
-using cashback_maui.Application.Notifications;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
@@ -20,8 +19,6 @@ namespace cashback_maui
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
-
-            DatabaseInitializer.InitializeAsync().GetAwaiter().GetResult();
 
             builder
                 .UseMauiApp<App>()
@@ -76,6 +73,17 @@ namespace cashback_maui
                     sp,
                     contentManager
                 ));
+
+            builder.Services.AddTransient<Func<DiscountCardListItem, WatchDiscountCardViewModel>>(sp =>
+                item => ActivatorUtilities.CreateInstance<WatchDiscountCardViewModel>(
+                sp, item
+                ));
+
+            builder.Services.AddTransient<Func<WatchDiscountCardViewModel, BarcodeFullscreenPopup>>(sp =>
+            vm => ActivatorUtilities.CreateInstance<BarcodeFullscreenPopup>(
+                sp, vm
+                ));
+
             builder.Services.AddTransient<Func<IContentManager, DiscountCardListItem, WatchDiscountCardView>>(sp =>
                 (contentManager, item) => ActivatorUtilities.CreateInstance<WatchDiscountCardView>(
                     sp,
@@ -90,7 +98,17 @@ namespace cashback_maui
                     contentManager,
                     sp.GetRequiredService<Func<IContentManager, DiscountCardListItem?, WatchDiscountCardView>>(),
                     sp.GetRequiredService<DiscountCardListViewModel>(),
-                    item));
+                    item,
+                    sp.GetRequiredService<Func<DiscountCardListItem?, RedactDiscountCardViewModel>>(),
+                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
+                    sp.GetRequiredService<Func<string, ColorPickerPopup>>()
+                    ));
+
+            builder.Services.AddTransient<Func<DiscountCardListItem?, RedactDiscountCardViewModel>>(sp =>
+                item => new RedactDiscountCardViewModel(
+                    item,
+                    sp.GetRequiredService<DiscountCardListViewModel>())
+            );
 
             builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp =>
                 (contentManager, item) => new RedactBankCardView(
@@ -98,7 +116,7 @@ namespace cashback_maui
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
                     sp.GetRequiredService<Func<string, ColorPickerPopup>>(),
-                    () => sp.GetRequiredService<CategoryPickerPopup>()));
+                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>()));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
             builder.Services.AddTransient<PromotionView>();
@@ -108,8 +126,22 @@ namespace cashback_maui
             builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
 
-            builder.Services.AddTransient<CategoryPickerPopup>();
-            builder.Services.AddTransient<CategoryPickerViewModel>();
+            builder.Services.AddTransient<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(sp =>
+                (all, _default, isAddButtonVisible) => ActivatorUtilities.CreateInstance<CategoryPickerPopup>(
+                    sp,
+                    all,
+                    _default,
+                    isAddButtonVisible
+                    )
+                );
+            builder.Services.AddTransient<Func<IEnumerable<string>, string, bool, CategoryPickerViewModel>>(sp =>
+                (all, _default, isAddButtonVisible) => ActivatorUtilities.CreateInstance<CategoryPickerViewModel>(
+                    sp,
+                    all,
+                    _default,
+                    isAddButtonVisible
+                    )
+                );
             builder.Services.AddTransient<Func<string, ColorPickerPopup>>(sp =>
                 color => ActivatorUtilities.CreateInstance<ColorPickerPopup>(
                     sp,
@@ -122,31 +154,7 @@ namespace cashback_maui
             var buildRes = builder.Build();
 
 
-            // Обеспечение безопасности, если потом решим в инициализации репозиториев сделать что-то, что важно не забыть закрыть
-            using (var scope = buildRes.Services.CreateScope())
-            {
-                var sp = scope.ServiceProvider;
-                //UI поток ещё не запущен, не сделаем Deadlock
-                sp.GetRequiredService<IBankLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IBankCardLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IDiscountCardLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter().GetResult();
-                sp.GetRequiredService<IMCCLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IShopLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-            }
+
 
             return buildRes;
         }
