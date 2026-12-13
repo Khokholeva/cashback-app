@@ -97,8 +97,8 @@
                 <Image
                     x:Name="PromotionIcon"
                     Source="promotion_dark.svg"
-                    WidthRequest="13.91"
-                    HeightRequest="9.27"
+                    WidthRequest="17"
+                    HeightRequest="16.23"
                     Aspect="AspectFit"
                     HorizontalOptions="Center"
                     VerticalOptions="Center" />
