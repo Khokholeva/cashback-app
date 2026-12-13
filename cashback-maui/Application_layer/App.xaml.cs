@@ -11,6 +11,8 @@ namespace cashback_maui
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<App> _logger;
 
+        public static Task? InitializationTask { get; private set; }
+
         public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
@@ -20,6 +22,28 @@ namespace cashback_maui
             AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
 
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+
+            InitializationTask = Task.Run(async () =>
+            {
+                using (var scope = _serviceProvider.CreateScope())
+                {
+                    var sp = scope.ServiceProvider;
+
+                    await DatabaseInitializer.InitializeAsync();
+
+                    await sp.GetRequiredService<IBankLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                    await sp.GetRequiredService<IBankCardLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                    await sp.GetRequiredService<IDiscountCardLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                    await sp.GetRequiredService<IMCCLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                    await sp.GetRequiredService<IShopLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                }
+            }
+            );
 
             RegisterPlatformSpecificExceptionHandlers();
         }
@@ -52,38 +76,6 @@ namespace cashback_maui
                 _logger.LogError(e.Exception, "Android Unhandled Exception");
             };
 #endif
-        }
-
-        protected override async void OnStart()
-        {
-            base.OnStart();
-
-            using (var scope = _serviceProvider.CreateScope())
-            {
-                var sp = scope.ServiceProvider;
-
-                await DatabaseInitializer.InitializeAsync();
-
-                sp.GetRequiredService<IBankLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IBankCardLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IDiscountCardLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter().GetResult();
-                sp.GetRequiredService<IMCCLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-                sp.GetRequiredService<IShopLocalRepository>()
-                    .InitializeDBAsync(DatabaseInitializer.DatabasePath)
-                    .GetAwaiter()
-                    .GetResult();
-            }
         }
     }
 }

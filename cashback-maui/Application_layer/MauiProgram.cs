@@ -5,6 +5,7 @@ using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
+using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
@@ -122,6 +123,7 @@ namespace cashback_maui
             builder.Services.AddTransient<MenuView>();
 
             builder.Services.AddSingleton<MainPage>();
+            builder.Services.AddSingleton<LoadingView>();
 
             builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));

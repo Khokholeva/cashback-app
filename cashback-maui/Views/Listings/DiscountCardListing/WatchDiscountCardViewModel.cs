@@ -20,12 +20,12 @@ public partial class WatchDiscountCardViewModel : ObservableObject
     {
         var entity = fillData.CardEntity;
         CardName = entity.Name;
-        CardNumber = entity.Barcode.Value; // Имя свойства штрихкода в вашей сущности
+        CardNumber = entity.Barcode?.Value ?? string.Empty;  // Имя свойства штрихкода в вашей сущности
         HasBarcode = !string.IsNullOrWhiteSpace(CardNumber);
 
         // Если штрихкод есть — генерируем картинку в фоне
-        if (HasBarcode)
-            LoadBarcodeImage(entity.Barcode);
+        if (HasBarcode && entity.Barcode != null)
+            _ = LoadBarcodeImage(entity.Barcode);
 
         // Загружаем категории (если они есть в сущности, иначе пустой список)
         // Предполагается, что у карты лояльности есть словарь категорий, как у банковской
@@ -40,21 +40,24 @@ public partial class WatchDiscountCardViewModel : ObservableObject
         }
     }
 
-    private void LoadBarcodeImage(IBarcode barcode)
+    private async Task LoadBarcodeImage(IBarcode barcode)
     {
         try
         {
             using var stream = new MemoryStream();
 
             // Генерируем в поток
-            BarcodeGenerators.GenerateFormatToStream(
+            await BarcodeGenerators.GenerateFormatToStream(
                 barcode.ToBarcodeResult(),
                 stream,
                 600,
                 200);
 
-            // Превращаем байты в ImageSource для MAUI
-            BarcodeImage = ImageSource.FromStream(() => stream);
+            // 1. ИЗВЛЕКАЕМ БАЙТЫ (пока поток еще открыт)
+            var bytes = stream.ToArray();
+
+            // 2. ВОЗВРАЩАЕМ НОВЫЙ ПОТОК КАЖДЫЙ РАЗ, когда UI просит картинку (чтобы он не пытался отрисовать закрытый поток, не выдавая ничего)
+            BarcodeImage = ImageSource.FromStream(() => new MemoryStream(bytes));
         }
         catch (Exception ex)
         {

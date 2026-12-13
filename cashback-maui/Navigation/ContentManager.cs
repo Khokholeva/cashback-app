@@ -52,7 +52,7 @@ public class ContentManager : IContentManager
     }
 
     // Замена текущей вкладки на переданную
-    public void Replace(ContentView view)
+    public void ReplaceSub(ContentView view)
     {
         ArgumentNullException.ThrowIfNull(view);
 
@@ -87,6 +87,25 @@ public class ContentManager : IContentManager
         //Запоминаем новую основную вкладку
         if (!ReferenceEquals(CurrentRoot, view))
             _rootHistory.Push(view);
+
+        ShowCurrent();
+    }
+
+    public void ReplaceRoot(ContentView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+
+        if (CurrentRoot == null)
+            throw new InvalidOperationException(
+                "Cannot replace without a root view.");
+
+        if (ReferenceEquals(Current, view))
+            return;
+
+        (Current as IAppearable)?.OnDisappear();
+
+        _rootHistory.Pop();
+        _rootHistory.Push(view);
 
         ShowCurrent();
     }

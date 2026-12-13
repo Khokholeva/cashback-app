@@ -2,6 +2,7 @@
 using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views;
+using cashback_maui.Views.Loading;
 
 namespace cashback_maui;
 
@@ -11,12 +12,15 @@ public partial class MainPage : ContentPage
     private readonly CashbacksView _cashbacksView;
     private readonly DiscountsView _discountsView;
     private readonly MenuView _menuView;
+    private readonly LoadingView _loading;
+    private bool IsAppInitialized = false;
 
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
-        MenuView menuView)
+        MenuView menuView,
+        LoadingView loading)
     {
         InitializeComponent();
 
@@ -26,11 +30,43 @@ public partial class MainPage : ContentPage
         _cashbacksView = cashbacksViewFactory(ContentManager);
         _discountsView = discountsViewFactory(ContentManager);
         _menuView = menuView;
+        _loading = loading;
         
         ContentManager.NavigationChanged += OnNavigationChanged;
 
         //Начальная вкладка
         ContentManager.SetRoot(_cashbacksView);
+
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Защита от повторного вызова при возврате на страницу
+        if (IsAppInitialized) return;
+
+        ContentManager.SetRoot(_loading);
+        BottomNavigation.IsVisible = false;
+
+        try
+        {
+            // Ждем, пока App.OnStart завершит инициализацию БД
+            if (App.InitializationTask != null)
+            {
+                await App.InitializationTask;
+            }
+            
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Ошибка запуска", $"Не удалось загрузить базу данных: {ex.Message}", "ОК");
+        }
+        finally
+        {
+            ContentManager.ReplaceRoot(_cashbacksView);
+            IsAppInitialized = true;
+        }
     }
 
     //Переключение вкладок

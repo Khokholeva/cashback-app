@@ -5,7 +5,7 @@ using CommunityToolkit.Maui.Extensions;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
-public partial class WatchDiscountCardView : ContentView
+public partial class WatchDiscountCardView : ContentView, IAppearable
 {
     private readonly IContentManager _contentManager;
     private readonly DiscountCardListItem _fillData;
@@ -48,7 +48,7 @@ public partial class WatchDiscountCardView : ContentView
         _topPanel.EditAction = () =>
         {
             var redactView = _createRedactView(_contentManager, _fillData);
-            _contentManager.NavigateTo(redactView);
+            _contentManager.ReplaceSub(redactView);
         };
 
         _topPanel.DeleteAction = async () =>

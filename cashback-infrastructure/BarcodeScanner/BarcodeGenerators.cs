@@ -38,7 +38,7 @@ namespace cashback_infrastructure
         //}
 
         //генерирует код заданного формата и размера в поток
-        public static async void GenerateFormatToStream(BarcodeResult barcodeData, Stream stream, int width, int height)
+        public static async Task GenerateFormatToStream(BarcodeResult barcodeData, Stream stream, int width, int height)
         {
             await BarcodeGenerator.WriteToStreamAsync(
               barcodeData.Value,
@@ -56,7 +56,7 @@ namespace cashback_infrastructure
         }
 
         //генерирует код заданного формата и размера в файл
-        public static async void GenerateFormatToFile(BarcodeResult barcodeData, string filePath, int width, int height)
+        public static async Task GenerateFormatToFile(BarcodeResult barcodeData, string filePath, int width, int height)
         {
             await BarcodeGenerator.WriteToFileAsync(
                 barcodeData.Value,

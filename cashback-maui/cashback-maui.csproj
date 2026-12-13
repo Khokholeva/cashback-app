@@ -108,6 +108,9 @@
 	  <MauiXaml Update="Views\Listings\DiscountCardListing\WatchDiscountCardView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Views\Loading\LoadingPopup.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\TopPanel\TopPanelRoot.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

@@ -5,6 +5,7 @@ using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui.Extensions;
+using ZXing.Net.Maui;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
@@ -113,7 +114,7 @@ public partial class RedactDiscountCardView : ContentView
     {
         if (card is not null)
         {
-            _contentManager.Replace(CreateWatchView(_contentManager, card));
+            _contentManager.ReplaceSub(CreateWatchView(_contentManager, card));
             return;
         }
         else if (!await OnBackButtonPressedAsync())
@@ -186,10 +187,15 @@ public partial class RedactDiscountCardView : ContentView
         // Подписываемся на результат сканирования
         scannerView.BarcodeScanned += (code, format) =>
         {
-            RedactViewModel.ApplyScannedBarcode(code, format);
-
             // Закрываем сканер (если вы открывали через ContentManager)
-            _contentManager.GoBack();
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (_contentManager.Current is BarcodeScannerView)
+                {
+                    RedactViewModel.ApplyScannedBarcode(code, format);
+                    _contentManager.GoBack(); // Закрываем сканер
+                }
+            });
         };
 
         // Переходим на экран сканера
@@ -213,10 +219,30 @@ public partial class RedactDiscountCardView : ContentView
 
             if (photo == null) return;
 
-
-
             // 2. Отправляем в ваш метод сканирования
-            var result = await BarcodeScanner.DecodeBarcodeFromImageAsync(photo.FullPath);
+            var loadingPopup = new LoadingPopup();
+
+            var parentPage = this.FindParent<Page>();
+            if (parentPage == null) return;
+
+            // Вызываем показ, но НЕ ждем его завершения (fire and forget)
+            // Если дождемся, код остановится здесь, пока попап не закроют
+            _ = parentPage.ShowPopupAsync(loadingPopup);
+
+            // Небольшая задержка, чтобы UI успел отрисовать попап перед тяжелой работой
+            await Task.Delay(100);
+
+            BarcodeResult? result = null;
+            try
+            {
+                // 3. Отправляем в метод сканирования (тяжелая операция)
+                result = await BarcodeScanner.DecodeBarcodeFromImageAsync(photo.FullPath);
+            }
+            finally
+            {
+                // 4. ОБЯЗАТЕЛЬНО закрываем попап после завершения (или если произошла ошибка)
+                await loadingPopup.CloseAsync();
+            }
 
             // 3. Если нашли код — подставляем
             if (result != null)
@@ -225,7 +251,7 @@ public partial class RedactDiscountCardView : ContentView
             }
             else
             {
-                var page = this.Parent.FindParent<Page>();
+                var page = this.FindParent<Page>();
                 if (page != null)
                     await page.DisplayAlertAsync("Упс", "На фото не удалось распознать штрих-код", "ОК");
             }
