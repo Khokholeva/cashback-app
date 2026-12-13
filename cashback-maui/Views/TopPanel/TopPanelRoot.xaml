@@ -41,7 +41,7 @@
             StrokeShape="RoundRectangle 12"
             VerticalOptions="Center">
 
-            <Entry
+            <SearchBar
                 Placeholder="Поиск по картам"
                 FontSize="14"
                 TextChanged="OnEntryTextChanged"

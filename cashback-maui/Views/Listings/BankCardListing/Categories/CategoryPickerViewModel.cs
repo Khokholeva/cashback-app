@@ -21,7 +21,7 @@ public partial class CategoryPickerViewModel : ObservableObject
     // Текст, который ввел пользователь
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAddButtonVisible))]
-    private string searchText;
+    private string searchText = string.Empty;
 
     [ObservableProperty]
     // При изменении этого свойства автоматически обновится кнопка "Выбрать"
@@ -33,7 +33,7 @@ public partial class CategoryPickerViewModel : ObservableObject
 
     public bool IsDefaultButtonVisible => !string.IsNullOrWhiteSpace(_default);
 
-    public bool IsAddButtonVisible => canAddButtonBeVisible && SearchText.Length > 0;
+    public bool IsAddButtonVisible => canAddButtonBeVisible && !string.IsNullOrWhiteSpace(SearchText);
     private bool canAddButtonBeVisible;
 
     public CategoryPickerViewModel(IEnumerable<string> allCategories, string _default, bool isAddButtonVisible)
