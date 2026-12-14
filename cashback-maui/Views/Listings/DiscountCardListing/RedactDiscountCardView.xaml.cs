@@ -208,52 +208,61 @@ public partial class RedactDiscountCardView : ContentView
         try
         {
             // 1. Выбираем фото
-            var photos = await MediaPicker.PickPhotosAsync(
-                new MediaPickerOptions
-                {
-                    SelectionLimit = 1
-                }
-                );
-
+            var photos = await MediaPicker.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 });
             var photo = photos.FirstOrDefault();
-
             if (photo == null) return;
-
-            // 2. Отправляем в ваш метод сканирования
-            var loadingPopup = new LoadingPopup();
 
             var parentPage = this.FindParent<Page>();
             if (parentPage == null) return;
 
-            // Вызываем показ, но НЕ ждем его завершения (fire and forget)
-            // Если дождемся, код остановится здесь, пока попап не закроют
-            _ = parentPage.ShowPopupAsync(loadingPopup);
+            // 2. Показываем попап загрузки
+            var loadingPopup = new LoadingPopup();
 
-            // Небольшая задержка, чтобы UI успел отрисовать попап перед тяжелой работой
-            await Task.Delay(100);
+            // ShowPopupAsync завершится, когда попап закроют (Back/тап снаружи/CloseAsync)
+            Task popupTask = parentPage.ShowPopupAsync(loadingPopup);
+            await Task.Delay(100); // даём попапу отрисоваться
 
+            // 3. Запускаем декодирование и таймер
+            var decodeTask = BarcodeScanner.DecodeBarcodeFromImageAsync(photo.FullPath);
+            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(10));
+
+            // Если decodeTask упадёт после того, как мы перестали его ждать — не роняем приложение
+            _ = decodeTask.ContinueWith(t => { _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+
+            // 4. Ждём первое из трёх событий: результат, таймаут или закрытие попапа
+            var completed = await Task.WhenAny(decodeTask, timeoutTask, popupTask);
+
+            // Закрываем попап, если он ещё открыт
+            try { await loadingPopup.CloseAsync(); } catch { }
+
+            // 5. Таймаут
+            if (completed == timeoutTask)
+            {
+                await parentPage.DisplayAlertAsync(
+                    "Время вышло",
+                    "Не удалось распознать штрих-код за отведённое время. Попробуйте ещё раз или введите номер вручную.",
+                    "ОК");
+                return;
+            }
+
+            // 6. Результат декодирования
             BarcodeResult? result = null;
             try
             {
-                // 3. Отправляем в метод сканирования (тяжелая операция)
-                result = await BarcodeScanner.DecodeBarcodeFromImageAsync(photo.FullPath);
+                result = await decodeTask;
             }
-            finally
+            catch (Exception ex)
             {
-                // 4. ОБЯЗАТЕЛЬНО закрываем попап после завершения (или если произошла ошибка)
-                await loadingPopup.CloseAsync();
+                System.Diagnostics.Debug.WriteLine($"Ошибка декодирования: {ex.Message}");
             }
 
-            // 3. Если нашли код — подставляем
             if (result != null)
             {
                 RedactViewModel.ApplyScannedBarcode(result.Value, result.Format.ToString().ToLower());
             }
             else
             {
-                var page = this.FindParent<Page>();
-                if (page != null)
-                    await page.DisplayAlertAsync("Упс", "На фото не удалось распознать штрих-код", "ОК");
+                await parentPage.DisplayAlertAsync("Упс", "На фото не удалось распознать штрих-код", "ОК");
             }
         }
         catch (Exception ex)

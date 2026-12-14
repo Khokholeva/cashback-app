@@ -1,4 +1,5 @@
-﻿using ZXing.Net.Maui;
+﻿using SkiaSharp;
+using ZXing.Net.Maui;
 
 namespace cashback_infrastructure
 {
@@ -71,6 +72,46 @@ namespace cashback_infrastructure
                     BackgroundColor = Colors.White
                 }
                 );
+        }
+
+        public static async Task GenerateVerticalFullscreenAsync(
+            BarcodeResult barcodeData,
+            Stream outputStream,
+            int screenWidth,
+            int screenHeight)
+        {
+            // Генерируем горизонтальный во «временный» поток с перевёрнутыми пропорциями:
+            // после поворота на 90° его ширина станет screenHeight, а высота — screenWidth.
+            using var temp = new MemoryStream();
+
+            await BarcodeGenerator.WriteToStreamAsync(
+                barcodeData.Value,
+                temp,
+                new BarcodeGeneratorOptions
+                {
+                    Format = barcodeData.Format,
+                    Width = screenHeight,
+                    Height = screenWidth,
+                    Margin = 20,
+                    ForegroundColor = Colors.Black,
+                    BackgroundColor = Colors.White
+                });
+
+            temp.Position = 0;
+
+            // Поворачиваем картинку на 90° по часовой стрелке
+            using var original = SKBitmap.Decode(temp);
+            using var rotated = new SKBitmap(original.Height, original.Width);
+            using (var canvas = new SKCanvas(rotated))
+            {
+                canvas.Translate(rotated.Width, 0);
+                canvas.RotateDegrees(90);
+                canvas.DrawBitmap(original, new SKPoint(0,0), new SKSamplingOptions());
+            }
+
+            using var image = SKImage.FromBitmap(rotated);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+            data.SaveTo(outputStream);
         }
     }
 }

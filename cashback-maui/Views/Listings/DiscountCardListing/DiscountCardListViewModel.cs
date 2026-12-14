@@ -26,7 +26,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
-        private string CurrentFilter = string.Empty;
 
         public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo, IMCCLocalRepository mCCLocalRepository)
         {
@@ -35,7 +34,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             _mccLocalRepo = mCCLocalRepository;
         }
 
-        public async Task LoadAsync()
+        public override async Task LoadAsync()
         {
             await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
 
@@ -46,7 +45,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             ApplyFilter(CurrentFilter);
         }
 
-        public void ApplyFilter(string searchText)
+        public override void ApplyFilter(string searchText)
         {
             CurrentFilter = searchText;
             DiscountCards.Clear();
@@ -104,8 +103,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         public async Task<DiscountCardListItem> SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
-            if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
-                _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
+            _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
             return cardWithId;
         }

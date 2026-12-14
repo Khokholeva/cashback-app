@@ -3,29 +3,51 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                x:Class="cashback_maui.Views.Listings.DiscountCardListing.BarcodeFullscreenPopup"
-               CanBeDismissedByTappingOutsideOfPopup="True"
-               BackgroundColor="#CC000000">
-
-    <Grid Padding="20" RowDefinitions="Auto, *">
-        <!-- Верхняя строка: номер карты и крестик -->
-        <Grid ColumnDefinitions="*, Auto">
-            <Label Text="{Binding CardNumber}"
-                   TextColor="Black"
-                   FontSize="18"
-                   VerticalOptions="Center" />
-            <ImageButton Grid.Column="1"
-                         Source="close_icon.png"
-                         WidthRequest="24"
-                         HeightRequest="24"
-                         Clicked="OnCloseClicked" />
-        </Grid>
-
-        <!-- Штрихкод растягивается на всё оставшееся место -->
-        <Image Grid.Row="1"
-               Source="{Binding BarcodeImage}"
-               Aspect="AspectFit"
                HorizontalOptions="Fill"
                VerticalOptions="Fill"
-               Margin="0, 20, 0, 0" />
-    </Grid>
+               Margin="0"
+               Padding="0"
+               BackgroundColor="{StaticResource AppBackground}"
+               CanBeDismissedByTappingOutsideOfPopup="True">
+
+    <Border BackgroundColor="White"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 0"
+            Padding="20, 20, 20, 30">
+
+        <Grid RowDefinitions="Auto, *" RowSpacing="15">
+
+            <!-- верхняя строка: номер карты и крестик -->
+            <Grid ColumnDefinitions="*, Auto">
+                <Label Text="{Binding CardNumber}"
+                       TextColor="Black"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+
+                <ImageButton Grid.Column="1"
+                             Source="close_icon.png"
+                             WidthRequest="28"
+                             HeightRequest="28"
+                             BackgroundColor="Transparent"
+                             Clicked="OnCloseClicked" />
+            </Grid>
+
+            <!-- вертикальный штрихкод на всё оставшееся место -->
+            <Grid Grid.Row="1">
+                <Image Source="{Binding FullscreenBarcodeImage}"
+                       Aspect="AspectFit"
+                       HorizontalOptions="Fill"
+                       VerticalOptions="Fill" />
+
+                <ActivityIndicator IsRunning="{Binding IsFullscreenBarcodeLoading}"
+                                   IsVisible="{Binding IsFullscreenBarcodeLoading}"
+                                   Color="Black"
+                                   WidthRequest="40"
+                                   HeightRequest="40"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+            </Grid>
+        </Grid>
+    </Border>
 </toolkit:Popup>

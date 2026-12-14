@@ -148,9 +148,7 @@ namespace cashback_infrastructure.DB
                     category_cashbacks TEXT
                 );
 
-                CREATE INDEX IF NOT EXISTS ix_discountcards_shop ON DiscountCards (shop_id);
-                ALTER TABLE DiscountCards ADD COLUMN notification_day INTEGER;
-";
+                CREATE INDEX IF NOT EXISTS ix_discountcards_shop ON DiscountCards (shop_id);";
         }
 
         public override async Task<IDiscountCardEntity> SaveAsync(IDiscountCardEntity entity)

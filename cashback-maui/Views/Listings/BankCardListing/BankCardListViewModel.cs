@@ -27,7 +27,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
         public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => _bankNameToBank; }
-        private string CurrentFilter = string.Empty;
 
         public BankCardListViewModel(
             IBankCardLocalRepository cardLocalRepo, 
@@ -41,7 +40,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _notificationManager = notificationManager; //// 0
         }
 
-        public async Task LoadAsync()
+        public override async Task LoadAsync()
         {
             await ExecuteSafelyAsync(LoadCardsAsyncUnsafe, "Ошибка при загрузке карт");
 
@@ -85,7 +84,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             }
         }
 
-        public void ApplyFilter(string searchText)
+        public override void ApplyFilter(string searchText)
         {
             CurrentFilter = searchText;
             
@@ -112,8 +111,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
             cardWithId.LoadCategories(MCCsIdsToNames);
 
-            if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
-                _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
+            _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
 
             return cardWithId.CardEntity; //// 0

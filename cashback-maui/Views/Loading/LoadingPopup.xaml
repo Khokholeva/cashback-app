@@ -3,8 +3,8 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                x:Class="cashback_maui.Views.Listings.DiscountCardListing.LoadingPopup"
-               CanBeDismissedByTappingOutsideOfPopup="False"
-               BackgroundColor="#80000000">
+               CanBeDismissedByTappingOutsideOfPopup="True"
+               BackgroundColor="{StaticResource AppBackground}">
     <!-- Полупрозрачный фон -->
 
     <Border BackgroundColor="White" 

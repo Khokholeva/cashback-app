@@ -158,9 +158,7 @@ namespace cashback_infrastructure.DB
                     name TEXT NOT NULL
                 );
 
-                CREATE INDEX IF NOT EXISTS ix_bankcards_bank ON BankCards (bank_id);
-                ALTER TABLE BankCards ADD COLUMN notification_day INTEGER;
-";
+                CREATE INDEX IF NOT EXISTS ix_bankcards_bank ON BankCards (bank_id);";
         }
 
         public override async Task<IBankCardEntity> SaveAsync(IBankCardEntity entity)

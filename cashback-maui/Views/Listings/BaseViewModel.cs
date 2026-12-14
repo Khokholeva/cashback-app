@@ -14,6 +14,8 @@ namespace cashback_maui.Views
         [ObservableProperty]
         private string? errorMessage;
 
+        protected string CurrentFilter = string.Empty;
+
         // Метод-обертка для безопасного выполнения
         protected async Task ExecuteSafelyAsync(Func<Task> operation, string errorText = "Ошибка операции")
         {
@@ -45,5 +47,9 @@ namespace cashback_maui.Views
                 IsBusy = false;
             }
         }
+
+        public abstract Task LoadAsync();
+
+        public abstract void ApplyFilter(string filter);
     }
 }

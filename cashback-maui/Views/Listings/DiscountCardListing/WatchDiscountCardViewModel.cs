@@ -13,6 +13,10 @@ public partial class WatchDiscountCardViewModel : ObservableObject
     [ObservableProperty] private string cardNumber;
     [ObservableProperty] private ImageSource? barcodeImage;
     [ObservableProperty] private bool hasBarcode;
+    [ObservableProperty] private ImageSource? fullscreenBarcodeImage;
+    [ObservableProperty] private bool isFullscreenBarcodeLoading;
+
+    private IBarcode? _barcode;
 
     public ObservableCollection<CategoryListItem> Categories { get; } = new();
 
@@ -24,8 +28,11 @@ public partial class WatchDiscountCardViewModel : ObservableObject
         HasBarcode = !string.IsNullOrWhiteSpace(CardNumber);
 
         // Если штрихкод есть — генерируем картинку в фоне
-        if (HasBarcode && entity.Barcode != null)
+        if (HasBarcode && entity.Barcode is not null)
+        {
             _ = LoadBarcodeImage(entity.Barcode);
+            _barcode = entity.Barcode;
+        }
 
         // Загружаем категории (если они есть в сущности, иначе пустой список)
         // Предполагается, что у карты лояльности есть словарь категорий, как у банковской
@@ -62,6 +69,34 @@ public partial class WatchDiscountCardViewModel : ObservableObject
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Ошибка генерации штрихкода: {ex.Message}");
+        }
+    }
+
+    public async Task EnsureFullscreenBarcodeAsync()
+    {
+        if (FullscreenBarcodeImage is not null || _barcode is null) return;
+
+        IsFullscreenBarcodeLoading = true;
+        try
+        {
+            var display = DeviceDisplay.Current.MainDisplayInfo;
+            int width = (int)(display.Width / display.Density);
+            int height = (int)(display.Height / display.Density);
+
+            using var stream = new MemoryStream();
+            await BarcodeGenerators.GenerateVerticalFullscreenAsync(
+                _barcode.ToBarcodeResult(), stream, width, height);
+
+            var bytes = stream.ToArray();
+            FullscreenBarcodeImage = ImageSource.FromStream(() => new MemoryStream(bytes));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Ошибка генерации полноэкранного штрихкода: {ex.Message}");
+        }
+        finally
+        {
+            IsFullscreenBarcodeLoading = false;
         }
     }
 }

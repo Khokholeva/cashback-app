@@ -255,12 +255,16 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnExpiresMonthChanged(string? oldValue, string newValue)
         {
             IsDirty = true;
+
+            if (string.IsNullOrWhiteSpace(newValue))
+                return;
+
             if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
                 expiresMonth = oldValue ?? string.Empty;
             if (int.TryParse(newValue, out var res))
             {
                 if (res < 0)
-                    expiresMonth = "0";
+                    expiresMonth = "01";
                 else if (res > 12)
                     expiresMonth = "12";
             }

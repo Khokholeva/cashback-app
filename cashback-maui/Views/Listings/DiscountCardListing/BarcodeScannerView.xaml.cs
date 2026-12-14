@@ -11,6 +11,20 @@ public partial class BarcodeScannerView : ContentView
     public BarcodeScannerView()
     {
         InitializeComponent();
+
+        CameraBarcodeReader.Options = new BarcodeReaderOptions
+        {
+            TryHarder = true,
+            AutoRotate = true,
+            Multiple = false,
+            // При необходимости перечислите только нужные форматы:
+            // Formats = BarcodeFormats.Ean13 | BarcodeFormats.Code128 | BarcodeFormats.QrCode,
+            CameraResolutionSelector = available =>
+                available
+                    .OrderBy(r => Math.Abs(r.Width * r.Height - 1280 * 720))
+                    .ThenBy(r => Math.Abs(r.Width - 1280) + Math.Abs(r.Height - 720))
+                    .First()
+        };
     }
 
     private void OnBarcodesDetected(object sender, BarcodeDetectionEventArgs e)
@@ -24,9 +38,6 @@ public partial class BarcodeScannerView : ContentView
 
             // Отключаем сканер, чтобы не спамило
             CameraBarcodeReader.IsDetecting = false;
-
-            // Отправляем результат
-            BarcodeScanned?.Invoke(result.Value, result.Format.ToString().ToLower());
 
             // Даем камере 300 мс, чтобы корректно отключиться, и только потом шлем событие
             Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(300), () =>

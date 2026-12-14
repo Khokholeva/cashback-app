@@ -31,13 +31,13 @@ namespace cashback_maui
 
                     await DatabaseInitializer.InitializeAsync();
 
+                    await sp.GetRequiredService<IMCCLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                     await sp.GetRequiredService<IBankLocalRepository>()
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                     await sp.GetRequiredService<IBankCardLocalRepository>()
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                     await sp.GetRequiredService<IDiscountCardLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IMCCLocalRepository>()
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                     await sp.GetRequiredService<IShopLocalRepository>()
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
