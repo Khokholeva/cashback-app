@@ -86,8 +86,8 @@ public class NotificationManager : INotificationManager
 
         var expirationDate = entity.ValidUntil.Value.Date;
 
-        var threeDaysDate = expirationDate.AddDays(-3).AddHours(10);
-        var oneDayDate = expirationDate.AddDays(-1).AddHours(10);
+        var threeDaysDate = expirationDate.AddDays(-3);
+        var oneDayDate = expirationDate.AddDays(-1);
 
         var notificationIds = GetNotificationIds(entity);
 
