@@ -117,7 +117,9 @@ namespace cashback_maui
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
                     sp.GetRequiredService<Func<string, ColorPickerPopup>>(),
-                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>()));
+                    sp.GetRequiredService<INotificationManager>(),
+                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>()
+                ));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
             builder.Services.AddTransient<PromotionView>();

@@ -25,7 +25,7 @@ Write-Host "`n=== 2. Building application ===" -ForegroundColor Cyan
 dotnet build $project `
     -c Debug `
     -f net10.0-android `
-    -p:AndroidEnableFastDeployment=false `
+    -p:AndroidEnableFastDeployment=true `
     -p:EmbedAssembliesIntoApk=true `
     -p:JavaSdkDirectory="G:\Android\Jdk" `
     -p:AndroidSdkDirectory="G:\Android\Sdk"

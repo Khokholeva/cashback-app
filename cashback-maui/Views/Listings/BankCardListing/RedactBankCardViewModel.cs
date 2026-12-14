@@ -7,11 +7,13 @@ using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using cashback_maui.Application_layer.Notifications; //// 0
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
     public partial class RedactBankCardViewModel : ObservableObject
     {
+        private readonly INotificationManager _notificationManager; //// 0
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
@@ -45,8 +47,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
         [ObservableProperty]
         private TimeSpan selectedTime = new TimeSpan(12, 0, 0);
 
-        // Список дней от 1 до 28
-        public List<int> AvailableDays { get; } = Enumerable.Range(1, 28).ToList();
+        // Список дней от 1 до 31
+        public List<int> AvailableDays { get; } = Enumerable.Range(1, 31).ToList();
 
         [ObservableProperty]
         private string expiresMonth = string.Empty;
@@ -64,10 +66,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public event Action<int>? ScrollToCategoryRequested;
         public event Action<string>? ScrollToFieldRequested;
 
-        public RedactBankCardViewModel(BankCardListViewModel listViewModel, BankCardListItem? fillData)
+        public RedactBankCardViewModel(BankCardListViewModel listViewModel, 
+            BankCardListItem? fillData, 
+            INotificationManager notificationManager) //// 0
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
+            _notificationManager = notificationManager; //// 0
 
             if (fillData is not null)
             {
@@ -135,34 +140,60 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (!await ValidateAllFields())
                 return;
 
-            DateTime? nextNotification = null;
+            DateTime? nextNotification = null; //// 0
 
             if (AreNotificationsEnabled)
             {
                 var now = DateTime.Now;
 
-                // Создаем дату на текущий месяц с выбранным днем и временем
-                // (Мы используем год и месяц текущей даты)
-                var targetDate = new DateTime(now.Year, now.Month, SelectedDay, SelectedTime.Hours, SelectedTime.Minutes, 0);
+                var year = now.Year;
+                var month = now.Month;
 
-                // Если пользователь выбрал день, который уже прошел в этом месяце,
-                // то переносим уведомление на следующий месяц
+                var daysInMonth = DateTime.DaysInMonth(year, month);
+                var day = Math.Min(SelectedDay, daysInMonth);
+
+                var targetDate = new DateTime(
+                    year,
+                    month,
+                    day,
+                    SelectedTime.Hours,
+                    SelectedTime.Minutes,
+                    0
+                );
+
                 if (targetDate <= now)
                 {
-                    targetDate = targetDate.AddMonths(1);
+                    var nextMonth = now.AddMonths(1);
+
+                    year = nextMonth.Year;
+                    month = nextMonth.Month;
+
+                    daysInMonth = DateTime.DaysInMonth(year, month);
+                    day = Math.Min(SelectedDay, daysInMonth);
+
+                    targetDate = new DateTime(
+                        year,
+                        month,
+                        day,
+                        SelectedTime.Hours,
+                        SelectedTime.Minutes,
+                        0
+                    );
                 }
 
                 nextNotification = targetDate;
             }
 
+            var previousNotification = _originalItem?.CardEntity.NextNotification;
+
             System.Diagnostics.Debug.WriteLine($"bankname {BankName}");
-            await _listViewModel.SaveAsync(
+
+            var savedCard = await _listViewModel.SaveAsync( //// 0
                 new BankCardFromUI(
-                    Categories
-                    .ToDictionary(
+                    Categories.ToDictionary(
                         c => _listViewModel.MCCsNamesToIds[c.Name],
                         c => double.Parse(c.ValueString)
-                        ),
+                    ),
                     _listViewModel.BankNameToBank[BankName],
                     Note,
                     int.TryParse(Limit, out var res) ? res : null,
@@ -172,8 +203,17 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     CardName,
                     nextNotification,
                     _originalItem is null ? null : _originalItem.CardEntity.Id
-                    )
-                );
+                )
+            );
+
+            if (previousNotification != nextNotification) //// 0
+            {
+                if (previousNotification is not null)
+                    await _notificationManager.CancelBankCardNotifications(savedCard);
+
+                if (nextNotification is not null)
+                    await _notificationManager.ScheduleBankCardNotification(savedCard);
+            }
 
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
 
@@ -214,6 +254,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnNoteChanged(string value) => IsDirty = true;
         partial void OnLimitChanged(string value) => IsDirty = true;
         partial void OnAreNotificationsEnabledChanged(bool value) => IsDirty = true;
+        partial void OnSelectedDayChanged(int value) => IsDirty = true;
+        partial void OnSelectedTimeChanged(TimeSpan value) => IsDirty = true;
 
         private async Task<bool> CheckAndAddCategories()
         {

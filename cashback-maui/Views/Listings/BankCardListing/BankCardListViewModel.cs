@@ -4,11 +4,13 @@ using cashback_domain.Entities;
 using cashback_infrastructure.DB;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings;
+using cashback_maui.Application_layer.Notifications; //// 0
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
     public class BankCardListViewModel : BaseViewModel
     {
+        private readonly INotificationManager _notificationManager; //// 0
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<BankCardListItem> BankCards { get; private set; } = [];
 
@@ -27,11 +29,16 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => _bankNameToBank; }
         private string CurrentFilter = string.Empty;
 
-        public BankCardListViewModel(IBankCardLocalRepository cardLocalRepo, IMCCLocalRepository mccLocalRepo, IBankLocalRepository bankLocalRepo)
+        public BankCardListViewModel(
+            IBankCardLocalRepository cardLocalRepo, 
+            IMCCLocalRepository mccLocalRepo, 
+            IBankLocalRepository bankLocalRepo,
+            INotificationManager notificationManager) //// 0
         {
             _cardLocalRepo = cardLocalRepo;
             _mccLocalRepo = mccLocalRepo;
             _bankLocalRepo = bankLocalRepo;
+            _notificationManager = notificationManager; //// 0
         }
 
         public async Task LoadAsync()
@@ -80,6 +87,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         public void ApplyFilter(string searchText)
         {
+            CurrentFilter = searchText;
+            
             // Если поиск пустой — показываем всё
             if (string.IsNullOrWhiteSpace(searchText))
             {
@@ -97,7 +106,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 || regex.IsMatch(card.CardEntity.Bank.Name)));
         }
 
-        public async Task SaveAsync(IBankCardEntity card)
+        public async Task<IBankCardEntity> SaveAsync(IBankCardEntity card) //// 0
         {
             var cardWithId = new BankCardListItem(await _cardLocalRepo.SaveAsync(card));
 
@@ -106,10 +115,15 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (!_allCards.TryAdd(cardWithId.CardEntity.Id.Value, cardWithId))
                 _allCards[cardWithId.CardEntity.Id.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
+
+            return cardWithId.CardEntity; //// 0
         }
 
         public async Task DeleteByIDAsync(int id)
         {
+            if (_allCards.TryGetValue(id, out var item))
+                await _notificationManager.CancelBankCardNotifications(item.CardEntity); //// 0
+
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);
             ApplyFilter(CurrentFilter);

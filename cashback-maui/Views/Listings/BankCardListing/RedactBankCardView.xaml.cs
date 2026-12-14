@@ -4,11 +4,13 @@ using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
+using cashback_maui.Application_layer.Notifications; //// 0
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 
 public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
 {
+    private readonly INotificationManager _notificationManager; //// 0
     private readonly IContentManager _contentManager;
     private readonly BankCardListViewModel _cardViewModel;
     private readonly RedactBankCardViewModel _viewModel;
@@ -22,6 +24,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     BankCardListViewModel cardViewModel,
     BankCardListItem? fillData,
     Func<string, ColorPickerPopup> colorPickerPopupFactory,
+    INotificationManager notificationManager, //// 0
     Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup)
     {
         InitializeComponent();
@@ -29,9 +32,10 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         CreateCategoryPickerPopup = createCategoryPickerPopup;
         _colorPickerPopupFactory = colorPickerPopupFactory;
         _contentManager = contentManager;
-        _viewModel = new RedactBankCardViewModel(cardViewModel, fillData);
+        _viewModel = new RedactBankCardViewModel(cardViewModel, fillData, notificationManager);
         _cardViewModel = cardViewModel;
         BindingContext = _viewModel;
+        _notificationManager = notificationManager; //// 0
 
         //// Обработка нажатия "Редактировать категории"
         //_viewModel.OnEditCategoriesRequested += () =>
