@@ -142,4 +142,16 @@ public class BankRepoTests
     {
         Assert.That(async () => await bankRepo.DeleteByIDAsync(420), Throws.Nothing);
     }
+
+    [Test]
+    public async Task InjectDoesNotWork()
+    {
+        var bankMock = new Mock<IBankEntity>();
+        bankMock.Setup(c => c.Name).Returns("name ); DROP TABLE Banks");
+        var bank = await bankRepo.SaveAsync(bankMock.Object);
+
+
+        var returnCard = await bankRepo.FindByIDAsync(bank.Id);
+        Assert.That(returnCard.Name, Is.EqualTo("name ); DROP TABLE Banks"));
+    }
 }

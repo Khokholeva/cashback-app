@@ -45,6 +45,7 @@ public class DiscountCardRepoTests
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("Color");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>()); // интересное название
         cardMock.Setup(c => c.Name).Returns("ACard");
         await cardRepo.SaveAsync(cardMock.Object);
         cardMock.Setup(c => c.Name).Returns("BCArd");
@@ -60,6 +61,7 @@ public class DiscountCardRepoTests
     {
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("emptyCard");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("EmptyColor");
         Assert.That(async () => await cardRepo.SaveAsync(cardMock.Object), Throws.Nothing);
@@ -70,6 +72,7 @@ public class DiscountCardRepoTests
     {
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("IDCard");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("idColor");
         await cardRepo.SaveAsync(cardMock.Object);
@@ -82,6 +85,7 @@ public class DiscountCardRepoTests
     {
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("EditCard");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("EmptyColor");
         await cardRepo.SaveAsync(cardMock.Object);
@@ -99,6 +103,7 @@ public class DiscountCardRepoTests
     {
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("IdCard");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("IdColor");
         await cardRepo.SaveAsync(cardMock.Object);
@@ -129,6 +134,7 @@ public class DiscountCardRepoTests
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("DeleteCard");
         cardMock.Setup(c => c.ShopId).Returns(0);
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.BackGroundColor).Returns("deleteColor");
         await cardRepo.SaveAsync(cardMock.Object);
 
@@ -158,6 +164,7 @@ public class DiscountCardRepoTests
     {
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("ACard");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
         cardMock.Setup(c => c.ShopId).Returns(0);
         cardMock.Setup(c => c.BackGroundColor).Returns("Color");
         await cardRepo.SaveAsync(cardMock.Object);
@@ -194,7 +201,8 @@ public class DiscountCardRepoTests
         var cardMock = new Mock<IDiscountCardEntity>();
         cardMock.Setup(c => c.Name).Returns("name ); DROP TABLE DiscountCards");
         cardMock.Setup(c => c.ShopId).Returns(0);
-        cardMock.Setup(c => c.BackGroundColor).Returns("EmptyColor");
+        cardMock.Setup(c => c.CategoryIdToCashbackValue).Returns(new Dictionary<int, double>());
+        cardMock.Setup(c => c.BackGroundColor).Returns("name ); DROP TABLE DiscountCards");
         var card = await cardRepo.SaveAsync(cardMock.Object);
 
         var returnCard = await cardRepo.FindByIDAsync(card.Id);

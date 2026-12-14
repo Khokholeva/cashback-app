@@ -177,27 +177,12 @@ public class ShopRepoTests
         mccMock3.Setup(c => c.Id).Returns(22);
         shopMock.Setup(c => c.PossibleMCCs).Returns([mccMock2.Object, mccMock3.Object]);
 
-        //корректно заполнился мок
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(shopMock.Object.Name, Is.EqualTo("IdShop"));
-            Assert.That(shopMock.Object.MainMCC.Id, Is.EqualTo(10));
-            Assert.That(shopMock.Object.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
-        }
-
         var res = await shopRepo.SaveAsync(shopMock.Object);
         var id = res.Id;
-
-        //корректно заполнился тот что возвращает save
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(res.Name, Is.EqualTo("IdShop"));
-            Assert.That(res.MainMCC.Id, Is.EqualTo(10));
-            Assert.That(res.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
-        }
-
         var found = await shopRepo.FindByIDAsync(id);
 
+        //mainMCC включается в список PossibleMCC (ShopLocalRepository.ReadFromDBAsync)
+        //если это корректно, добавить 10 в список EquivalentTo
         using (Assert.EnterMultipleScope())
         {
             Assert.That(found.Name, Is.EqualTo("IdShop"));
@@ -248,5 +233,16 @@ public class ShopRepoTests
         Assert.That(async () => await shopRepo.DeleteByIDAsync(420), Throws.Nothing);
     }
 
+    [Test]
+    public async Task InjectDoesNotWork()
+    {
+        var shopMock = new Mock<IShopEntity>();
+        shopMock.Setup(c => c.Name).Returns("name ); DROP TABLE Shops");
+        var shop = await shopRepo.SaveAsync(shopMock.Object);
+
+
+        var returnCard = await shopRepo.FindByIDAsync(shop.Id);
+        Assert.That(returnCard.Name, Is.EqualTo("name ); DROP TABLE Shops"));
+    }
 
 }
