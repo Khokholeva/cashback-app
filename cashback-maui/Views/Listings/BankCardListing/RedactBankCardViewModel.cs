@@ -114,10 +114,11 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
 
                 AreNotificationsEnabled = fillData.CardEntity.NextNotification is not null;
+                selectedDay = fillData.CardEntity.NotificationDay ?? 1;
+
                 if (AreNotificationsEnabled)
                 {
-                    selectedDay = fillData.CardEntity.NextNotification.Value.Day;
-                    selectedTime = fillData.CardEntity.NextNotification.Value.TimeOfDay;
+                    selectedTime = fillData.CardEntity.NextNotification!.Value.TimeOfDay;
                 }
             }
 
@@ -187,6 +188,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             }
 
             var previousNotification = _originalItem?.CardEntity.NextNotification;
+            var previousNotificationDay = _originalItem?.CardEntity.NotificationDay;
 
             System.Diagnostics.Debug.WriteLine($"bankname {BankName}");
 
@@ -209,7 +211,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 )
             );
 
-            if (previousNotification != nextNotification) //// 0
+            if (previousNotification != nextNotification ||
+                previousNotificationDay != (AreNotificationsEnabled ? SelectedDay : null)) //// 0
             {
                 if (previousNotification is not null)
                     await _notificationManager.CancelBankCardNotifications(savedCard);
