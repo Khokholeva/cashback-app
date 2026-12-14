@@ -63,7 +63,7 @@ public class NotificationManager : INotificationManager
             GetNotificationIds(entity)[0],
             entity.NextNotification,
             "Напоминание выбрать категории в банке",
-            $"Не забудьте проверить карту «{entity.Name}».");
+            $"Не забудьте выбрать категории у карты «{entity.Name}».\nБанка «{entity.Bank.Name}»");
     }
 
     public async Task ScheduleDiscountCardNotification(IDiscountCardEntity entity)
@@ -74,7 +74,7 @@ public class NotificationManager : INotificationManager
             GetNotificationIds(entity)[0],
             entity.NextNotification,
             "Напоминание выбрать категории в магазине",
-            $"Не забудьте проверить карту «{entity.Name}».");
+            $"Не забудьте выбрать категории у дисконтной карты карты «{entity.Name}».");
     }
 
     public async Task SchedulePromotionNotifications(IPromotionEntity entity)

@@ -17,7 +17,8 @@ namespace cashback_maui.EntitiesFromUI
             string backGroundColor,
             string name,
             DateTime? nextNotification,
-            int? id)
+            int? id,
+            int? notificationDay)
         {
             MccIdToCashbackValue = mccIdToCashbackValue;
             Bank = bank;
@@ -29,6 +30,7 @@ namespace cashback_maui.EntitiesFromUI
             Name = name;
             NextNotification = nextNotification;
             Id = id;
+            NotificationDay = notificationDay;
         }
 
         public Dictionary<int, double> MccIdToCashbackValue { get; }
@@ -50,5 +52,6 @@ namespace cashback_maui.EntitiesFromUI
         public DateTime? NextNotification { get; set; }
 
         public int? Id { get; }
+        public int? NotificationDay { get; set; }
     }
 }

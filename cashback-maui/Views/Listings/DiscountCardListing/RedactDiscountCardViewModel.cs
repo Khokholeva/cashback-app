@@ -28,7 +28,7 @@ public partial class RedactDiscountCardViewModel : ObservableObject
 
     [ObservableProperty] private bool isDirty = false;
 
-    public List<int> AvailableDays { get; } = Enumerable.Range(1, 28).ToList();
+    public List<int> AvailableDays { get; } = Enumerable.Range(1, 31).ToList();
     public List<string> BarcodeTypes { get; } = BarcodeExtensions.StringToBarcodeType.Keys.ToList();
     public ObservableCollection<CategoryListItem> Categories { get; } = [];
 
@@ -97,6 +97,7 @@ public partial class RedactDiscountCardViewModel : ObservableObject
     private void AddCategory()
     {
         Categories.Add(new CategoryListItem("", string.Empty));
+        ScrollToCategoryRequested?.Invoke(Categories.Count - 1);
         IsDirty = true;
     }
 
@@ -152,7 +153,8 @@ public partial class RedactDiscountCardViewModel : ObservableObject
                     c => double.Parse(c.ValueString, CultureInfo.InvariantCulture)
                 ),
                 nextNotification,
-                _originalItem?.CardEntity.Id
+                _originalItem?.CardEntity.Id,
+                SelectedDay
             )
         );
 

@@ -1,7 +1,6 @@
 ﻿using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
-using ZXing.QrCode.Internal;
 
 namespace cashback_infrastructure.DB
 {
@@ -9,7 +8,6 @@ namespace cashback_infrastructure.DB
     {
         private readonly IBankLocalRepository _bankRepo;
 
-        // Добавляем репозиторий MCC в конструктор
         public BankCardLocalRepository(IBankLocalRepository bankRepo)
         {
             _bankRepo = bankRepo;
@@ -55,8 +53,9 @@ namespace cashback_infrastructure.DB
             var expires = reader.IsDBNull(5) ? null : reader.GetString(5);
             var cardLimit = reader.IsDBNull(6) ? (int?)null : reader.GetInt32(6);
             var notificationDate = reader.IsDBNull(7) ? null : reader.GetString(7);
-            var backgroundColor = reader.GetString(8);
-            var name = reader.GetString(9);
+            var notificationDay = reader.IsDBNull(8) ? (int?)null : reader.GetInt32(8);
+            var backgroundColor = reader.GetString(9);
+            var name = reader.GetString(10);
 
             DateTime? nextNotification = null;
             if (!string.IsNullOrEmpty(notificationDate))
@@ -75,6 +74,7 @@ namespace cashback_infrastructure.DB
                 lastDigits,
                 expires,
                 nextNotification,
+                notificationDay,
                 id,
                 backgroundColor,
                 name);
@@ -88,7 +88,10 @@ namespace cashback_infrastructure.DB
             using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            cmd.CommandText = "SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, notification_date, background_color, name FROM BankCards WHERE id = $id";
+            cmd.CommandText =
+                "SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, " +
+                "notification_date, notification_day, background_color, name " +
+                "FROM BankCards WHERE id = $id";
             cmd.Parameters.AddWithValue("$id", id.Value);
 
             using var reader = await cmd.ExecuteReaderAsync();
@@ -103,7 +106,10 @@ namespace cashback_infrastructure.DB
             using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            cmd.CommandText = "SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, notification_date, background_color, name FROM BankCards";
+            cmd.CommandText =
+                "SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, " +
+                "notification_date, notification_day, background_color, name " +
+                "FROM BankCards";
 
             using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
@@ -125,8 +131,10 @@ namespace cashback_infrastructure.DB
                 cmd.Parameters.AddWithValue(parameterNames[i], ids[i] ?? (object)DBNull.Value);
             }
 
-            cmd.CommandText = $"SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, notification_date, background_color, name " +
-                              $"FROM BankCards WHERE id IN ({string.Join(", ", parameterNames)})";
+            cmd.CommandText =
+                "SELECT id, mcc_categories, bank_id, additional, last_digits, expires, card_limit, " +
+                "notification_date, notification_day, background_color, name " +
+                $"FROM BankCards WHERE id IN ({string.Join(", ", parameterNames)})";
 
             using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
@@ -145,11 +153,14 @@ namespace cashback_infrastructure.DB
                     expires TEXT,
                     card_limit INTEGER,
                     notification_date TEXT,
+                    notification_day INTEGER,
                     background_color TEXT NOT NULL,
                     name TEXT NOT NULL
                 );
 
-                CREATE INDEX IF NOT EXISTS ix_bankcards_bank ON BankCards (bank_id);";
+                CREATE INDEX IF NOT EXISTS ix_bankcards_bank ON BankCards (bank_id);
+                ALTER TABLE BankCards ADD COLUMN notification_day INTEGER;
+";
         }
 
         public override async Task<IBankCardEntity> SaveAsync(IBankCardEntity entity)
@@ -157,13 +168,16 @@ namespace cashback_infrastructure.DB
             using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            // Сериализуем словарь: теперь ключ — это IMCCEntity, используем его Id
-            var mccString = string.Join(";", entity.MccIdToCashbackValue.Select(kv => $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
+            var mccString = string.Join(";",
+                entity.MccIdToCashbackValue.Select(kv =>
+                    $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
 
             cmd.Parameters.AddWithValue("$mcc", mccString.Length > 0 ? mccString : DBNull.Value);
-            cmd.Parameters.AddWithValue("$bid", entity.Bank.Id);
+            cmd.Parameters.AddWithValue("$bid", (object?)entity.Bank?.Id ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$add", (object?)entity.AdditionalInfo ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$not",
+                (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$not_day", (object?)entity.NotificationDay ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$last", (object?)entity.LastDigits ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$exp", (object?)entity.Expires ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$card_limit", (object?)entity.Limit ?? DBNull.Value);
@@ -173,8 +187,10 @@ namespace cashback_infrastructure.DB
             if (entity.Id is null)
             {
                 cmd.CommandText =
-                    "INSERT INTO BankCards (mcc_categories, bank_id, additional, last_digits, expires, card_limit, notification_date, background_color, name) " +
-                    "VALUES ($mcc, $bid, $add, $last, $exp, $card_limit, $not, $background_color, $name) " +
+                    "INSERT INTO BankCards " +
+                    "(mcc_categories, bank_id, additional, last_digits, expires, card_limit, " +
+                    "notification_date, notification_day, background_color, name) " +
+                    "VALUES ($mcc, $bid, $add, $last, $exp, $card_limit, $not, $not_day, $background_color, $name) " +
                     "RETURNING id;";
 
                 var result = await cmd.ExecuteScalarAsync();
@@ -188,6 +204,7 @@ namespace cashback_infrastructure.DB
                     entity.LastDigits,
                     entity.Expires,
                     entity.NextNotification,
+                    entity.NotificationDay,
                     newId,
                     entity.BackGroundColor,
                     entity.Name);
@@ -197,7 +214,7 @@ namespace cashback_infrastructure.DB
                 cmd.CommandText =
                     "UPDATE BankCards " +
                     "SET mcc_categories = $mcc, bank_id = $bid, additional = $add, last_digits = $last, " +
-                    "expires = $exp, card_limit = $card_limit, notification_date = $not, " +
+                    "expires = $exp, card_limit = $card_limit, notification_date = $not, notification_day = $not_day, " +
                     "background_color = $background_color, name = $name " +
                     "WHERE id = $id";
 
@@ -228,6 +245,7 @@ namespace cashback_infrastructure.DB
             string? lastDigits,
             string? expires,
             DateTime? nextNotification,
+            int? notificationDay,
             int? id,
             string backGroundColor,
             string name)
@@ -239,6 +257,7 @@ namespace cashback_infrastructure.DB
             LastDigits = lastDigits;
             Expires = expires;
             NextNotification = nextNotification;
+            NotificationDay = notificationDay;
             Id = id;
             BackGroundColor = backGroundColor;
             Name = name;
@@ -248,6 +267,7 @@ namespace cashback_infrastructure.DB
         public IBankEntity Bank { get; init; }
         public string? AdditionalInfo { get; set; }
         public DateTime? NextNotification { get; set; }
+        public int? NotificationDay { get; set; }
         public int? Id { get; init; }
         public int? Limit { get; set; }
         public string? LastDigits { get; set; }

@@ -28,9 +28,10 @@ namespace cashback_infrastructure.DB
             var barcodeTypeName = reader.IsDBNull(2) ? null : reader.GetString(2);
             var shopId = reader.GetInt32(3);
             var notificationDate = reader.IsDBNull(4) ? null : reader.GetString(4);
-            var backgroundColor = reader.GetString(5);
-            var name = reader.GetString(6);
-            var categoryCashbacksString = reader.IsDBNull(7) ? null : reader.GetString(7);
+            var notificationDay = reader.IsDBNull(5) ? (int?)null : reader.GetInt32(5);
+            var backgroundColor = reader.GetString(6);
+            var name = reader.GetString(7);
+            var categoryCashbacksString = reader.IsDBNull(8) ? null : reader.GetString(8);
 
             var barcode = barcodeValue is null || barcodeTypeName is null
                 ? null
@@ -63,6 +64,7 @@ namespace cashback_infrastructure.DB
                 barcode,
                 shopId,
                 nextNotification,
+                notificationDay,
                 id,
                 backgroundColor,
                 name,
@@ -78,7 +80,8 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText =
-                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, background_color, name, category_cashbacks " +
+                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, notification_day, " +
+                "background_color, name, category_cashbacks " +
                 "FROM DiscountCards WHERE id = $id";
 
             cmd.Parameters.AddWithValue("$id", id.Value);
@@ -96,7 +99,8 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText =
-                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, background_color, name, category_cashbacks " +
+                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, notification_day, " +
+                "background_color, name, category_cashbacks " +
                 "FROM DiscountCards";
 
             using var reader = await cmd.ExecuteReaderAsync();
@@ -120,7 +124,8 @@ namespace cashback_infrastructure.DB
             }
 
             cmd.CommandText =
-                $"SELECT id, barcode_value, barcode_type, shop_id, notification_date, background_color, name, category_cashbacks " +
+                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, notification_day, " +
+                "background_color, name, category_cashbacks " +
                 $"FROM DiscountCards WHERE id IN ({string.Join(", ", parameterNames)})";
 
             using var reader = await cmd.ExecuteReaderAsync();
@@ -137,12 +142,15 @@ namespace cashback_infrastructure.DB
                     barcode_type TEXT,
                     shop_id INTEGER NOT NULL,
                     notification_date TEXT,
+                    notification_day INTEGER,
                     background_color TEXT NOT NULL,
                     name TEXT NOT NULL,
                     category_cashbacks TEXT
                 );
 
-                CREATE INDEX IF NOT EXISTS ix_discountcards_shop ON DiscountCards (shop_id);";
+                CREATE INDEX IF NOT EXISTS ix_discountcards_shop ON DiscountCards (shop_id);
+                ALTER TABLE DiscountCards ADD COLUMN notification_day INTEGER;
+";
         }
 
         public override async Task<IDiscountCardEntity> SaveAsync(IDiscountCardEntity entity)
@@ -154,21 +162,29 @@ namespace cashback_infrastructure.DB
             var barcodeFormat = entity.Barcode is null ? DBNull.Value : (object?)entity.Barcode.Format.ToString();
 
             // Сериализация словаря категорий
-            var categoryCashbacksString = string.Join(";", entity.CategoryIdToCashbackValue.Select(kv => $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
+            var categoryCashbacksString = string.Join(";",
+                entity.CategoryIdToCashbackValue.Select(kv =>
+                    $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
 
             cmd.Parameters.AddWithValue("$barcode_value", barcodeValue);
             cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
             cmd.Parameters.AddWithValue("$shop_id", entity.ShopId);
-            cmd.Parameters.AddWithValue("$not", (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$not",
+                (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$not_day", (object?)entity.NotificationDay ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
             cmd.Parameters.AddWithValue("$name", entity.Name);
-            cmd.Parameters.AddWithValue("$cat_cashbacks", categoryCashbacksString.Length > 0 ? categoryCashbacksString : DBNull.Value);
+            cmd.Parameters.AddWithValue("$cat_cashbacks",
+                categoryCashbacksString.Length > 0 ? categoryCashbacksString : DBNull.Value);
 
             if (entity.Id is null)
             {
                 cmd.CommandText =
-                    "INSERT INTO DiscountCards (barcode_value, barcode_type, shop_id, notification_date, background_color, name, category_cashbacks) " +
-                    "VALUES ($barcode_value, $barcode_type, $shop_id, $not, $background_color, $name, $cat_cashbacks) " +
+                    "INSERT INTO DiscountCards " +
+                    "(barcode_value, barcode_type, shop_id, notification_date, notification_day, " +
+                    "background_color, name, category_cashbacks) " +
+                    "VALUES ($barcode_value, $barcode_type, $shop_id, $not, $not_day, " +
+                    "$background_color, $name, $cat_cashbacks) " +
                     "RETURNING id;";
 
                 var result = await cmd.ExecuteScalarAsync();
@@ -178,6 +194,7 @@ namespace cashback_infrastructure.DB
                     entity.Barcode,
                     entity.ShopId,
                     entity.NextNotification,
+                    entity.NotificationDay,
                     newId,
                     entity.BackGroundColor,
                     entity.Name,
@@ -188,8 +205,8 @@ namespace cashback_infrastructure.DB
                 cmd.CommandText =
                     "UPDATE DiscountCards " +
                     "SET barcode_value = $barcode_value, barcode_type = $barcode_type, " +
-                    "shop_id = $shop_id, notification_date = $not, background_color = $background_color, " +
-                    "name = $name, category_cashbacks = $cat_cashbacks " +
+                    "shop_id = $shop_id, notification_date = $not, notification_day = $not_day, " +
+                    "background_color = $background_color, name = $name, category_cashbacks = $cat_cashbacks " +
                     "WHERE id = $id";
 
                 cmd.Parameters.AddWithValue("$id", entity.Id.Value);
@@ -209,7 +226,8 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText =
-                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, background_color, name, category_cashbacks " +
+                "SELECT id, barcode_value, barcode_type, shop_id, notification_date, notification_day, " +
+                "background_color, name, category_cashbacks " +
                 "FROM DiscountCards WHERE shop_id = $shopID";
 
             cmd.Parameters.AddWithValue("$shopID", shopID.Value);
@@ -227,6 +245,7 @@ namespace cashback_infrastructure.DB
             IBarcode? barcode,
             int shopId,
             DateTime? nextNotification,
+            int? notificationDay,
             int? id,
             string backGroundColor,
             string name,
@@ -235,6 +254,7 @@ namespace cashback_infrastructure.DB
             Barcode = barcode;
             ShopId = shopId;
             NextNotification = nextNotification;
+            NotificationDay = notificationDay;
             Id = id;
             BackGroundColor = backGroundColor;
             Name = name;
@@ -245,6 +265,7 @@ namespace cashback_infrastructure.DB
         public IBarcode? Barcode { get; set; }
         public int ShopId { get; init; }
         public DateTime? NextNotification { get; set; }
+        public int? NotificationDay { get; set; }
         public string BackGroundColor { get; set; }
         public string Name { get; set; }
         public Dictionary<int, double> CategoryIdToCashbackValue { get; init; }

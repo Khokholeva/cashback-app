@@ -50,11 +50,10 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories
             if (string.IsNullOrWhiteSpace(newValue))
             {
                 IsErrorValue = true;
+                return;
             }
             else
-            {
                 IsErrorValue = false;
-            }
 
             if (!Regex.IsMatch(newValue, @"^[0-9,]+$") || !double.TryParse(newValue, out var result))
                 valueString = oldValue ?? string.Empty;

@@ -108,7 +108,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         var popup = _colorPickerPopupFactory(_viewModel.SelectedColorHex);
 
         // 2. Находим родительскую страницу, чтобы вызвать ShowPopupAsync
-        var parentPage = this.Parent.FindParent<Page>();
+        var parentPage = this.FindParent<Page>();
 
         if (parentPage != null)
         {
@@ -142,7 +142,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
             return false;
 
         // Если изменения есть — показываем диалог (плашку)
-        var page = this.Parent.FindParent<Page>();
+        var page = this.FindParent<Page>();
 
         if (page != null)
         {
@@ -168,7 +168,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         if (sender is not Border border || border.BindingContext is not CategoryListItem item)
             return;
 
-        var parentPage = Parent.FindParent<Page>();
+        var parentPage = this.FindParent<Page>();
         if (parentPage == null) return;
 
         var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.MCCsNamesToIds.Keys, "Все покупки", true ));
@@ -182,7 +182,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
 
     private async void OnBankClicked(object sender, TappedEventArgs e)
     {
-        var parentPage = Parent.FindParent<Page>();
+        var parentPage = this.FindParent<Page>();
         if (parentPage == null) return;
 
         var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.BankNameToBank.Keys, BankDefault, false));

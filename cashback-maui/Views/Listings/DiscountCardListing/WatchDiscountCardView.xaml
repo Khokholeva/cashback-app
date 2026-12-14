@@ -26,7 +26,7 @@
                             <TapGestureRecognizer Tapped="OnBarcodeTapped" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="5">
-                            <Image Source="{Binding BarcodeImage}" HeightRequest="100" Aspect="AspectFill" />
+                            <Image Source="{Binding BarcodeImage}" HeightRequest="100" Aspect="AspectFit" />
                             <Label Text="Нажмите, чтобы увеличить" FontSize="12" HorizontalOptions="Center" TextColor="Gray" />
                         </VerticalStackLayout>
                     </Border>

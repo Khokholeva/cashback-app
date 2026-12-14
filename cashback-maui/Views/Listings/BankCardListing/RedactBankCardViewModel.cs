@@ -204,7 +204,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     SelectedColorHex,
                     CardName,
                     nextNotification,
-                    _originalItem is null ? null : _originalItem.CardEntity.Id
+                    _originalItem?.CardEntity.Id,
+                    SelectedDay
                 )
             );
 
@@ -245,6 +246,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private void AddCategory()
         {
             Categories.Add(new CategoryListItem("", string.Empty));
+            ScrollToCategoryRequested?.Invoke(Categories.Count - 1);
             IsDirty = true;
         }
 
@@ -253,12 +255,15 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnExpiresMonthChanged(string? oldValue, string newValue)
         {
             IsDirty = true;
-            if (!Regex.IsMatch(newValue, @"^[0-9]+$") || !int.TryParse(newValue, out var res))
+            if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
                 expiresMonth = oldValue ?? string.Empty;
-            else if (res < 0)
-                expiresMonth = "0";
-            else if (res > 12)
-                expiresMonth = "12";
+            if (int.TryParse(newValue, out var res))
+            {
+                if (res < 0)
+                    expiresMonth = "0";
+                else if (res > 12)
+                    expiresMonth = "12";
+            }
         }
         partial void OnExpiresYearChanged(string value) => IsDirty = true;
         partial void OnSelectedColorHexChanged(string value) => IsDirty = true;

@@ -14,8 +14,9 @@ namespace cashback_maui.EntitiesFromUI
             string backGroundColor, 
             string name, 
             Dictionary<int, double> categoryIdToCashbackValue, 
-            DateTime? nextNotification, 
-            int? id
+            DateTime? nextNotification,
+            int? id,
+            int? notificationDay
             )
         {
             Barcode = barcode;
@@ -25,6 +26,7 @@ namespace cashback_maui.EntitiesFromUI
             CategoryIdToCashbackValue = categoryIdToCashbackValue;
             NextNotification = nextNotification;
             Id = id;
+            NotificationDay = notificationDay;
         }
 
         public IBarcode? Barcode { get; }
@@ -40,5 +42,6 @@ namespace cashback_maui.EntitiesFromUI
         public DateTime? NextNotification { get; set; }
 
         public int? Id { get; }
+        public int? NotificationDay { get; set; }
     }
 }
