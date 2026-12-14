@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace cashback_maui.Views.Listings.BankCardListing.Categories
@@ -44,9 +45,9 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories
             this.ShouldAutomaticallyPickName = ShouldAutomaticallyPickName;
         }
 
-        partial void OnValueStringChanged(string value)
+        partial void OnValueStringChanged(string? oldValue, string newValue)
         {
-            if (string.IsNullOrWhiteSpace(value) || (double.TryParse(value, out var result) && (result > 100 || result < 0)))
+            if (string.IsNullOrWhiteSpace(newValue))
             {
                 IsErrorValue = true;
             }
@@ -54,6 +55,14 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories
             {
                 IsErrorValue = false;
             }
+
+            if (!Regex.IsMatch(newValue, @"^[0-9,]+$") || !double.TryParse(newValue, out var result))
+                valueString = oldValue ?? string.Empty;
+
+            else if (result < 0)
+                valueString = "0";
+            else if ( result > 100)
+                valueString = "100";
         }
     }
 }

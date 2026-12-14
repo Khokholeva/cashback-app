@@ -14,20 +14,12 @@ namespace cashback_infrastructure
                 .Where(_field => _field.IsLiteral)
                 .ToDictionary(
                     _field => _field.Name.ToLower(),
-                    _field => (BarcodeFormat)_field.GetRawConstantValue());
+                    _field => (BarcodeFormat)_field.GetRawConstantValue(),
+                    StringComparer.OrdinalIgnoreCase);
 
         public static BarcodeFormat ToBarcodeFormat(this string stringFormat)
         {
-            if (stringToBarcodeType is null)
-                stringToBarcodeType = typeof(BarcodeFormat)
-                .GetFields()
-                .Where(field => field.IsLiteral)
-                .ToDictionary(
-                    field => field.Name.ToLower(),
-                    field => (BarcodeFormat)field.GetRawConstantValue());
-
-
-            return stringToBarcodeType.TryGetValue(stringFormat.ToLower(), out var fmt)
+            return StringToBarcodeType.TryGetValue(stringFormat.ToLower(), out var fmt)
                     ? fmt
                     : throw new KeyNotFoundException($"Тип штрихкода {stringFormat} не существует!");
         }

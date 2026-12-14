@@ -22,7 +22,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private readonly Dictionary<int, string> _mCCsIdsToNames = [];
         public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => _mCCsIdsToNames; }
 
-        private readonly Dictionary<string, int> _mCCsNamesToIds = [];
+        private readonly Dictionary<string, int> _mCCsNamesToIds = new(StringComparer.OrdinalIgnoreCase);
         public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => _mCCsNamesToIds; }
 
         private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
@@ -71,8 +71,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
             await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
             {
-                _mCCsIdsToNames.Add(entity.Id.Value, entity.Name);
-                _mCCsNamesToIds.Add(entity.Name, entity.Id.Value);
+                _mCCsIdsToNames[entity.Id.Value] = entity.Name;
+                _mCCsNamesToIds[entity.Name.Trim()] = entity.Id.Value;
             }
         }
 
@@ -132,8 +132,9 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public async Task SaveMCCAsync(IMCCEntity mCCEntity)
         {
             var mccWithId = await _mccLocalRepo.SaveAsync(mCCEntity);
-            _mCCsIdsToNames.Add(mccWithId.Id.Value, mccWithId.Name);
-            _mCCsNamesToIds.Add(mccWithId.Name, mccWithId.Id.Value);
+
+            _mCCsIdsToNames[mccWithId.Id.Value] = mccWithId.Name;
+            _mCCsNamesToIds[mccWithId.Name.Trim()] = mccWithId.Id.Value;
 
         }
     }

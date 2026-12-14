@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using cashback_domain.Entities;
 using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
@@ -137,7 +139,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         {
             if (!await CheckAndAddCategories())
                 return;
-            if (!await ValidateAllFields())
+            if (!ValidateAllFields())
                 return;
 
             DateTime? nextNotification = null; //// 0
@@ -192,8 +194,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 new BankCardFromUI(
                     Categories.ToDictionary(
                         c => _listViewModel.MCCsNamesToIds[c.Name],
-                        c => double.Parse(c.ValueString)
-                    ),
+                        c => double.Parse(c.ValueString, CultureInfo.InvariantCulture)
+                        ),
                     _listViewModel.BankNameToBank[BankName],
                     Note,
                     int.TryParse(Limit, out var res) ? res : null,
@@ -248,7 +250,16 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         // CommunityToolkit.Mvvm автоматически вызывает эти методы при изменении свойств
         partial void OnLastDigitsChanged(string value) => IsDirty = true;
-        partial void OnExpiresMonthChanged(string value) => IsDirty = true;
+        partial void OnExpiresMonthChanged(string? oldValue, string newValue)
+        {
+            IsDirty = true;
+            if (!Regex.IsMatch(newValue, @"^[0-9]+$") || !int.TryParse(newValue, out var res))
+                expiresMonth = oldValue ?? string.Empty;
+            else if (res < 0)
+                expiresMonth = "0";
+            else if (res > 12)
+                expiresMonth = "12";
+        }
         partial void OnExpiresYearChanged(string value) => IsDirty = true;
         partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
         partial void OnNoteChanged(string value) => IsDirty = true;
@@ -280,25 +291,20 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     continue;
 
                 // 4. Если категории нет в базе
-                if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name.ToLowerInvariant()))
+                if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name))
                     await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
             }
 
             return true;
         }
 
-        private async Task<bool> ValidateAllFields()
+        private bool ValidateAllFields()
         {
-            var validationRes = await Task.Run(async () =>
-            {
-                // 1. Проверка банка
-                if (string.IsNullOrWhiteSpace(BankName))
-                    return (false, "имя банка");
-                if (string.IsNullOrWhiteSpace(CardName))
-                    return (false, "имя карты");
-
-                return (true, "");
-            });
+            var validationRes = (true, "");
+            if (string.IsNullOrWhiteSpace(BankName))
+                validationRes = (false, "имя банка");
+            if (string.IsNullOrWhiteSpace(CardName))
+                validationRes = (false, "имя карты");
 
             if (!validationRes.Item1)
             {
