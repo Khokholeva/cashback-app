@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Globalization;
 using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
@@ -116,7 +117,7 @@ public partial class RedactDiscountCardViewModel : ObservableObject
     {
         if (!await CheckAndAddCategories())
             return;
-        if (!await ValidateAllFields())
+        if (!ValidateAllFields())
             return;
 
         DateTime? nextNotification = null;
@@ -147,8 +148,8 @@ public partial class RedactDiscountCardViewModel : ObservableObject
                 SelectedColorHex,
                 CardName,
                 Categories.ToDictionary(
-                    c => _listViewModel.MCCsNamesToIds[c.Name.ToLowerInvariant()],
-                    c => double.Parse(c.ValueString)
+                    c => _listViewModel.MCCsNamesToIds[c.Name],
+                    c => double.Parse(c.ValueString, CultureInfo.InvariantCulture)
                 ),
                 nextNotification,
                 _originalItem?.CardEntity.Id
@@ -193,24 +194,20 @@ public partial class RedactDiscountCardViewModel : ObservableObject
             if (category.IsErrorName && category.IsErrorValue)
                 continue;
 
-            if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name.ToLowerInvariant()))
+            if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name))
                 await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
         }
 
         return true;
     }
 
-    private async Task<bool> ValidateAllFields()
+    private bool ValidateAllFields()
     {
-        var validationRes = await Task.Run(() =>
-        {
-            if (string.IsNullOrWhiteSpace(ShopName))
-                return (false, "имя магазина");
-            if (string.IsNullOrWhiteSpace(CardName))
-                return (false, "имя карты");
-
-            return (true, "");
-        });
+        var validationRes = (true, "");
+        if (string.IsNullOrWhiteSpace(ShopName))
+            validationRes = (false, "имя магазина");
+        if (string.IsNullOrWhiteSpace(CardName))
+            validationRes = (false, "имя карты");
 
         if (!validationRes.Item1)
         {
