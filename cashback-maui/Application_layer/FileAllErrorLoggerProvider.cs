@@ -1,24 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 
 namespace cashback_maui
 {
-    internal class FileAllErrorAndDebugLoggerProvider : ILoggerProvider
+    internal class FileAllErrorLoggerProvider : ILoggerProvider
     {
         private readonly string _filePath;
 
-        public FileAllErrorAndDebugLoggerProvider(string filePath) => _filePath = filePath;
+        public FileAllErrorLoggerProvider(string filePath) => _filePath = filePath;
 
-        public ILogger CreateLogger(string categoryName) => new FileAllErrorAndDebugLogger(_filePath);
+        public ILogger CreateLogger(string categoryName) => new FileAllErrorLogger(_filePath);
 
         public void Dispose() { }
 
-        private class FileAllErrorAndDebugLogger : ILogger
+        private class FileAllErrorLogger : ILogger
         {
             private readonly string _filePath;
-            public FileAllErrorAndDebugLogger(string filePath) => _filePath = filePath;
+            public FileAllErrorLogger(string filePath) => _filePath = filePath;
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
             public bool IsEnabled(LogLevel logLevel) => true;
 

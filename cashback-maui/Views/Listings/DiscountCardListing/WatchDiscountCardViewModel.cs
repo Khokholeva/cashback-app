@@ -15,10 +15,17 @@ public partial class WatchDiscountCardViewModel : ObservableObject
     [ObservableProperty] private bool hasBarcode;
     [ObservableProperty] private ImageSource? fullscreenBarcodeImage;
     [ObservableProperty] private bool isFullscreenBarcodeLoading;
+    [ObservableProperty] private string shopName;
+
+    [ObservableProperty] private int? notificationDay;
+    [ObservableProperty] private TimeSpan? notificationTime;
+    public bool HasNotification => NotificationDay.HasValue && NotificationTime.HasValue;
 
     private IBarcode? _barcode;
 
     public ObservableCollection<CategoryListItem> Categories { get; } = new();
+
+    public bool HasCategories => Categories.Count > 0;
 
     public WatchDiscountCardViewModel(DiscountCardListItem fillData, DiscountCardListViewModel listViewModel)
     {
@@ -34,6 +41,12 @@ public partial class WatchDiscountCardViewModel : ObservableObject
             _barcode = entity.Barcode;
         }
 
+        if (entity.NotificationDay is int day && entity.NotificationTime is TimeSpan time)
+        {
+            NotificationDay = day;
+            NotificationTime = time;
+        }
+
         // Загружаем категории (если они есть в сущности, иначе пустой список)
         // Предполагается, что у карты лояльности есть словарь категорий, как у банковской
         if (entity.CategoryIdToCashbackValue is not null)
@@ -45,6 +58,8 @@ public partial class WatchDiscountCardViewModel : ObservableObject
                     kv.Value.ToString()));
             }
         }
+
+        shopName = listViewModel.GetCardShopInfo(entity).Name;
     }
 
     private async Task LoadBarcodeImage(IBarcode barcode)

@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using cashback_domain.Entities;
+using cashback_maui.Extensions;
 
 namespace cashback_maui.Views
 {
@@ -23,18 +24,11 @@ namespace cashback_maui.Views
         }
 
         public string BackGroundColor => CardEntity.BackGroundColor;
-        public string TextColor => ConvertColorToBWContrast(BackGroundColor);
+        public string TextColor => BackGroundColor.ConvertColorToBWContrast();
 
         public DiscountCardListItem(IDiscountCardEntity cardEntity)
         {
             CardEntity = cardEntity ?? throw new ArgumentNullException(nameof(cardEntity));
-        }
-
-        public string ConvertColorToBWContrast(string colorAsHex)
-        {
-            var actualColor = Color.FromArgb(colorAsHex);
-            var yiq = (actualColor.Red * 299 + actualColor.Green * 587 + actualColor.Blue * 114) / 1000;
-            return yiq >= 0.5 ? Colors.Black.ToHex() : Colors.White.ToHex();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

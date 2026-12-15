@@ -32,13 +32,36 @@
                     </Border>
 
                     <!-- НОМЕР КАРТЫ -->
-                    <VerticalStackLayout Spacing="5">
+                    <VerticalStackLayout Spacing="5" IsVisible="{Binding HasBarcode}">
                         <Label Text="Номер карты" TextColor="Black" FontAttributes="Bold" />
                         <Entry Text="{Binding CardNumber}" IsReadOnly="True" BackgroundColor="White" TextColor="Black" />
                     </VerticalStackLayout>
 
+                    <!-- ИМЯ МАГАЗИНА -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Магазин" TextColor="Black" FontAttributes="Bold" />
+                        <Entry Text="{Binding ShopName}" IsReadOnly="True" BackgroundColor="White" TextColor="Black" />
+                    </VerticalStackLayout>
+
+                    <!-- ДАТА УВЕДОМЛЕНИЯ -->
+                    <VerticalStackLayout Spacing="5" IsVisible="{Binding HasNotification}">
+                        <Label Text="Уведомление" TextColor="Black" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Entry Grid.Column="0"
+                                   Text="{Binding NotificationDay, StringFormat='{0}-е число'}"
+                                   IsReadOnly="True"
+                                   BackgroundColor="White"
+                                   TextColor="Black" />
+                            <Entry Grid.Column="1"
+                                   Text="{Binding NotificationTime, StringFormat='{0:hh\\:mm}'}"
+                                   IsReadOnly="True"
+                                   BackgroundColor="White"
+                                   TextColor="Black" />
+                        </Grid>
+                    </VerticalStackLayout>
+
                     <!-- ЗАГОЛОВОК КАТЕГОРИЙ -->
-                    <Label Text="Категории кешбека" TextColor="Black" FontAttributes="Bold" Margin="0,10,0,0" />
+                    <Label Text="Категории кешбека" IsVisible="{Binding HasCategories}" TextColor="Black" FontAttributes="Bold" Margin="0,10,0,0" />
 
                 </VerticalStackLayout>
             </CollectionView.Header>

@@ -50,7 +50,7 @@ namespace cashback_maui
             var context = Android.App.Application.Context;
             var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
             var logPath = Path.Combine(externalDir ?? FileSystem.AppDataDirectory, "app_log.txt");
-            builder.Logging.AddProvider(new FileAllErrorAndDebugLoggerProvider(logPath));
+            builder.Logging.AddProvider(new FileAllErrorLoggerProvider(logPath));
 #endif
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();

@@ -11,10 +11,10 @@
     Margin="0,64,10,0">
 
     <Border
-        WidthRequest="320"
+        WidthRequest="200"
         BackgroundColor="{StaticResource AppBackground}"
         StrokeThickness="0"
-        StrokeShape="RoundRectangle 20"
+        StrokeShape="RoundRectangle 16"
         Padding="0">
 
         <VerticalStackLayout Spacing="0">
@@ -23,13 +23,13 @@
                 x:Name="EditButton"
                 Text="Изменить карту"
                 ImageSource="edit_card.svg"
-                ContentLayout="Left, 16"
-                FontSize="20"
+                ContentLayout="Left, 12"
+                FontSize="16"
                 TextColor="{StaticResource Primary}"
                 BackgroundColor="Transparent"
                 BorderWidth="0"
-                Padding="28,0"
-                HeightRequest="76"
+                Padding="20,0"
+                HeightRequest="52"
                 HorizontalOptions="Fill"
                 Clicked="OnEditClicked"
                 IsVisible="False"/>
@@ -37,7 +37,7 @@
             <BoxView
                 x:Name="Separator"
                 HeightRequest="1"
-                Margin="20,0"
+                Margin="16,0"
                 BackgroundColor="#D8D0CC"
                 IsVisible="False"/>
 
@@ -45,13 +45,13 @@
                 x:Name="DeleteButton"
                 Text="Удалить"
                 ImageSource="delete_icon.svg"
-                ContentLayout="Left, 16"
-                FontSize="20"
+                ContentLayout="Left, 12"
+                FontSize="16"
                 TextColor="#D32F2F"
                 BackgroundColor="Transparent"
                 BorderWidth="0"
-                Padding="28,0"
-                HeightRequest="76"
+                Padding="20,0"
+                HeightRequest="52"
                 HorizontalOptions="Fill"
                 Clicked="OnDeleteClicked"
                 IsVisible="False"/>

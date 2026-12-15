@@ -15,7 +15,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
 {
     public partial class RedactBankCardViewModel : BaseRedactCardViewmodel
     {
-        private readonly INotificationManager _notificationManager; //// 0
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
@@ -39,11 +38,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         [ObservableProperty]
         private string limit = string.Empty;
 
-        [ObservableProperty]
-        private int selectedDay = 1;
 
-        [ObservableProperty]
-        private TimeSpan selectedTime = new TimeSpan(12, 0, 0);
 
         // Список дней от 1 до 31
         public List<int> AvailableDays { get; } = Enumerable.Range(1, 31).ToList();
@@ -61,11 +56,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel, 
             BankCardListItem? fillData, 
-            INotificationManager notificationManager) //// 0
+            INotificationManager notificationManager) : base(notificationManager)
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
-            _notificationManager = notificationManager; //// 0
 
             if (fillData is not null)
             {
@@ -106,11 +100,12 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
 
                 AreNotificationsEnabled = fillData.CardEntity.NotificationTime is not null;
-                selectedDay = fillData.CardEntity.NotificationDay ?? 1;
+                
 
                 if (AreNotificationsEnabled)
                 {
-                    selectedTime = fillData.CardEntity.NotificationTime!.Value;
+                    SelectedDay = fillData.CardEntity.NotificationDay!.Value;
+                    SelectedTime = fillData.CardEntity.NotificationTime!.Value;
                 }
             }
 
@@ -160,15 +155,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 )
             );
 
-            if (previousNotification != (AreNotificationsEnabled ? SelectedTime : null) ||
-                previousNotificationDay != (AreNotificationsEnabled ? SelectedDay : null)) //// 0
-            {
-                if (previousNotification is not null)
-                    await _notificationManager.CancelBankCardNotifications(savedCard.CardEntity);
-
-                if (AreNotificationsEnabled)
-                    await _notificationManager.ScheduleBankCardNotification(savedCard.CardEntity);
-            }
+            ScheduleNotification(previousNotification, previousNotificationDay, savedCard.CardEntity);
 
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
 
@@ -226,8 +213,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
         partial void OnNoteChanged(string value) => IsDirty = true;
         partial void OnLimitChanged(string value) => IsDirty = true;
-        partial void OnSelectedDayChanged(int value) => IsDirty = true;
-        partial void OnSelectedTimeChanged(TimeSpan value) => IsDirty = true;
 
         private bool ValidateAllFields()
         {
