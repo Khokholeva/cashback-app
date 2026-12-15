@@ -7,7 +7,7 @@
 
     public static class EntityExtensions
     {
-        public static bool Equals<TEntity,TID>(this TEntity entity, TEntity other)
+        public static bool Equals<TEntity, TID>(this TEntity entity, TEntity other)
             where TEntity : IEntity<TID>
         {
             if (other is null || other.Id is null) return false;

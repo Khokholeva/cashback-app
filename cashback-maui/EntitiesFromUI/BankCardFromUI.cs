@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 
 namespace cashback_maui.EntitiesFromUI
 {
@@ -9,7 +6,7 @@ namespace cashback_maui.EntitiesFromUI
     {
         public BankCardFromUI(
             Dictionary<int, double> mccIdToCashbackValue,
-            IBankEntity bank, 
+            IBankEntity bank,
             string? additionalInfo,
             int? limit,
             string? lastDigits,

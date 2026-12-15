@@ -1,8 +1,7 @@
-using cashback_domain.Entities;
-using cashback_maui.Extensions;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
+using cashback_domain.Entities;
+using cashback_maui.Extensions;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {

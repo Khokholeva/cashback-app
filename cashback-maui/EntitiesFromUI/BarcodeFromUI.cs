@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_domain.Entities.Cards.Discount_Card;
+﻿using cashback_domain.Entities.Cards.Discount_Card;
 
 namespace cashback_maui.EntitiesFromUI
 {

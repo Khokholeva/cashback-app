@@ -1,9 +1,9 @@
-﻿using cashback_maui.Navigation;
-using cashback_maui.Views.Listings.DiscountCardListing;
+﻿using cashback_maui.Application_layer.Notifications;
+using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
+using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
-using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui;
 
@@ -35,7 +35,7 @@ public partial class MainPage : ContentPage
         _loading = loading;
         _promotionView = promotionView;
         _notificationManager = notificationManager;
-        
+
         ContentManager.NavigationChanged += OnNavigationChanged;
     }
 
@@ -81,10 +81,10 @@ public partial class MainPage : ContentPage
         ContentManager.SetRoot(_discountsView);
     }
 
-    private void OnPromotionClicked(object sender, EventArgs e)
-    {
-        ContentManager.SetRoot(_promotionView);
-    }
+    //private void OnPromotionClicked(object sender, EventArgs e)
+    //{
+        //ContentManager.SetRoot(_promotionView);
+    //}
 
 
     //Обновление нижней навигации
@@ -102,8 +102,8 @@ public partial class MainPage : ContentPage
         DiscountIndicator.IsVisible =
             ReferenceEquals(ContentManager.CurrentRoot, _discountsView);
 
-        PromotionIndicator.IsVisible =
-            ReferenceEquals(ContentManager.CurrentRoot, _promotionView);
+        //PromotionIndicator.IsVisible =
+            //ReferenceEquals(ContentManager.CurrentRoot, _promotionView);
 
         //Цвет иконок
         CashbackIcon.Source = CashbackIndicator.IsVisible
@@ -114,9 +114,9 @@ public partial class MainPage : ContentPage
             ? "discount_cards_light.svg"
             : "discount_cards_dark.svg";
 
-        PromotionIcon.Source = PromotionIndicator.IsVisible
-            ? "promotion_light.svg"
-            : "promotion_dark.svg";
+        //PromotionIcon.Source = PromotionIndicator.IsVisible
+            //? "promotion_light.svg"
+            //: "promotion_dark.svg";
     }
 
     //Системная кнопка Android Back

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace cashback_maui.Extensions
+﻿namespace cashback_maui.Extensions
 {
     public static class VisualTreeExtensions
     {

@@ -1,11 +1,9 @@
-using System.Collections.ObjectModel;
 using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.Extensions;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui.Extensions;
-using CommunityToolkit.Maui.Views;
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 
@@ -190,7 +188,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         var parentPage = this.FindParent<Page>();
         if (parentPage == null) return;
 
-        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.MCCsNamesToIds.Keys, "Все покупки", true ));
+        var result = await parentPage.ShowPopupAsync<string>(CreateCategoryPickerPopup(_cardViewModel.MCCsNamesToIds.Keys, "Все покупки", true));
 
         if (result.Result is not null)
         {

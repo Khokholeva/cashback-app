@@ -1,9 +1,6 @@
-﻿using cashback_maui;
-using cashback_maui.Views.Listings;
-using cashback_maui.Views.Listings.BankCardListing;
+﻿using cashback_maui.Views.Listings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Collections.ObjectModel;
 
 namespace cashback_maui.Views;
 

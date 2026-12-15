@@ -1,9 +1,6 @@
 ﻿
 using cashback_domain.Entities;
-using cashback_infrastructure.DB;
 using cashback_infrastructure.DB.LocalDB;
-using cashback_maui.Navigation;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace cashback_maui

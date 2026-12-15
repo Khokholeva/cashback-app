@@ -1,14 +1,12 @@
-﻿using System.Collections.ObjectModel;
-using System.Globalization;
+﻿using System.Globalization;
 using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
+using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using cashback_maui.Application_layer.Notifications;
-using cashback_maui.Extensions;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
@@ -71,7 +69,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
                     }
                 }
             }
-            
+
         }
 
         // Подписываемся на изменение коллекции

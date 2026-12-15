@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace cashback_maui.Views.Listings.Promocodes

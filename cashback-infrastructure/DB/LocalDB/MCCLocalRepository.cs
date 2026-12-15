@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
 namespace cashback_infrastructure.DB

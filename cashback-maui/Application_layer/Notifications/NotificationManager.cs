@@ -146,7 +146,7 @@ public class NotificationManager : INotificationManager
         await CancelPromotionNotifications(entity);
         if (entity.Id is null || entity.ValidUntil is null || entity.IsUsed)
             return;
-        
+
         var expirationDate = entity.ValidUntil.Value;
 
         var threeDaysDate = expirationDate.AddDays(-3);

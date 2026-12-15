@@ -1,6 +1,4 @@
-﻿using cashback_domain.Enums;
-
-namespace cashback_domain.Entities
+﻿namespace cashback_domain.Entities
 {
     public interface IPromotionEntity : IEntity<int?>
     {

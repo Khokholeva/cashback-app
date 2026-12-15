@@ -1,20 +1,20 @@
-﻿using cashback_domain.Entities;
+﻿using System.Globalization;
+using cashback_domain.Entities;
 using cashback_infrastructure.DB;
+using cashback_infrastructure.DB.LocalDB;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
-using cashback_maui.Views.Loading;
 using cashback_maui.Views.Listings.Promocodes;
+using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using ZXing.Net.Maui.Controls;
-using cashback_infrastructure.DB.LocalDB;
-using Microsoft.Maui.Handlers;
 
 namespace cashback_maui
 {
@@ -22,6 +22,9 @@ namespace cashback_maui
     {
         public static MauiApp CreateMauiApp()
         {
+            CultureInfo.DefaultThreadCurrentUICulture =
+        CultureInfo.GetCultureInfo("en-US");
+
             var builder = MauiApp.CreateBuilder();
 
             builder

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_maui.Application_layer.Notifications;
+﻿using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 

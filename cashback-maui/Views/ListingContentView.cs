@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_maui.Navigation;
+﻿using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
 
 namespace cashback_maui.Views

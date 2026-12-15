@@ -30,8 +30,8 @@ public partial class TopPanelRoot : ContentView
         if (Application.Current?.MainPage is not null)
         {
             await Application.Current.MainPage.DisplayAlert(
-                "Внимание", 
-                "Этот функционал пока не реализован", 
+                "Внимание",
+                "Этот функционал пока не реализован",
                 "OK");
         }
     }
