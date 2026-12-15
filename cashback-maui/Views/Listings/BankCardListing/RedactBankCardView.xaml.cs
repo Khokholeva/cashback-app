@@ -27,7 +27,9 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     BankCardListItem? fillData,
     Func<string, ColorPickerPopup> colorPickerPopupFactory,
     INotificationManager notificationManager, //// 0
-    Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup)
+    Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup,
+    Func<BankCardListItem?, RedactBankCardViewModel> createRedactViewModel
+    )
     {
         InitializeComponent();
 
@@ -35,7 +37,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         CreateCategoryPickerPopup = createCategoryPickerPopup;
         _colorPickerPopupFactory = colorPickerPopupFactory;
         _contentManager = contentManager;
-        _viewModel = new RedactBankCardViewModel(cardViewModel, fillData, notificationManager);
+        _viewModel = createRedactViewModel(fillData);
         _cardViewModel = cardViewModel;
         BindingContext = _viewModel;
         _notificationManager = notificationManager; //// 0

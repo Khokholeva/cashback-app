@@ -8,6 +8,7 @@ namespace cashback_domain.Entities
         public DateTime? ValidUntil { get; }
         public bool IsUsed { get; }
         public string Name { get; }
+        public string Code { get; }
         public string Description { get; }
     }
 }

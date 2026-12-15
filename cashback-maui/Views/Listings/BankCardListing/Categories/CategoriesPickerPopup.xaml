@@ -26,16 +26,13 @@
                        BackgroundColor="#F0F0F0"
                        MaxLength="30"/>
 
-
-
-
-            <!-- 3. Список предложений -->
+            <!-- 2. Список предложений -->
             <CollectionView Grid.Row="1" 
                             ItemsSource="{Binding Suggestions}"
                             SelectionMode="Single"
                             SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
 
-                <!-- 2. КНОПКА "ДОБАВИТЬ СВОЮ КАТЕГОРИЮ" -->
+                <!-- 3. КНОПКА "ДОБАВИТЬ СВОЮ КАТЕГОРИЮ" -->
                 <CollectionView.Header>
                     <VerticalStackLayout Spacing="8" Margin="0,0,0,5">
 

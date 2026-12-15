@@ -29,6 +29,9 @@ public partial class TopPanelCard : ContentView
             null,
             propertyChanged: OnMenuActionsChanged);
 
+    private bool _isMenuOpen;
+    private readonly Func<Action?, Action?, TopPanelMenuPopup> CreateTopPanelMenuPopup;
+
     public string Title
     {
         get => (string)GetValue(TitleProperty);
@@ -50,10 +53,11 @@ public partial class TopPanelCard : ContentView
     public event EventHandler? BackButtonClicked;
     public event EventHandler? MenuButtonClicked;
 
-    public TopPanelCard()
+    public TopPanelCard(Func<Action?, Action?, TopPanelMenuPopup> createTopPanelMenuPopup)
     {
         InitializeComponent();
         UpdateMenuButtonVisibility();
+        CreateTopPanelMenuPopup = createTopPanelMenuPopup;
     }
 
     private static void OnMenuActionsChanged(
@@ -78,22 +82,34 @@ public partial class TopPanelCard : ContentView
 
     private async void OnMenuClicked(object sender, EventArgs e)
     {
-        if (EditAction == null && DeleteAction == null)
+        if (_isMenuOpen)
             return;
 
-        var popup = new TopPanelMenuPopup(
-            EditAction,
-            DeleteAction);
+        _isMenuOpen = true;
+
+        if (EditAction == null && DeleteAction == null)
+            return;
 
         var parentPage = Parent.FindParent<Page>();
         if (parentPage == null) return;
 
-        await parentPage.ShowPopupAsync(
-            popup,
-            new PopupOptions
-            {
-                PageOverlayColor = Colors.Transparent,
-                CanBeDismissedByTappingOutsideOfPopup = true
-            });
+        try
+        {
+            var popup = CreateTopPanelMenuPopup(
+                EditAction,
+                DeleteAction);
+
+            await parentPage.ShowPopupAsync(
+                popup,
+                new PopupOptions
+                {
+                    PageOverlayColor = Colors.Transparent,
+                    CanBeDismissedByTappingOutsideOfPopup = true
+                });
+        }
+        finally
+        {
+            _isMenuOpen = false;
+        }
     }
 }
