@@ -59,6 +59,7 @@ namespace cashback_maui
             builder.Services.AddSingleton<IMCCLocalRepository, MCCLocalRepository>();
             builder.Services.AddSingleton<IShopLocalRepository, ShopLocalRepository>();
             builder.Services.AddSingleton<INotificationManager, NotificationManager>();
+            builder.Services.AddSingleton<IPromotionLocalRepository, PromotionLocalRepository>();
 
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<TopPanelCard>();

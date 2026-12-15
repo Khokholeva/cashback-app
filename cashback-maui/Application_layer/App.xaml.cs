@@ -41,6 +41,8 @@ namespace cashback_maui
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                     await sp.GetRequiredService<IShopLocalRepository>()
                         .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+                    await sp.GetRequiredService<IPromotionLocalRepository>()
+                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
                 }
             }
             );
