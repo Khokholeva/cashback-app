@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#EDDFDC</color>
+    <color name="colorPrimary">#000000</color>
     <color name="colorPrimaryDark">#EDDFDC</color>
-    <color name="colorAccent">#2B0B98</color>
+    <color name="colorAccent">#d5b4ad</color>
     
     <color name="notification_color">#EDDFDC</color>
 </resources>

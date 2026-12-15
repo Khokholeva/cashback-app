@@ -42,7 +42,7 @@
             VerticalOptions="Center">
 
             <SearchBar
-                Placeholder="Поиск по картам"
+                Placeholder="Поиск"
                 FontSize="14"
                 TextChanged="OnEntryTextChanged"
                 TextColor="{StaticResource TextColorSearch}"

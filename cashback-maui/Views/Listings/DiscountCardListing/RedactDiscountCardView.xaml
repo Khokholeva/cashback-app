@@ -81,7 +81,10 @@
                             </Grid>
                             <VerticalStackLayout Spacing="5" IsVisible="{Binding AreNotificationsEnabled}">
                                 <Picker ItemsSource="{Binding AvailableDays}" SelectedItem="{Binding SelectedDay}" BackgroundColor="White" Title="Выберите дату..." />
-                                <TimePicker Time="{Binding SelectedTime}" BackgroundColor="White" />
+                                <TimePicker x:Name="MyTimePicker"
+                                    Time="{Binding SelectedTime}"
+                                    BackgroundColor="White"
+                                    HandlerChanged="OnTimePickerHandlerChanged" />
                             </VerticalStackLayout>
 
                         </VerticalStackLayout>

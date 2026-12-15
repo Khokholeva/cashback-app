@@ -290,4 +290,15 @@ public partial class RedactDiscountCardView : ContentView
             RedactViewModel.IsDirty = true;
         }
     }
+
+    private void OnTimePickerHandlerChanged(object sender, EventArgs e)
+    {
+#if ANDROID
+        if (sender is TimePicker timePicker && timePicker.Handler?.PlatformView is Android.Widget.EditText editText)
+        {
+            // Устанавливаем цвет текста напрямую
+            editText.SetTextColor(Android.Graphics.Color.ParseColor("#000000"));
+        }
+#endif
+    }
 }

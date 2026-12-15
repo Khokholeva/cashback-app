@@ -122,7 +122,8 @@ namespace cashback_maui
                     item,
                     sp.GetRequiredService<Func<string, ColorPickerPopup>>(),
                     sp.GetRequiredService<INotificationManager>(),
-                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>()
+                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
+                    sp.GetRequiredService<Func<BankCardListItem?, RedactBankCardViewModel>>()
                 ));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
@@ -130,6 +131,21 @@ namespace cashback_maui
 
             builder.Services.AddSingleton<MainPage>();
             builder.Services.AddSingleton<LoadingView>();
+
+            builder.Services.AddSingleton<Func<Action?, Action?, TopPanelMenuPopup>>(sp =>
+                (onEdit, onDelete) => new TopPanelMenuPopup(
+                    onEdit,
+                    onDelete
+                    )
+            );
+
+            builder.Services.AddSingleton<Func<BankCardListItem?, RedactBankCardViewModel>>(sp =>
+                item => new RedactBankCardViewModel(
+                    sp.GetRequiredService<BankCardListViewModel>(),
+                    item,
+                    sp.GetRequiredService<INotificationManager>()
+                    )
+            );
 
             builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
