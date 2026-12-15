@@ -106,7 +106,7 @@ namespace cashback_infrastructure
             {
                 canvas.Translate(rotated.Width, 0);
                 canvas.RotateDegrees(90);
-                canvas.DrawBitmap(original, new SKPoint(0,0), new SKSamplingOptions());
+                canvas.DrawBitmap(original, new SKPoint(0, 0), new SKSamplingOptions());
             }
 
             using var image = SKImage.FromBitmap(rotated);

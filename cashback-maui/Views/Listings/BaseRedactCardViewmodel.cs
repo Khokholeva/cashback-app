@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Text;
+﻿using System.Collections.ObjectModel;
 using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
@@ -63,7 +60,7 @@ namespace cashback_maui.Views.Listings
         }
 
         protected abstract Task SaveMCCAsync(IMCCEntity entity);
-        protected abstract IReadOnlyDictionary<string, int> MCCsNamesToIDs {  get; }
+        protected abstract IReadOnlyDictionary<string, int> MCCsNamesToIDs { get; }
 
         protected void InvokeShowFillAllFieldsAlert(string fieldName)
         {

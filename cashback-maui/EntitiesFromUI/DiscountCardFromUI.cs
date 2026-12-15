@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 
 namespace cashback_maui.EntitiesFromUI
@@ -9,11 +6,11 @@ namespace cashback_maui.EntitiesFromUI
     public class DiscountCardFromUI : IDiscountCardEntity
     {
         public DiscountCardFromUI(
-            IBarcode? barcode, 
-            int shopId, 
-            string backGroundColor, 
-            string name, 
-            Dictionary<int, double> categoryIdToCashbackValue, 
+            IBarcode? barcode,
+            int shopId,
+            string backGroundColor,
+            string name,
+            Dictionary<int, double> categoryIdToCashbackValue,
             TimeSpan? nextNotification,
             int? id,
             int? notificationDay

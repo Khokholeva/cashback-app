@@ -1,6 +1,4 @@
-﻿using Microsoft.Data.Sqlite; // или SQLite;
-
-public class DatabaseInitializer
+﻿public class DatabaseInitializer
 {
     private const string DbFileName = "main.db";
 

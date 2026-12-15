@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace cashback_maui
+﻿namespace cashback_maui
 {
     public interface IBackButtonInterceptor
     {

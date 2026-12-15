@@ -1,5 +1,3 @@
-using Microsoft.Maui.Graphics;
-
 namespace cashback_maui.Views.Controls;
 
 public partial class ColorPalette : ContentView
@@ -86,31 +84,31 @@ public partial class ColorPalette : ContentView
             hue += 360;
     }
 
-	private static Color HsvToColor(float hue, float saturation, float brightness)
-	{
-		hue = (hue % 360 + 360) % 360;
+    private static Color HsvToColor(float hue, float saturation, float brightness)
+    {
+        hue = (hue % 360 + 360) % 360;
 
-		float c = brightness * saturation;
-		float x = c * (1 - Math.Abs((hue / 60) % 2 - 1));
-		float m = brightness - c;
+        float c = brightness * saturation;
+        float x = c * (1 - Math.Abs((hue / 60) % 2 - 1));
+        float m = brightness - c;
 
-		float r, g, b;
+        float r, g, b;
 
-		if (hue < 60)
-			(r, g, b) = (c, x, 0);
-		else if (hue < 120)
-			(r, g, b) = (x, c, 0);
-		else if (hue < 180)
-			(r, g, b) = (0, c, x);
-		else if (hue < 240)
-			(r, g, b) = (0, x, c);
-		else if (hue < 300)
-			(r, g, b) = (x, 0, c);
-		else
-			(r, g, b) = (c, 0, x);
+        if (hue < 60)
+            (r, g, b) = (c, x, 0);
+        else if (hue < 120)
+            (r, g, b) = (x, c, 0);
+        else if (hue < 180)
+            (r, g, b) = (0, c, x);
+        else if (hue < 240)
+            (r, g, b) = (0, x, c);
+        else if (hue < 300)
+            (r, g, b) = (x, 0, c);
+        else
+            (r, g, b) = (c, 0, x);
 
-		return new Color(r + m, g + m, b + m);
-	}
+        return new Color(r + m, g + m, b + m);
+    }
 
     // Выбор цвета в прямоугольнике
     private void OnAreaInteraction(
@@ -200,34 +198,34 @@ public partial class ColorPalette : ContentView
 
             // Белый -> выбранный оттенок
             var horizontalGradient = new LinearGradientPaint
-			{
-				StartPoint = new Point(0, 0),
-				EndPoint = new Point(1, 0),
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
 
-				GradientStops = new[]
-				{
-					new PaintGradientStop(0, Colors.White),
-					new PaintGradientStop(1, hueColor)
-				}
-			};
+                GradientStops = new[]
+                {
+                    new PaintGradientStop(0, Colors.White),
+                    new PaintGradientStop(1, hueColor)
+                }
+            };
 
             canvas.SetFillPaint(horizontalGradient, rect);
             canvas.FillRectangle(rect);
 
             // Прозрачный -> чёрный
             var verticalGradient = new LinearGradientPaint
-			{
-				StartPoint = new Point(0, 0),
-				EndPoint = new Point(0, 1),
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(0, 1),
 
-				GradientStops = new[]
-				{
-					new PaintGradientStop(
-						0, Color.FromRgba(0, 0, 0, 0)),
+                GradientStops = new[]
+                {
+                    new PaintGradientStop(
+                        0, Color.FromRgba(0, 0, 0, 0)),
 
-					new PaintGradientStop(1, Colors.Black)
-				}
-			};
+                    new PaintGradientStop(1, Colors.Black)
+                }
+            };
 
             canvas.SetFillPaint(verticalGradient, rect);
             canvas.FillRectangle(rect);
@@ -267,21 +265,21 @@ public partial class ColorPalette : ContentView
             RectF rect = new(0, 0, width, height);
 
             var gradient = new LinearGradientPaint
-			{
-				StartPoint = new Point(0, 0),
-				EndPoint = new Point(1, 0),
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 0),
 
-				GradientStops = new[]
-				{
-					new PaintGradientStop(0, HsvToColor(0, 1, 1)),
-					new PaintGradientStop(1f / 6, HsvToColor(60, 1, 1)),
-					new PaintGradientStop(2f / 6, HsvToColor(120, 1, 1)),
-					new PaintGradientStop(3f / 6, HsvToColor(180, 1, 1)),
-					new PaintGradientStop(4f / 6, HsvToColor(240, 1, 1)),
-					new PaintGradientStop(5f / 6, HsvToColor(300, 1, 1)),
-					new PaintGradientStop(1, HsvToColor(360, 1, 1))
-				}
-			};
+                GradientStops = new[]
+                {
+                    new PaintGradientStop(0, HsvToColor(0, 1, 1)),
+                    new PaintGradientStop(1f / 6, HsvToColor(60, 1, 1)),
+                    new PaintGradientStop(2f / 6, HsvToColor(120, 1, 1)),
+                    new PaintGradientStop(3f / 6, HsvToColor(180, 1, 1)),
+                    new PaintGradientStop(4f / 6, HsvToColor(240, 1, 1)),
+                    new PaintGradientStop(5f / 6, HsvToColor(300, 1, 1)),
+                    new PaintGradientStop(1, HsvToColor(360, 1, 1))
+                }
+            };
 
             canvas.SetFillPaint(gradient, rect);
             canvas.FillRectangle(rect);

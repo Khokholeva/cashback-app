@@ -1,9 +1,9 @@
-﻿using cashback_maui.Navigation;
-using cashback_maui.Views.Listings.DiscountCardListing;
+﻿using cashback_maui.Application_layer.Notifications;
+using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
+using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
-using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui;
 
@@ -35,7 +35,7 @@ public partial class MainPage : ContentPage
         _loading = loading;
         _promotionView = promotionView;
         _notificationManager = notificationManager;
-        
+
         ContentManager.NavigationChanged += OnNavigationChanged;
     }
 

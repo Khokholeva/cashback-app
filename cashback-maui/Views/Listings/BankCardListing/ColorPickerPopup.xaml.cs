@@ -1,7 +1,7 @@
 using CommunityToolkit.Maui.Views;
-using cashback_maui.Views.Controls;
 
 namespace cashback_maui.Views;
+
 public partial class ColorPickerPopup : Popup<string>
 {
     private bool _updatingColor;

@@ -1,9 +1,5 @@
-using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using cashback_domain.Entities;
-using cashback_infrastructure.DB;
-using cashback_maui.Views.Listings.BankCardListing;
-using cashback_maui.Views.Listings;
 using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.BankCardListing
@@ -22,8 +18,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public IReadOnlyDictionary<string, IBankEntity> BankNameToBank { get => _bankNameToBank; }
 
         public BankCardListViewModel(
-            IBankCardLocalRepository cardLocalRepo, 
-            IMCCLocalRepository mccLocalRepo, 
+            IBankCardLocalRepository cardLocalRepo,
+            IMCCLocalRepository mccLocalRepo,
             IBankLocalRepository bankLocalRepo,
             INotificationManager notificationManager) : base(mccLocalRepo)
         {
@@ -67,7 +63,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public override void ApplyFilter(string searchText)
         {
             CurrentFilter = searchText;
-            
+
             // Если поиск пустой — показываем всё
             if (string.IsNullOrWhiteSpace(searchText))
             {
@@ -80,8 +76,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
             BankCards.ReplaceRange(
                 _allCards.Values
-                .Where(card => 
-                regex.IsMatch(card.CardEntity.Name) 
+                .Where(card =>
+                regex.IsMatch(card.CardEntity.Name)
                 || regex.IsMatch(card.CardEntity.Bank.Name)));
         }
 

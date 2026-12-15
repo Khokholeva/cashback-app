@@ -1,14 +1,14 @@
-﻿using ZXing.Net.Maui;
-using cashback_domain.Entities.Cards.Discount_Card;
+﻿using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure.DB;
+using ZXing.Net.Maui;
 
 namespace cashback_infrastructure
 {
     public static class BarcodeExtensions
     {
         private static Dictionary<string, BarcodeFormat> stringToBarcodeType;
-        public static IReadOnlyDictionary<string, BarcodeFormat> StringToBarcodeType => 
-            stringToBarcodeType ??= 
+        public static IReadOnlyDictionary<string, BarcodeFormat> StringToBarcodeType =>
+            stringToBarcodeType ??=
             typeof(BarcodeFormat)
                 .GetFields()
                 .Where(_field => _field.IsLiteral)

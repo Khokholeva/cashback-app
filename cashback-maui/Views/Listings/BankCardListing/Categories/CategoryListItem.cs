@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace cashback_maui.Views.Listings.BankCardListing.Categories
@@ -60,7 +57,7 @@ namespace cashback_maui.Views.Listings.BankCardListing.Categories
 
             else if (result < 0)
                 valueString = "0";
-            else if ( result > 100)
+            else if (result > 100)
                 valueString = "100";
         }
     }

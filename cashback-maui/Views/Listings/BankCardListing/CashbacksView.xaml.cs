@@ -1,8 +1,6 @@
-using cashback_domain.Entities;
 using cashback_maui.Navigation;
-using cashback_maui.Views.Listings.BankCardListing;
-using cashback_maui.Views.TopPanel;
 using cashback_maui.Views.Loading;
+using cashback_maui.Views.TopPanel;
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 

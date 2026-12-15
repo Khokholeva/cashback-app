@@ -2,8 +2,8 @@ namespace cashback_maui.Views.Listings.Promocodes;
 
 public partial class PromotionView : ContentView
 {
-	public PromotionView()
-	{
-		InitializeComponent();
-	}
+    public PromotionView()
+    {
+        InitializeComponent();
+    }
 }

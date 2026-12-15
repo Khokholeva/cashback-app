@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Text;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using cashback_domain.Entities;
+using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using cashback_maui.Application_layer.Notifications; //// 0
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -54,8 +50,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
         // Событие для закрытия страницы (возврата назад)
         public event Action<bool>? OnCloseRequested; //Аргумент - сохранили ли мы данные при вызове функции
 
-        public RedactBankCardViewModel(BankCardListViewModel listViewModel, 
-            BankCardListItem? fillData, 
+        public RedactBankCardViewModel(BankCardListViewModel listViewModel,
+            BankCardListItem? fillData,
             INotificationManager notificationManager) : base(notificationManager)
         {
             _listViewModel = listViewModel;
@@ -100,7 +96,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
 
                 AreNotificationsEnabled = fillData.CardEntity.NotificationTime is not null;
-                
+
 
                 if (AreNotificationsEnabled)
                 {

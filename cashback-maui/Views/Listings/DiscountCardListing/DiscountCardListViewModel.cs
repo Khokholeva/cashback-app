@@ -1,7 +1,5 @@
-﻿using System.Collections.ObjectModel;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using cashback_domain.Entities;
-using cashback_maui.Views.Listings;
 using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing
@@ -23,8 +21,8 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         private readonly IMCCLocalRepository _mccLocalRepo;
 
         public DiscountCardListViewModel(
-            IDiscountCardLocalRepository cardLocalRepo, 
-            IShopLocalRepository shopLocalRepo, 
+            IDiscountCardLocalRepository cardLocalRepo,
+            IShopLocalRepository shopLocalRepo,
             IMCCLocalRepository mCCLocalRepository,
             INotificationManager notificationManager) : base(mCCLocalRepository)
         {
@@ -72,7 +70,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 
             await foreach (var entity in _cardLocalRepo.GetAllEntriesAsync())
                 _allCards.Add(entity.Id.Value, new DiscountCardListItem(entity));
-            
+
         }
 
         private async Task LoadShopsAsyncUnsafe()

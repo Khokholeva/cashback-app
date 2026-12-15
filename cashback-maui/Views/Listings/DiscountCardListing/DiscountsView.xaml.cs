@@ -1,11 +1,8 @@
-using cashback_domain.Entities;
 using cashback_maui.Navigation;
-using cashback_maui.Views.Listings.DiscountCardListing;
-using cashback_maui.Views.Listings;
 using cashback_maui.Views.TopPanel;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
+
 public partial class DiscountsView : ListingContentView
 {
     private readonly DiscountCardListViewModel viewModel;

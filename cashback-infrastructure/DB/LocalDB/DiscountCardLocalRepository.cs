@@ -1,7 +1,7 @@
-﻿using cashback_domain.Entities;
+﻿using System.Globalization;
+using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using Microsoft.Data.Sqlite;
-using System.Globalization;
 
 namespace cashback_infrastructure.DB
 {

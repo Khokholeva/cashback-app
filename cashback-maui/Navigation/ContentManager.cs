@@ -1,5 +1,3 @@
-using Microsoft.Maui.Controls;
-
 namespace cashback_maui.Navigation;
 
 public class ContentManager : IContentManager
