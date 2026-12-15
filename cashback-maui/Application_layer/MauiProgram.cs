@@ -14,6 +14,7 @@ using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using ZXing.Net.Maui.Controls;
 using cashback_infrastructure.DB.LocalDB;
+using Microsoft.Maui.Handlers;
 
 namespace cashback_maui
 {
