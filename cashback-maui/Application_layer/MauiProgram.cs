@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using ZXing.Net.Maui.Controls;
+using cashback_infrastructure.DB.LocalDB;
 
 namespace cashback_maui
 {
@@ -60,6 +61,7 @@ namespace cashback_maui
             builder.Services.AddSingleton<IShopLocalRepository, ShopLocalRepository>();
             builder.Services.AddSingleton<INotificationManager, NotificationManager>();
             builder.Services.AddSingleton<IPromotionLocalRepository, PromotionLocalRepository>();
+            builder.Services.AddSingleton<ILocalMigrationManager, LocalMigrationManager>();
 
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<TopPanelCard>();

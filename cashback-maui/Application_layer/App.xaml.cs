@@ -1,5 +1,7 @@
-﻿using cashback_domain.Entities;
+﻿
+using cashback_domain.Entities;
 using cashback_infrastructure.DB;
+using cashback_infrastructure.DB.LocalDB;
 using cashback_maui.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -16,38 +18,62 @@ namespace cashback_maui
         public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
+
             _serviceProvider = serviceProvider;
             _logger = logger;
 
-            AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException +=
+                OnAppDomainUnhandledException;
 
-            TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+            TaskScheduler.UnobservedTaskException +=
+                OnUnobservedTaskException;
 
-            InitializationTask = Task.Run(async () =>
+            AppDomain.CurrentDomain.FirstChanceException += OnFirstChanceException;
+
+            Current!.Dispatcher.Dispatch(() =>
             {
-                using (var scope = _serviceProvider.CreateScope())
-                {
-                    var sp = scope.ServiceProvider;
-
-                    await DatabaseInitializer.InitializeAsync();
-
-                    await sp.GetRequiredService<IMCCLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IBankLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IBankCardLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IDiscountCardLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IShopLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                    await sp.GetRequiredService<IPromotionLocalRepository>()
-                        .InitializeDBAsync(DatabaseInitializer.DatabasePath);
-                }
-            }
-            );
+            });
 
             RegisterPlatformSpecificExceptionHandlers();
+
+            InitializationTask = InitializeDatabaseAsync();
+        }
+
+        private async Task InitializeDatabaseAsync()
+        {
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var sp = scope.ServiceProvider;
+
+                await DatabaseInitializer.InitializeAsync();
+
+                await sp.GetRequiredService<IMCCLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<IBankLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<IBankCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<IDiscountCardLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<IShopLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<IPromotionLocalRepository>()
+                    .InitializeDBAsync(DatabaseInitializer.DatabasePath);
+
+                await sp.GetRequiredService<ILocalMigrationManager>()
+                    .ApplyAllMigrationsAsync(DatabaseInitializer.DatabasePath);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogCritical(ex, "Database initialization failed");
+                throw;
+            }
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -57,21 +83,47 @@ namespace cashback_maui
             return new Window(mainPage);
         }
 
-        private void OnAppDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+        private void OnAppDomainUnhandledException(
+            object sender,
+            UnhandledExceptionEventArgs e)
         {
-            var ex = e.ExceptionObject as Exception;
-            _logger.LogCritical(ex, "AppDomain Unhandled Exception");
+            if (e.ExceptionObject is Exception ex)
+            {
+                _logger.LogCritical(
+                    ex,
+                    "Unhandled .NET exception. IsTerminating: {IsTerminating}",
+                    e.IsTerminating);
+            }
+            else
+            {
+                _logger.LogCritical(
+                    "Unhandled non-Exception object. IsTerminating: {IsTerminating}",
+                    e.IsTerminating);
+            }
         }
 
-        private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+        private void OnFirstChanceException(
+            object? sender,
+            System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
         {
+            // Только диагностика!
+            System.Diagnostics.Debug.WriteLine(
+                $"First chance exception: {e.Exception}");
+        }
+
+        private void OnUnobservedTaskException(
+            object? sender,
+            UnobservedTaskExceptionEventArgs e)
+        {
+            _logger.LogError(
+                e.Exception,
+                "Unobserved Task Exception");
+
             e.SetObserved();
-            _logger.LogError(e.Exception, "Unobserved Task Exception");
         }
 
         private void RegisterPlatformSpecificExceptionHandlers()
         {
-
 #if ANDROID
             Android.Runtime.AndroidEnvironment.UnhandledExceptionRaiser += (s, e) =>
             {

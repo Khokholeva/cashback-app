@@ -64,7 +64,7 @@ namespace cashback_infrastructure.DB
             // Проверяем, выполнялась ли миграция №1
             if (!await IsMigrationAppliedAsync(connection, 1))
             {
-                await using var transaction = await connection.BeginTransactionAsync();
+                await using var transaction = connection.BeginTransaction();
 
                 try
                 {

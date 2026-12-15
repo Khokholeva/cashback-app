@@ -5,17 +5,15 @@ using cashback_domain.Entities;
 
 namespace cashback_infrastructure.DB.LocalDB
 {
-    internal class Migration : IEntity<int?>
+    public class Migration
     {
         public readonly string MigrationCommand;
         public readonly string CheckIfExistsCommand;
-        public int? Id { get; }
 
-        public Migration(string migrationCommand, string checkIfExistsCommand, int? id)
+        public Migration(string migrationCommand, string checkIfExistsCommand)
         {
             MigrationCommand = migrationCommand;
             CheckIfExistsCommand = checkIfExistsCommand;
-            Id = id;
         }
     }
 }

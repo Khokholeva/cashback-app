@@ -26,7 +26,7 @@
                        VerticalOptions="Center" />
 
                 <ImageButton Grid.Column="1"
-                             Source="close_icon.png"
+                             Source="close_icon.svg"
                              WidthRequest="28"
                              HeightRequest="28"
                              BackgroundColor="Transparent"

@@ -4,8 +4,8 @@ using System.Text;
 
 namespace cashback_infrastructure.DB.LocalDB
 {
-    internal interface ILocalMigrationManager
+    public interface ILocalMigrationManager
     {
-        public Task ApplyAllMigrationsAsync();
+        public Task ApplyAllMigrationsAsync(string dataSource);
     }
 }
