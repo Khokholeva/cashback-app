@@ -224,7 +224,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
         partial void OnNoteChanged(string value) => IsDirty = true;
         partial void OnLimitChanged(string value) => IsDirty = true;
-        partial void OnAreNotificationsEnabledChanged(bool value) => IsDirty = true;
         partial void OnSelectedDayChanged(int value) => IsDirty = true;
         partial void OnSelectedTimeChanged(TimeSpan value) => IsDirty = true;
 
