@@ -54,13 +54,6 @@
                                         Opacity="0.7"
                                         FontSize="14"
                                         VerticalOptions="Center" />
-
-                                    <Label Grid.Column="3"
-                                        Text="⋮" 
-                                        TextColor="{Binding TextColor}"
-                                        FontSize="24"
-                                        VerticalOptions="Center"
-                                        HorizontalOptions="End" />
                                 </Grid>
 
                                 <Label Grid.Row="1"

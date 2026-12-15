@@ -5,10 +5,13 @@
              x:Class="cashback_maui.Views.Listings.BankCardListing.RedactBankCardView"
              x:Name="RootView">
 
-    <Grid RowDefinitions="*, Auto">
+    <Grid RowDefinitions="75, *, Auto">
+
+        <!-- Верхняя панель -->
+        <ContentView x:Name="TopPanelHost" Grid.Row="0" />
 
         <CollectionView x:Name="MainCollectionView"
-                    Grid.Row="0"
+                    Grid.Row="1"
                     ItemsSource="{Binding Categories}"
                     SelectionMode="None"
                     VerticalScrollBarVisibility="Never">
@@ -240,7 +243,7 @@
         </CollectionView>
 
         <!-- НИЖНИЕ КНОПКИ (Всегда видны внизу) -->
-        <Grid Grid.Row="1" ColumnDefinitions="*, *" ColumnSpacing="10" Padding="15, 10, 15, 20" VerticalOptions="End">
+        <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="10" Padding="15, 10, 15, 20" VerticalOptions="End">
             <Button Text="Отменить" Command="{Binding CancelCommand}" BackgroundColor="#EAE5E5" TextColor="Black" CornerRadius="8" />
             <Button Grid.Column="1" Text="Сохранить" Command="{Binding SaveCommand}" BackgroundColor="#252525" TextColor="White" CornerRadius="8" />
         </Grid>

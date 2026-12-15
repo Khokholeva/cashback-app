@@ -1,10 +1,11 @@
 using System.Collections.ObjectModel;
+using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.Extensions;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
+using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
-using cashback_maui.Application_layer.Notifications; //// 0
 
 namespace cashback_maui.Views.Listings.BankCardListing;
 
@@ -16,10 +17,11 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     private readonly RedactBankCardViewModel _viewModel;
     private readonly Func<string, ColorPickerPopup> _colorPickerPopupFactory;
     private readonly Func<IEnumerable<string>, string, bool, CategoryPickerPopup> CreateCategoryPickerPopup;
-
+    private readonly TopPanelCard _topPanel;
     public const string BankDefault = "Другой";
 
     public RedactBankCardView(
+    TopPanelCard topPanel,
     IContentManager contentManager,
     BankCardListViewModel cardViewModel,
     BankCardListItem? fillData,
@@ -29,6 +31,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     {
         InitializeComponent();
 
+        _topPanel = topPanel;
         CreateCategoryPickerPopup = createCategoryPickerPopup;
         _colorPickerPopupFactory = colorPickerPopupFactory;
         _contentManager = contentManager;
@@ -37,22 +40,26 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         BindingContext = _viewModel;
         _notificationManager = notificationManager; //// 0
 
-        //// Обработка нажатия "Редактировать категории"
-        //_viewModel.OnEditCategoriesRequested += () =>
-        //{
-        //    // Переходим на ранее созданный экран редактирования категорий
-        //    // (Передаем туда текущую карту. Если fillData null, нужно создать пустую сущность)
-        //    var categoriesView = createCategoriesRedactView(fillData);
-        //    _contentManager.NavigateTo(categoriesView);
-        //};
+        TopPanelHost.Content = topPanel;
+        topPanel.Title = fillData is null
+            ? "Добавить банковскую карту"
+            : "Изменить банковскую карту";
 
-        // Обработка закрытия (нажатие Отмена или Сохранить)
-        _viewModel.OnCloseRequested += async willSave =>
+        topPanel.BackButtonClicked += async (s, e) => await TryCloseAsync(false);
+
+        if (fillData is not null)
         {
-            if (willSave || !await OnBackButtonPressedAsync())
-                _contentManager.GoBack();
-            System.Diagnostics.Debug.WriteLine("Вернуться на главный экран");
-        };
+            topPanel.DeleteAction = async () =>
+            {
+                if (fillData.CardEntity.Id is int id)
+                {
+                    await cardViewModel.DeleteByIDAsync(id);
+                    _contentManager.GoBack();
+                }
+            };
+        }
+
+        _viewModel.OnCloseRequested += async willSave => await TryCloseAsync(willSave);
 
         _viewModel.ShowFillAllFieldsAlert += async fieldName =>
         {
@@ -102,6 +109,13 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         };
     }
 
+    private async Task TryCloseAsync(bool willSave)
+    {
+        // willSave == true — пользователь нажал «Сохранить»: диалог о потере данных не нужен
+        if (willSave || !await OnBackButtonPressedAsync())
+            _contentManager.GoBack();
+    }
+
     private async void OnPickColorClicked(object sender, EventArgs e)
     {
         // 1. Создаем Popup, передавая ему текущий цвет
@@ -129,6 +143,9 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     {
         // Как только пользователь ввел две цифры (например, "12"), 
         // переводим фокус на поле ввода года
+        if (!MonthEntry.IsFocused)
+            return;
+
         if (e.NewTextValue?.Length == 2)
         {
             YearEntry.Focus();

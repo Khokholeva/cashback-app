@@ -53,7 +53,7 @@ public partial class WatchDiscountCardView : ContentView, IAppearable
 
         _topPanel.DeleteAction = async () =>
         {
-            await _listViewModel.DeleteByIDAsync(_fillData.CardEntity.Id.Value);
+            await _listViewModel.DeleteByIDAsync(_fillData.CardEntity.Id!.Value);
             _contentManager.GoBack();
         };
     }

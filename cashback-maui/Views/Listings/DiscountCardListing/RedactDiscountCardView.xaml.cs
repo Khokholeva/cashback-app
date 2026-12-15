@@ -47,15 +47,18 @@ public partial class RedactDiscountCardView : ContentView
 
         TopPanelHost.Content = topPanel;
 
-        TopPanel.DeleteAction = () =>
-        {
-            System.Diagnostics.Debug.WriteLine("Delete card clicked");
-        };
+
 
         if (fillData != null)
         {
             var card = fillData.CardEntity;
             var shop = CardViewModel.GetCardShopInfo(card);
+
+            TopPanel.DeleteAction = async () =>
+            {
+                await cardViewModel.DeleteByIDAsync(fillData.CardEntity.Id!.Value);
+                _contentManager.GoBack();
+            };
         }
 
         // ── ПОДПИСКА НА СОБЫТИЯ VIEWMODEL ──

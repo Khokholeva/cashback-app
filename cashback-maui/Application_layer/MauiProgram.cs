@@ -116,6 +116,7 @@ namespace cashback_maui
 
             builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp => //// 0
                 (contentManager, item) => new RedactBankCardView(
+                    sp.GetRequiredService<TopPanelCard>(),
                     contentManager,
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
