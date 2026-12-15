@@ -27,7 +27,7 @@ namespace cashback_infrastructure.DB
             var barcodeValue = reader.IsDBNull(1) ? null : reader.GetString(1);
             var barcodeTypeName = reader.IsDBNull(2) ? null : reader.GetString(2);
             var shopId = reader.GetInt32(3);
-            var notificationDate = reader.IsDBNull(4) ? null : reader.GetString(4);
+            var notificationTimeString = reader.IsDBNull(4) ? null : reader.GetString(4);
             var notificationDay = reader.IsDBNull(5) ? (int?)null : reader.GetInt32(5);
             var backgroundColor = reader.GetString(6);
             var name = reader.GetString(7);
@@ -37,11 +37,20 @@ namespace cashback_infrastructure.DB
                 ? null
                 : new BarcodeFromDB(barcodeTypeName, barcodeValue);
 
-            DateTime? nextNotification = null;
-            if (!string.IsNullOrEmpty(notificationDate))
+            TimeSpan? notificationTime = null;
+            if (!string.IsNullOrEmpty(notificationTimeString))
             {
-                if (DateTime.TryParse(notificationDate, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var res))
-                    nextNotification = res;
+                // Новый формат: TimeSpan ("c") -> "14:30:00"
+                if (TimeSpan.TryParse(notificationTimeString, CultureInfo.InvariantCulture, out var ts))
+                {
+                    notificationTime = ts;
+                }
+                // Фолбэк для старых записей: полный DateTime ("2025-01-30T14:30:00...")
+                else if (DateTime.TryParse(notificationTimeString, CultureInfo.InvariantCulture,
+                             DateTimeStyles.RoundtripKind, out var dt))
+                {
+                    notificationTime = dt.TimeOfDay;
+                }
             }
 
             // Десериализация словаря категорий (аналогично BankCard)
@@ -63,7 +72,7 @@ namespace cashback_infrastructure.DB
             return new DiscountCardEntityFromDB(
                 barcode,
                 shopId,
-                nextNotification,
+                notificationTime,
                 notificationDay,
                 id,
                 backgroundColor,
@@ -168,7 +177,7 @@ namespace cashback_infrastructure.DB
             cmd.Parameters.AddWithValue("$barcode_type", barcodeFormat);
             cmd.Parameters.AddWithValue("$shop_id", entity.ShopId);
             cmd.Parameters.AddWithValue("$not",
-                (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+                (object?)entity.NotificationTime?.ToString("c", CultureInfo.InvariantCulture) ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$not_day", (object?)entity.NotificationDay ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$background_color", entity.BackGroundColor);
             cmd.Parameters.AddWithValue("$name", entity.Name);
@@ -191,7 +200,7 @@ namespace cashback_infrastructure.DB
                 return new DiscountCardEntityFromDB(
                     entity.Barcode,
                     entity.ShopId,
-                    entity.NextNotification,
+                    entity.NotificationTime,
                     entity.NotificationDay,
                     newId,
                     entity.BackGroundColor,
@@ -242,7 +251,7 @@ namespace cashback_infrastructure.DB
         public DiscountCardEntityFromDB(
             IBarcode? barcode,
             int shopId,
-            DateTime? nextNotification,
+            TimeSpan? notificationTime,
             int? notificationDay,
             int? id,
             string backGroundColor,
@@ -251,7 +260,7 @@ namespace cashback_infrastructure.DB
         {
             Barcode = barcode;
             ShopId = shopId;
-            NextNotification = nextNotification;
+            NotificationTime = notificationTime;
             NotificationDay = notificationDay;
             Id = id;
             BackGroundColor = backGroundColor;
@@ -262,7 +271,7 @@ namespace cashback_infrastructure.DB
         public int? Id { get; init; }
         public IBarcode? Barcode { get; set; }
         public int ShopId { get; init; }
-        public DateTime? NextNotification { get; set; }
+        public TimeSpan? NotificationTime { get; set; }
         public int? NotificationDay { get; set; }
         public string BackGroundColor { get; set; }
         public string Name { get; set; }

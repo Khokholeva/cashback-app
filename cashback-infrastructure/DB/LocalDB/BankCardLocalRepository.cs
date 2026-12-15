@@ -52,16 +52,25 @@ namespace cashback_infrastructure.DB
             var lastDigits = reader.IsDBNull(4) ? null : reader.GetString(4);
             var expires = reader.IsDBNull(5) ? null : reader.GetString(5);
             var cardLimit = reader.IsDBNull(6) ? (int?)null : reader.GetInt32(6);
-            var notificationDate = reader.IsDBNull(7) ? null : reader.GetString(7);
+            var notificationTimeString = reader.IsDBNull(7) ? null : reader.GetString(7);
             var notificationDay = reader.IsDBNull(8) ? (int?)null : reader.GetInt32(8);
             var backgroundColor = reader.GetString(9);
             var name = reader.GetString(10);
 
-            DateTime? nextNotification = null;
-            if (!string.IsNullOrEmpty(notificationDate))
+            TimeSpan? notificationTime = null;
+            if (!string.IsNullOrEmpty(notificationTimeString))
             {
-                if (DateTime.TryParse(notificationDate, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var res))
-                    nextNotification = res;
+                // Новый формат: TimeSpan ("c") -> "14:30:00"
+                if (TimeSpan.TryParse(notificationTimeString, CultureInfo.InvariantCulture, out var ts))
+                {
+                    notificationTime = ts;
+                }
+                // Фолбэк для старых записей: полный DateTime ("2025-01-30T14:30:00...")
+                else if (DateTime.TryParse(notificationTimeString, CultureInfo.InvariantCulture,
+                             DateTimeStyles.RoundtripKind, out var dt))
+                {
+                    notificationTime = dt.TimeOfDay;
+                }
             }
 
             var bank = await _bankRepo.FindByIDAsync(bankId);
@@ -73,7 +82,7 @@ namespace cashback_infrastructure.DB
                 cardLimit,
                 lastDigits,
                 expires,
-                nextNotification,
+                notificationTime,
                 notificationDay,
                 id,
                 backgroundColor,
@@ -171,10 +180,10 @@ namespace cashback_infrastructure.DB
                     $"{kv.Key}^{kv.Value.ToString(CultureInfo.InvariantCulture)}"));
 
             cmd.Parameters.AddWithValue("$mcc", mccString.Length > 0 ? mccString : DBNull.Value);
-            cmd.Parameters.AddWithValue("$bid", (object?)entity.Bank?.Id ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$bid", entity.Bank.Id);
             cmd.Parameters.AddWithValue("$add", (object?)entity.AdditionalInfo ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$not",
-                (object?)entity.NextNotification?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
+                (object?)entity.NotificationTime?.ToString("c", CultureInfo.InvariantCulture) ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$not_day", (object?)entity.NotificationDay ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$last", (object?)entity.LastDigits ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$exp", (object?)entity.Expires ?? DBNull.Value);
@@ -201,7 +210,7 @@ namespace cashback_infrastructure.DB
                     entity.Limit,
                     entity.LastDigits,
                     entity.Expires,
-                    entity.NextNotification,
+                    entity.NotificationTime,
                     entity.NotificationDay,
                     newId,
                     entity.BackGroundColor,
@@ -242,7 +251,7 @@ namespace cashback_infrastructure.DB
             int? limit,
             string? lastDigits,
             string? expires,
-            DateTime? nextNotification,
+            TimeSpan? notificationTime,
             int? notificationDay,
             int? id,
             string backGroundColor,
@@ -254,7 +263,7 @@ namespace cashback_infrastructure.DB
             Limit = limit;
             LastDigits = lastDigits;
             Expires = expires;
-            NextNotification = nextNotification;
+            NotificationTime = notificationTime;
             NotificationDay = notificationDay;
             Id = id;
             BackGroundColor = backGroundColor;
@@ -264,7 +273,7 @@ namespace cashback_infrastructure.DB
         public Dictionary<int, double> MccIdToCashbackValue { get; init; }
         public IBankEntity Bank { get; init; }
         public string? AdditionalInfo { get; set; }
-        public DateTime? NextNotification { get; set; }
+        public TimeSpan? NotificationTime { get; set; }
         public int? NotificationDay { get; set; }
         public int? Id { get; init; }
         public int? Limit { get; set; }

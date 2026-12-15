@@ -14,6 +14,17 @@ public class NotificationManager : INotificationManager
     private const int ThreeDaysBeforeType = 1;
     private const int OneDayBeforeType = 2;
 
+    private readonly IBankCardLocalRepository _bankCardRepo;
+    private readonly IDiscountCardLocalRepository _discountCardRepo;
+    private readonly IPromotionLocalRepository _promotionRepo;
+
+    public NotificationManager(IBankCardLocalRepository bankCardRepo, IDiscountCardLocalRepository discountCardRepo, IPromotionLocalRepository promotionRepo)
+    {
+        _bankCardRepo = bankCardRepo;
+        _discountCardRepo = discountCardRepo;
+        _promotionRepo = promotionRepo;
+    }
+
     public IReadOnlyList<int> GetNotificationIds(IBankCardEntity entity)
     {
         if (entity.Id is null)
@@ -55,13 +66,60 @@ public class NotificationManager : INotificationManager
         };
     }
 
+    private DateTime CalculateNextCardNotificationDate(int selectedDay, TimeSpan selectedTime)
+    {
+        var now = DateTime.Now;
+
+        var year = now.Year;
+        var month = now.Month;
+
+        var daysInMonth = DateTime.DaysInMonth(year, month);
+        var day = Math.Min(selectedDay, daysInMonth);
+
+        var targetDate = new DateTime(
+            year,
+            month,
+            day,
+            selectedTime.Hours,
+            selectedTime.Minutes,
+            0
+        );
+
+        if (targetDate <= now)
+        {
+            var nextMonth = now.AddMonths(1);
+
+            year = nextMonth.Year;
+            month = nextMonth.Month;
+
+            daysInMonth = DateTime.DaysInMonth(year, month);
+            day = Math.Min(selectedDay, daysInMonth);
+
+            targetDate = new DateTime(
+                year,
+                month,
+                day,
+                selectedTime.Hours,
+                selectedTime.Minutes,
+                0
+            );
+        }
+
+        return targetDate;
+    }
+
     public async Task ScheduleBankCardNotification(IBankCardEntity entity)
     {
         await CancelBankCardNotifications(entity);
+        var ids = GetNotificationIds(entity);
+        if (ids.Count == 0) return;
+
+        if (entity.NotificationDay is not int day || entity.NotificationTime is not TimeSpan time)
+            return;
 
         await ScheduleEntityNotification(
-            GetNotificationIds(entity)[0],
-            entity.NextNotification,
+            ids[0],
+            CalculateNextCardNotificationDate(day, time),
             "Напоминание выбрать категории в банке",
             $"Не забудьте выбрать категории у карты «{entity.Name}».\nБанка «{entity.Bank.Name}»");
     }
@@ -70,21 +128,26 @@ public class NotificationManager : INotificationManager
     {
         await CancelDiscountCardNotifications(entity);
 
+        var ids = GetNotificationIds(entity);
+        if (ids.Count == 0) return;
+
+        if (entity.NotificationDay is not int day || entity.NotificationTime is not TimeSpan time)
+            return;
+
         await ScheduleEntityNotification(
-            GetNotificationIds(entity)[0],
-            entity.NextNotification,
+            ids[0],
+            CalculateNextCardNotificationDate(day, time),
             "Напоминание выбрать категории в магазине",
-            $"Не забудьте выбрать категории у дисконтной карты карты «{entity.Name}».");
+            $"Не забудьте выбрать категории у дисконтной карты «{entity.Name}».");
     }
 
     public async Task SchedulePromotionNotifications(IPromotionEntity entity)
     {
         await CancelPromotionNotifications(entity);
-
         if (entity.Id is null || entity.ValidUntil is null || entity.IsUsed)
             return;
-
-        var expirationDate = entity.ValidUntil.Value.Date;
+        
+        var expirationDate = entity.ValidUntil.Value;
 
         var threeDaysDate = expirationDate.AddDays(-3);
         var oneDayDate = expirationDate.AddDays(-1);
@@ -204,5 +267,29 @@ public class NotificationManager : INotificationManager
         };
 
         await LocalNotificationCenter.Current.Show(notification);
+    }
+
+    public async Task RescheduleAllNotificationsAsync()
+    {
+
+        // Не вижу смысла в Parallel.For: всё равно придётся делать лок на LocalNotificationCenter и будет выполняться по одной операции за раз
+        await foreach (var entity in _bankCardRepo.GetAllEntriesAsync())
+        {
+            var temp = entity;
+            await ScheduleBankCardNotification(temp);
+        }
+
+        await foreach (var entity in _discountCardRepo.GetAllEntriesAsync())
+        {
+            var temp = entity;
+            await ScheduleDiscountCardNotification(temp);
+        }
+
+        await foreach (var entity in _promotionRepo.GetAllEntriesAsync())
+        {
+            var temp = entity;
+            await SchedulePromotionNotifications(temp);
+        }
+
     }
 }

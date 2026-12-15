@@ -1,0 +1,64 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using cashback_maui.Extensions;
+using CommunityToolkit.Mvvm.ComponentModel;
+using static Microsoft.Maui.ApplicationModel.Permissions;
+
+namespace cashback_maui.Views.Listings
+{
+    public abstract partial class BaseRedactViewmodel : ObservableObject
+    {
+        protected bool _isInitializing = true;
+        protected bool _isRevertingNotificationToggle;
+        [ObservableProperty] private bool areNotificationsEnabled;
+        [ObservableProperty] private bool isDirty = false;
+
+        private async Task RequestNotificationPermissionAsync()
+        {
+            bool granted = await VisualTreeExtensions.RequestNotificationPermissionAsync();
+            if (granted)
+                return;
+
+            // Пользователь отказал — возвращаем переключатель в false
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                _isRevertingNotificationToggle = true;
+                try
+                {
+                    AreNotificationsEnabled = false;
+                }
+                finally
+                {
+                    _isRevertingNotificationToggle = false;
+                }
+            });
+
+            // Предлагаем открыть настройки (актуально для «больше не спрашивать»)
+            await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+                if (page is null) return;
+
+                bool goToSettings = await page.DisplayAlertAsync(
+                    "Нужно разрешение",
+                    "Без разрешения на уведомления напоминания не будут приходить.",
+                    "Настройки",
+                    "Отмена");
+
+                if (goToSettings)
+                    AppInfo.ShowSettingsUI();
+            });
+        }
+
+        partial void OnAreNotificationsEnabledChanged(bool value)
+        {
+            if (_isInitializing || _isRevertingNotificationToggle)
+                return;
+
+            IsDirty = true;
+            if (value)
+                _ = RequestNotificationPermissionAsync();
+        }
+    }
+}

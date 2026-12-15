@@ -29,4 +29,6 @@ public interface INotificationManager
         int notificationId,
         string title,
         string description);
+
+    Task RescheduleAllNotificationsAsync();
 }

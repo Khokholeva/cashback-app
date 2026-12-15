@@ -3,6 +3,7 @@ using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui;
 
@@ -14,13 +15,15 @@ public partial class MainPage : ContentPage
     private readonly LoadingView _loading;
     private bool IsAppInitialized = false;
     private readonly PromotionView _promotionView;
+    private readonly INotificationManager _notificationManager;
 
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
         LoadingView loading,
-        PromotionView promotionView)
+        PromotionView promotionView,
+        INotificationManager notificationManager)
     {
         InitializeComponent();
 
@@ -31,12 +34,9 @@ public partial class MainPage : ContentPage
         _discountsView = discountsViewFactory(ContentManager);
         _loading = loading;
         _promotionView = promotionView;
+        _notificationManager = notificationManager;
         
         ContentManager.NavigationChanged += OnNavigationChanged;
-
-        //Начальная вкладка
-        ContentManager.SetRoot(_cashbacksView);
-
     }
 
     protected override async void OnAppearing()
@@ -56,7 +56,8 @@ public partial class MainPage : ContentPage
             {
                 await App.InitializationTask;
             }
-            
+
+            await _notificationManager.RescheduleAllNotificationsAsync();
         }
         catch (Exception ex)
         {
@@ -84,6 +85,7 @@ public partial class MainPage : ContentPage
     {
         ContentManager.SetRoot(_promotionView);
     }
+
 
     //Обновление нижней навигации
     private void OnNavigationChanged(object? sender, EventArgs e)
@@ -122,6 +124,9 @@ public partial class MainPage : ContentPage
     {
         // Получаем текущее активное представление из вашего менеджера
         var currentView = ContentManager.Current;
+
+        if (currentView is LoadingView)
+            return true;
 
         // Если текущее представление умеет перехватывать кнопку "Назад"
         if (currentView is IBackButtonInterceptor interceptor)

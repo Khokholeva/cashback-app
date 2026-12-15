@@ -16,5 +16,19 @@ namespace cashback_maui.Extensions
             }
             return null;
         }
+
+        public static async Task<bool> RequestNotificationPermissionAsync()
+        {
+
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                var status = await Permissions.CheckStatusAsync<Permissions.PostNotifications>();
+                if (status != PermissionStatus.Granted)
+                    await Permissions.RequestAsync<Permissions.PostNotifications>();
+                return await Permissions.CheckStatusAsync<Permissions.PostNotifications>() == PermissionStatus.Granted;
+            }
+
+            return false;
+        }
     }
 }

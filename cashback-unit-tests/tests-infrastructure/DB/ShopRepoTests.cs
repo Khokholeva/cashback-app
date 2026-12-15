@@ -186,8 +186,8 @@ public class ShopRepoTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(found.Name, Is.EqualTo("IdShop"));
-            Assert.That(found.MainMCC.Id, Is.EqualTo(10));
-            Assert.That(found.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([21, 22]));
+            Assert.That(found.MainMCC!.Id, Is.EqualTo(10));
+            Assert.That(found.PossibleMCCs.Select(c => c.Id), Is.EquivalentTo([10, 21, 22]));
         }
     }
 

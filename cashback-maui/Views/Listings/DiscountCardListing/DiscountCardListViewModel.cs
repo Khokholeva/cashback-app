@@ -6,9 +6,9 @@ using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing
 {
-    public class DiscountCardListViewModel : BaseViewModel
+    public class DiscountCardListViewModel : BaseCardListViewmodel
     {
-        private readonly INotificationManager _notificationManager; //// 0
+        private readonly INotificationManager _notificationManager;
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
 
@@ -18,13 +18,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
         public IReadOnlyDictionary<string, IShopEntity> NameToShop { get => nameToShop; }
 
-
-        private readonly Dictionary<int, string> _mCCsIdsToNames = [];
-        public IReadOnlyDictionary<int, string> MCCsIdsToNames { get => _mCCsIdsToNames; }
-
-        private readonly Dictionary<string, int> _mCCsNamesToIds = new(StringComparer.OrdinalIgnoreCase);
-        public IReadOnlyDictionary<string, int> MCCsNamesToIds { get => _mCCsNamesToIds; }
-
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
@@ -33,11 +26,10 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             IDiscountCardLocalRepository cardLocalRepo, 
             IShopLocalRepository shopLocalRepo, 
             IMCCLocalRepository mCCLocalRepository,
-            INotificationManager notificationManager) //// 0
+            INotificationManager notificationManager) : base(mCCLocalRepository)
         {
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
-            _mccLocalRepo = mCCLocalRepository;
             _notificationManager = notificationManager;
         }
 
@@ -95,18 +87,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             }
         }
 
-        private async Task LoadMCCsAsyncUnsafe()
-        {
-            _mCCsIdsToNames.Clear();
-            _mCCsNamesToIds.Clear();
-
-            await foreach (var entity in _mccLocalRepo.GetAllEntriesAsync())
-            {
-                _mCCsIdsToNames[entity.Id.Value] = entity.Name;
-                _mCCsNamesToIds[entity.Name.Trim()] = entity.Id.Value;
-            }
-        }
-
         public async Task<DiscountCardListItem> SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
@@ -128,15 +108,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         public IShopEntity GetCardShopInfo(IDiscountCardEntity card)
         {
             return idToShop[card.ShopId];
-        }
-
-        public async Task SaveMCCAsync(IMCCEntity mCCEntity)
-        {
-            var mccWithId = await _mccLocalRepo.SaveAsync(mCCEntity);
-
-            _mCCsIdsToNames[mccWithId.Id.Value] = mccWithId.Name;
-            _mCCsNamesToIds[mccWithId.Name.Trim()] = mccWithId.Id.Value;
-
         }
     }
 }

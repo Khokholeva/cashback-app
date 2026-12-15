@@ -8,10 +8,11 @@ using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using cashback_maui.Application_layer.Notifications;
+using cashback_maui.Extensions;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
-public partial class RedactDiscountCardViewModel : ObservableObject
+public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 {
     private readonly INotificationManager _notificationManager; //// 0
     private readonly DiscountCardListViewModel _listViewModel;
@@ -24,21 +25,18 @@ public partial class RedactDiscountCardViewModel : ObservableObject
     [ObservableProperty] private string cardNumber = string.Empty;
     [ObservableProperty] private string barcodeType = "EAN-13";
     [ObservableProperty] private string selectedColorHex = "#FF0000";
-    [ObservableProperty] private bool areNotificationsEnabled;
     [ObservableProperty] private int selectedDay = 1;
     [ObservableProperty] private TimeSpan selectedTime = new TimeSpan(12, 0, 0);
 
-    [ObservableProperty] private bool isDirty = false;
+
 
     public List<int> AvailableDays { get; } = Enumerable.Range(1, 31).ToList();
     public List<string> BarcodeTypes { get; } = BarcodeExtensions.StringToBarcodeType.Keys.ToList();
-    public ObservableCollection<CategoryListItem> Categories { get; } = [];
+
+    protected override IReadOnlyDictionary<string, int> MCCsNamesToIDs => _listViewModel.MCCsNamesToIds;
 
     // События и делегаты (аналогично BankCard)
     public event Action<DiscountCardListItem?>? OnCloseRequested;
-    public Action<string>? ShowFillAllFieldsAlert;
-    public event Action<int>? ScrollToCategoryRequested;
-    public event Action<string>? ScrollToFieldRequested;
 
     public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel, INotificationManager notificationManager)
     {
@@ -60,22 +58,24 @@ public partial class RedactDiscountCardViewModel : ObservableObject
                 BarcodeType = entity.Barcode.Format;
             }
 
-            AreNotificationsEnabled = entity.NextNotification is not null;
-            if (AreNotificationsEnabled && entity.NextNotification.HasValue)
+            AreNotificationsEnabled = entity.NotificationTime is not null;
+            if (AreNotificationsEnabled && entity.NotificationTime.HasValue)
             {
                 SelectedDay = entity.NotificationDay ?? 1; //// 0
-                SelectedTime = entity.NextNotification.Value.TimeOfDay;
+                SelectedTime = entity.NotificationTime.Value;
             }
 
             if (entity.CategoryIdToCashbackValue is not null)
             {
                 foreach (var kv in entity.CategoryIdToCashbackValue)
                 {
-                    Categories.Add(new CategoryListItem(
-                        _listViewModel.MCCsIdsToNames[kv.Key],
-                        kv.Value.ToString()));
+                    if (_listViewModel.MCCsIdsToNames.TryGetValue(kv.Key, out var mccName))
+                    {
+                        Categories.Add(new CategoryListItem(mccName, kv.Value.ToString()));
+                    }
                 }
             }
+            _isInitializing = false;
         }
 
         // Подписываемся на изменение коллекции
@@ -91,16 +91,17 @@ public partial class RedactDiscountCardViewModel : ObservableObject
     partial void OnCardNumberChanged(string value) => IsDirty = true;
     partial void OnBarcodeTypeChanged(string value) => IsDirty = true;
     partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
-    partial void OnAreNotificationsEnabledChanged(bool value) => IsDirty = true;
     partial void OnSelectedDayChanged(int value) => IsDirty = true;
     partial void OnSelectedTimeChanged(TimeSpan value) => IsDirty = true;
+
+
 
 
     [RelayCommand]
     private void AddCategory()
     {
         Categories.Add(new CategoryListItem("", string.Empty));
-        ScrollToCategoryRequested?.Invoke(Categories.Count - 1);
+        InvokeScrollToCategoryRequested(Categories.Count - 1);
         IsDirty = true;
     }
 
@@ -124,50 +125,6 @@ public partial class RedactDiscountCardViewModel : ObservableObject
         if (!ValidateAllFields())
             return;
 
-        DateTime? nextNotification = null; //// 0
-
-        if (AreNotificationsEnabled)
-        {
-            var now = DateTime.Now;
-
-            var year = now.Year;
-            var month = now.Month;
-
-            var daysInMonth = DateTime.DaysInMonth(year, month);
-            var day = Math.Min(SelectedDay, daysInMonth);
-
-            var targetDate = new DateTime(
-                year,
-                month,
-                day,
-                SelectedTime.Hours,
-                SelectedTime.Minutes,
-                0
-            );
-
-            if (targetDate <= now)
-            {
-                var nextMonth = now.AddMonths(1);
-
-                year = nextMonth.Year;
-                month = nextMonth.Month;
-
-                daysInMonth = DateTime.DaysInMonth(year, month);
-                day = Math.Min(SelectedDay, daysInMonth);
-
-                targetDate = new DateTime(
-                    year,
-                    month,
-                    day,
-                    SelectedTime.Hours,
-                    SelectedTime.Minutes,
-                    0
-                );
-            }
-
-            nextNotification = targetDate;
-        }
-
         // Получаем ID магазина по его имени (предполагается, что у вас есть такой маппинг)
         // Если у вас магазины хранятся иначе, замените эту строку на получение ID
         int shopId = _listViewModel.NameToShop[ShopName].Id!.Value;
@@ -177,23 +134,36 @@ public partial class RedactDiscountCardViewModel : ObservableObject
             ? null
             : new BarcodeFromUI(BarcodeType, CardNumber);
 
+        var previousNotification = _originalItem?.CardEntity.NotificationTime;
+        var previousNotificationDay = _originalItem?.CardEntity.NotificationDay;
+
+        var mccDict = new Dictionary<int, double>();
+
+        foreach (var c in Categories)
+            mccDict[_listViewModel.MCCsNamesToIds[c.Name]] = double.Parse(c.ValueString.Replace(",", "."), CultureInfo.InvariantCulture);
+
         var res = await _listViewModel.SaveAsync( //// 0
             new DiscountCardFromUI(
                 barcode,
                 shopId,
                 SelectedColorHex,
                 CardName,
-                Categories.ToDictionary(
-                    c => _listViewModel.MCCsNamesToIds[c.Name],
-                    c => double.Parse(c.ValueString, CultureInfo.InvariantCulture)
-                ),
-                nextNotification,
+                mccDict,
+                AreNotificationsEnabled ? SelectedTime : null,
                 _originalItem?.CardEntity.Id,
                 AreNotificationsEnabled ? SelectedDay : null
             )
         );
 
-        await _notificationManager.ScheduleDiscountCardNotification(res.CardEntity);
+        if (previousNotification != (AreNotificationsEnabled ? SelectedTime : null) ||
+                previousNotificationDay != (AreNotificationsEnabled ? SelectedDay : null)) //// 0
+        {
+            if (previousNotification is not null)
+                await _notificationManager.CancelDiscountCardNotifications(res.CardEntity);
+
+            if (AreNotificationsEnabled)
+                await _notificationManager.ScheduleDiscountCardNotification(res.CardEntity);
+        }
 
         IsDirty = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
@@ -213,33 +183,6 @@ public partial class RedactDiscountCardViewModel : ObservableObject
         IsDirty = true;
     }
 
-    private async Task<bool> CheckAndAddCategories()
-    {
-        var categoriesCopy = Categories.ToList();
-
-        for (var i = 0; i < categoriesCopy.Count; i++)
-        {
-            var category = categoriesCopy[i];
-            if (category.IsErrorName ^ category.IsErrorValue)
-            {
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    ShowFillAllFieldsAlert?.Invoke(category.IsErrorName ? "имя категории" : "процент кэшбека");
-                    ScrollToCategoryRequested?.Invoke(i);
-                });
-                return false;
-            }
-
-            if (category.IsErrorName && category.IsErrorValue)
-                continue;
-
-            if (!_listViewModel.MCCsNamesToIds.ContainsKey(category.Name))
-                await _listViewModel.SaveMCCAsync(new MCCFromUI(category.Name, null));
-        }
-
-        return true;
-    }
-
     private bool ValidateAllFields()
     {
         var validationRes = (true, "");
@@ -252,12 +195,17 @@ public partial class RedactDiscountCardViewModel : ObservableObject
         {
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                ShowFillAllFieldsAlert?.Invoke(validationRes.Item2);
-                ScrollToFieldRequested?.Invoke(validationRes.Item2);
+                InvokeShowFillAllFieldsAlert(validationRes.Item2);
+                InvokeScrollToFieldRequested(validationRes.Item2);
             });
             return false;
         }
 
         return true;
+    }
+
+    protected override async Task SaveMCCAsync(IMCCEntity entity)
+    {
+        await _listViewModel.SaveMCCAsync(entity);
     }
 }

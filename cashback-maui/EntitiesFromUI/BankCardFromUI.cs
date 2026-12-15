@@ -16,7 +16,7 @@ namespace cashback_maui.EntitiesFromUI
             string? expires,
             string backGroundColor,
             string name,
-            DateTime? nextNotification,
+            TimeSpan? nextNotification,
             int? id,
             int? notificationDay)
         {
@@ -28,7 +28,7 @@ namespace cashback_maui.EntitiesFromUI
             Expires = expires;
             BackGroundColor = backGroundColor;
             Name = name;
-            NextNotification = nextNotification;
+            NotificationTime = nextNotification;
             Id = id;
             NotificationDay = notificationDay;
         }
@@ -49,7 +49,7 @@ namespace cashback_maui.EntitiesFromUI
 
         public string Name { get; }
 
-        public DateTime? NextNotification { get; set; }
+        public TimeSpan? NotificationTime { get; set; }
 
         public int? Id { get; }
         public int? NotificationDay { get; set; }
