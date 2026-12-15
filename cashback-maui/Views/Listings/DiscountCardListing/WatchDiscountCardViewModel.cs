@@ -15,10 +15,13 @@ public partial class WatchDiscountCardViewModel : ObservableObject
     [ObservableProperty] private bool hasBarcode;
     [ObservableProperty] private ImageSource? fullscreenBarcodeImage;
     [ObservableProperty] private bool isFullscreenBarcodeLoading;
+    [ObservableProperty] private string shopName;
 
     private IBarcode? _barcode;
 
     public ObservableCollection<CategoryListItem> Categories { get; } = new();
+
+    public bool HasCategories => Categories.Count > 0;
 
     public WatchDiscountCardViewModel(DiscountCardListItem fillData, DiscountCardListViewModel listViewModel)
     {

@@ -14,7 +14,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing;
 
 public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 {
-    private readonly INotificationManager _notificationManager; //// 0
     private readonly DiscountCardListViewModel _listViewModel;
     private readonly DiscountCardListItem? _originalItem;
 
@@ -25,8 +24,6 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     [ObservableProperty] private string cardNumber = string.Empty;
     [ObservableProperty] private string barcodeType = "EAN-13";
     [ObservableProperty] private string selectedColorHex = "#FF0000";
-    [ObservableProperty] private int selectedDay = 1;
-    [ObservableProperty] private TimeSpan selectedTime = new TimeSpan(12, 0, 0);
 
 
 
@@ -38,11 +35,10 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     // События и делегаты (аналогично BankCard)
     public event Action<DiscountCardListItem?>? OnCloseRequested;
 
-    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel, INotificationManager notificationManager)
+    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel, INotificationManager notificationManager) : base(notificationManager)
     {
         _originalItem = fillData;
         _listViewModel = listViewModel;
-        _notificationManager = notificationManager;
 
         if (fillData is not null)
         {
@@ -92,11 +88,6 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     partial void OnCardNumberChanged(string value) => IsDirty = true;
     partial void OnBarcodeTypeChanged(string value) => IsDirty = true;
     partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
-    partial void OnSelectedDayChanged(int value) => IsDirty = true;
-    partial void OnSelectedTimeChanged(TimeSpan value) => IsDirty = true;
-
-
-
 
     [RelayCommand]
     private void AddCategory()
@@ -156,15 +147,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
             )
         );
 
-        if (previousNotification != (AreNotificationsEnabled ? SelectedTime : null) ||
-                previousNotificationDay != (AreNotificationsEnabled ? SelectedDay : null)) //// 0
-        {
-            if (previousNotification is not null)
-                await _notificationManager.CancelDiscountCardNotifications(res.CardEntity);
-
-            if (AreNotificationsEnabled)
-                await _notificationManager.ScheduleDiscountCardNotification(res.CardEntity);
-        }
+        ScheduleNotification(previousNotification, previousNotificationDay, res.CardEntity);
 
         IsDirty = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения

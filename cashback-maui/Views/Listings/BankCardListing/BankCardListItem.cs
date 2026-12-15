@@ -1,4 +1,5 @@
 using cashback_domain.Entities;
+using cashback_maui.Extensions;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -26,7 +27,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             }
         }
 
-        public string TextColor => ConvertColorToBWContrast(BackGroundColor);
+        public string TextColor => BackGroundColor.ConvertColorToBWContrast();
 
         public string AdditionalInfoString => GetAdditionalString();
 
@@ -56,19 +57,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(propertyName));
-        }
-
-        public string ConvertColorToBWContrast(string color)
-        {
-            var actualColor = Color.FromArgb(color);
-
-            var yiq = (actualColor.Red * 299
-                    + actualColor.Green * 587
-                    + actualColor.Blue * 114) / 1000;
-
-            return yiq >= 0.5
-                ? Colors.Black.ToHex()
-                : Colors.White.ToHex();
         }
 
         private string GetAdditionalString()

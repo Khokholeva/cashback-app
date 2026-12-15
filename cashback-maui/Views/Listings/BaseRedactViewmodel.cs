@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
-using static Microsoft.Maui.ApplicationModel.Permissions;
 
 namespace cashback_maui.Views.Listings
 {
@@ -13,6 +13,12 @@ namespace cashback_maui.Views.Listings
         protected bool _isRevertingNotificationToggle;
         [ObservableProperty] private bool areNotificationsEnabled;
         [ObservableProperty] private bool isDirty = false;
+        protected readonly INotificationManager _notificationManager;
+
+        protected BaseRedactViewmodel(INotificationManager notificationManager)
+        {
+            _notificationManager = notificationManager;
+        }
 
         private async Task RequestNotificationPermissionAsync()
         {
