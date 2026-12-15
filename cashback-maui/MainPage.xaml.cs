@@ -1,7 +1,7 @@
 ﻿using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.BankCardListing;
-using cashback_maui.Views;
+using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
 
 namespace cashback_maui;

@@ -1,4 +1,4 @@
-namespace cashback_maui.Views;
+namespace cashback_maui.Views.Listings.Promocodes;
 
 public partial class PromotionView : ContentView
 {
