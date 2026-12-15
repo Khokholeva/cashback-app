@@ -2,11 +2,13 @@
 using System.Text.RegularExpressions;
 using cashback_domain.Entities;
 using cashback_maui.Views.Listings;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing
 {
     public class DiscountCardListViewModel : BaseViewModel
     {
+        private readonly INotificationManager _notificationManager; //// 0
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
 
@@ -27,11 +29,16 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         private readonly IShopLocalRepository _shopLocalRepo;
         private readonly IMCCLocalRepository _mccLocalRepo;
 
-        public DiscountCardListViewModel(IDiscountCardLocalRepository cardLocalRepo, IShopLocalRepository shopLocalRepo, IMCCLocalRepository mCCLocalRepository)
+        public DiscountCardListViewModel(
+            IDiscountCardLocalRepository cardLocalRepo, 
+            IShopLocalRepository shopLocalRepo, 
+            IMCCLocalRepository mCCLocalRepository,
+            INotificationManager notificationManager) //// 0
         {
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
             _mccLocalRepo = mCCLocalRepository;
+            _notificationManager = notificationManager;
         }
 
         public override async Task LoadAsync()
@@ -110,6 +117,9 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 
         public async Task DeleteByIDAsync(int id)
         {
+            if (_allCards.TryGetValue(id, out var item))
+                await _notificationManager.CancelDiscountCardNotifications(item.CardEntity);
+
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);
             ApplyFilter(CurrentFilter);

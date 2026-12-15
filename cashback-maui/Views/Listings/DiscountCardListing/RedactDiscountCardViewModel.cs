@@ -7,11 +7,13 @@ using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
 public partial class RedactDiscountCardViewModel : ObservableObject
 {
+    private readonly INotificationManager _notificationManager; //// 0
     private readonly DiscountCardListViewModel _listViewModel;
     private readonly DiscountCardListItem? _originalItem;
 
@@ -38,10 +40,11 @@ public partial class RedactDiscountCardViewModel : ObservableObject
     public event Action<int>? ScrollToCategoryRequested;
     public event Action<string>? ScrollToFieldRequested;
 
-    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel)
+    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel, INotificationManager notificationManager)
     {
         _originalItem = fillData;
         _listViewModel = listViewModel;
+        _notificationManager = notificationManager;
 
         if (fillData is not null)
         {
@@ -60,7 +63,7 @@ public partial class RedactDiscountCardViewModel : ObservableObject
             AreNotificationsEnabled = entity.NextNotification is not null;
             if (AreNotificationsEnabled && entity.NextNotification.HasValue)
             {
-                SelectedDay = entity.NextNotification.Value.Day;
+                SelectedDay = entity.NotificationDay ?? 1; //// 0
                 SelectedTime = entity.NextNotification.Value.TimeOfDay;
             }
 
@@ -121,14 +124,46 @@ public partial class RedactDiscountCardViewModel : ObservableObject
         if (!ValidateAllFields())
             return;
 
-        DateTime? nextNotification = null;
+        DateTime? nextNotification = null; //// 0
+
         if (AreNotificationsEnabled)
         {
             var now = DateTime.Now;
-            var targetDate = new DateTime(now.Year, now.Month, SelectedDay, SelectedTime.Hours, SelectedTime.Minutes, 0);
+
+            var year = now.Year;
+            var month = now.Month;
+
+            var daysInMonth = DateTime.DaysInMonth(year, month);
+            var day = Math.Min(SelectedDay, daysInMonth);
+
+            var targetDate = new DateTime(
+                year,
+                month,
+                day,
+                SelectedTime.Hours,
+                SelectedTime.Minutes,
+                0
+            );
 
             if (targetDate <= now)
-                targetDate = targetDate.AddMonths(1);
+            {
+                var nextMonth = now.AddMonths(1);
+
+                year = nextMonth.Year;
+                month = nextMonth.Month;
+
+                daysInMonth = DateTime.DaysInMonth(year, month);
+                day = Math.Min(SelectedDay, daysInMonth);
+
+                targetDate = new DateTime(
+                    year,
+                    month,
+                    day,
+                    SelectedTime.Hours,
+                    SelectedTime.Minutes,
+                    0
+                );
+            }
 
             nextNotification = targetDate;
         }
@@ -142,7 +177,7 @@ public partial class RedactDiscountCardViewModel : ObservableObject
             ? null
             : new BarcodeFromUI(BarcodeType, CardNumber);
 
-        var res = await _listViewModel.SaveAsync(
+        var res = await _listViewModel.SaveAsync( //// 0
             new DiscountCardFromUI(
                 barcode,
                 shopId,
@@ -154,9 +189,11 @@ public partial class RedactDiscountCardViewModel : ObservableObject
                 ),
                 nextNotification,
                 _originalItem?.CardEntity.Id,
-                SelectedDay
+                AreNotificationsEnabled ? SelectedDay : null
             )
         );
+
+        await _notificationManager.ScheduleDiscountCardNotification(res.CardEntity);
 
         IsDirty = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
