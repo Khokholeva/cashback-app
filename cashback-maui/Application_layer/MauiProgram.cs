@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using ZXing.Net.Maui.Controls;
+using Microsoft.Maui.Handlers;
 
 namespace cashback_maui
 {

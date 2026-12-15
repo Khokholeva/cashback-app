@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <toolkit:Popup
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -8,53 +9,91 @@
     Padding="0"
     HorizontalOptions="End"
     VerticalOptions="Start"
-    Margin="0,64,10,0">
+    Margin="0,50,10,0">
 
     <Border
         WidthRequest="200"
-        BackgroundColor="{StaticResource AppBackground}"
+        BackgroundColor="White"
+        Stroke="Transparent"
         StrokeThickness="0"
         StrokeShape="RoundRectangle 16"
         Padding="0">
 
         <VerticalStackLayout Spacing="0">
 
-            <Button
+            <!-- Изменить карту -->
+            <Grid
                 x:Name="EditButton"
-                Text="Изменить карту"
-                ImageSource="edit_card.svg"
-                ContentLayout="Left, 12"
-                FontSize="16"
-                TextColor="{StaticResource Primary}"
-                BackgroundColor="Transparent"
-                BorderWidth="0"
+                HeightRequest="44"
                 Padding="20,0"
-                HeightRequest="52"
-                HorizontalOptions="Fill"
-                Clicked="OnEditClicked"
-                IsVisible="False"/>
+                ColumnDefinitions="20,12,*"
+                IsVisible="False"
+                HorizontalOptions="Fill">
 
+                <Image
+                    Source="edit_card.svg"
+                    Grid.Column="0"
+                    WidthRequest="20"
+                    HeightRequest="20"
+                    VerticalOptions="Center"/>
+
+                <Label
+                    Grid.Column="2"
+                    Text="Изменить карту"
+                    FontSize="16"
+                    TextColor="{StaticResource Primary}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start"/>
+
+                <Button
+                    Grid.ColumnSpan="3"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    Padding="0"
+                    HorizontalOptions="Fill"
+                    Clicked="OnEditClicked"/>
+            </Grid>
+
+            <!-- Разделитель -->
             <BoxView
                 x:Name="Separator"
-                HeightRequest="1"
+                HeightRequest="0"
                 Margin="16,0"
                 BackgroundColor="#D8D0CC"
                 IsVisible="False"/>
 
-            <Button
+            <!-- Удалить -->
+            <Grid
                 x:Name="DeleteButton"
-                Text="Удалить"
-                ImageSource="delete_icon.svg"
-                ContentLayout="Left, 12"
-                FontSize="16"
-                TextColor="#D32F2F"
-                BackgroundColor="Transparent"
-                BorderWidth="0"
+                HeightRequest="44"
                 Padding="20,0"
-                HeightRequest="52"
-                HorizontalOptions="Fill"
-                Clicked="OnDeleteClicked"
-                IsVisible="False"/>
+                ColumnDefinitions="20,12,*"
+                IsVisible="False"
+                HorizontalOptions="Fill">
+
+                <Image
+                    Source="delete_icon.svg"
+                    Grid.Column="0"
+                    WidthRequest="20"
+                    HeightRequest="20"
+                    VerticalOptions="Center"/>
+
+                <Label
+                    Grid.Column="2"
+                    Text="Удалить"
+                    FontSize="16"
+                    TextColor="#D32F2F"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start"/>
+
+                <Button
+                    Grid.ColumnSpan="3"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    Padding="0"
+                    HorizontalOptions="Fill"
+                    Clicked="OnDeleteClicked"/>
+            </Grid>
 
         </VerticalStackLayout>
 

@@ -48,7 +48,8 @@
                 TextColor="{StaticResource TextColorSearch}"
                 PlaceholderColor="{StaticResource ColorSearchBorder}"
                 BackgroundColor="Transparent"
-                VerticalOptions="Center" />
+                VerticalOptions="Center"
+                HorizontalTextAlignment="Start" />
 
         </Border>
 
