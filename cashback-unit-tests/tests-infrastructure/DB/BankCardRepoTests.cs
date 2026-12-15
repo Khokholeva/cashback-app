@@ -43,17 +43,27 @@ public class BankCardRepoTests
     {
         Assert.That(() => cardRepo.GetAllEntriesAsync(), Throws.Nothing);
     }
-
+    
+    [Test]
     public async Task GetAllEntriesAddsAll()
     {
-        var bankMock = new Mock<IBankEntity>();
-        bankMock.Setup(c => c.Name).Returns("ACard");
-        await bankRepo.SaveAsync(bankMock.Object);
-        bankMock.Setup(c => c.Name).Returns("BCard");
-        await bankRepo.SaveAsync(bankMock.Object);
-        bankMock.Setup(c => c.Name).Returns("CCard");
-        await bankRepo.SaveAsync(bankMock.Object);
-        var res = await bankRepo.GetAllEntriesAsync().ToListAsync();
+        var cardMock = new Mock<IBankCardEntity>();
+        cardMock.Setup(c => c.Name).Returns("ACard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("AEmptyColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("BCard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("BEmptyColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        cardMock.Setup(c => c.Name).Returns("CCard");
+        cardMock.Setup(c => c.BackGroundColor).Returns("CEmptyColor");
+        cardMock.Setup(c => c.Bank.Id).Returns(0);
+        cardMock.Setup(c => c.MccIdToCashbackValue).Returns(new Dictionary<int, double>());
+        await cardRepo.SaveAsync(cardMock.Object);
+        var res = await cardRepo.GetAllEntriesAsync().ToListAsync();
         Assert.That(res.Count, Is.EqualTo(3));
     }
 
