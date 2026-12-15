@@ -204,7 +204,7 @@ public partial class ColorPalette : ContentView
 				StartPoint = new Point(0, 0),
 				EndPoint = new Point(1, 0),
 
-				GradientStops = new PaintGradientStop[]
+				GradientStops = new[]
 				{
 					new PaintGradientStop(0, Colors.White),
 					new PaintGradientStop(1, hueColor)
@@ -220,7 +220,7 @@ public partial class ColorPalette : ContentView
 				StartPoint = new Point(0, 0),
 				EndPoint = new Point(0, 1),
 
-				GradientStops = new PaintGradientStop[]
+				GradientStops = new[]
 				{
 					new PaintGradientStop(
 						0, Color.FromRgba(0, 0, 0, 0)),
@@ -271,7 +271,7 @@ public partial class ColorPalette : ContentView
 				StartPoint = new Point(0, 0),
 				EndPoint = new Point(1, 0),
 
-				GradientStops = new PaintGradientStop[]
+				GradientStops = new[]
 				{
 					new PaintGradientStop(0, HsvToColor(0, 1, 1)),
 					new PaintGradientStop(1f / 6, HsvToColor(60, 1, 1)),
