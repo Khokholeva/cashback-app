@@ -75,7 +75,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
                     }
                 }
             }
-            _isInitializing = false;
+            
         }
 
         // Подписываемся на изменение коллекции
@@ -83,6 +83,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 
         // Сбрасываем флаг после инициализации
         IsDirty = false;
+        _isInitializing = false;
     }
 
     // --- Отслеживание изменений свойств ---

@@ -119,6 +119,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             // В самом конце конструктора сбрасываем флаг, 
             // так как начальное заполнение не считается изменением пользователя
             IsDirty = false;
+            _isInitializing = false;
         }
 
         //[RelayCommand]
@@ -172,6 +173,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
 
             IsDirty = false;
+
         }
 
         [RelayCommand]
