@@ -187,7 +187,16 @@ namespace cashback_maui.Views.Listings.BankCardListing
         }
 
         // CommunityToolkit.Mvvm автоматически вызывает эти методы при изменении свойств
-        partial void OnLastDigitsChanged(string value) => IsDirty = true;
+        partial void OnLastDigitsChanged(string? oldValue, string newValue)
+        {
+            IsDirty = true;
+
+            if (string.IsNullOrWhiteSpace(newValue))
+                return;
+
+            if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
+                expiresMonth = oldValue ?? string.Empty;
+        }
         partial void OnExpiresMonthChanged(string? oldValue, string newValue)
         {
             IsDirty = true;
@@ -208,7 +217,16 @@ namespace cashback_maui.Views.Listings.BankCardListing
         partial void OnExpiresYearChanged(string value) => IsDirty = true;
         partial void OnSelectedColorHexChanged(string value) => IsDirty = true;
         partial void OnNoteChanged(string value) => IsDirty = true;
-        partial void OnLimitChanged(string value) => IsDirty = true;
+        partial void OnLimitChanged(string? oldValue, string newValue)
+        {
+            IsDirty = true;
+
+            if (string.IsNullOrWhiteSpace(newValue))
+                return;
+
+            if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
+                expiresMonth = oldValue ?? string.Empty;
+        }
 
         private bool ValidateAllFields()
         {
