@@ -4,6 +4,8 @@ using System.Collections.ObjectModel;
 using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
+using cashback_maui.Analytics;
+
 
 namespace cashback_maui.Views.Listings.Promocodes
 {
@@ -18,17 +20,20 @@ namespace cashback_maui.Views.Listings.Promocodes
 
         private readonly Dictionary<int, IShopEntity> idToShop = [];
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
+        private readonly IAnalyticsManager<int?> _metricManager;
 
         public IReadOnlyDictionary<string, IShopEntity> NameToShop => nameToShop;
 
         public PromotionViewModel(
             IPromotionLocalRepository promotionLocalRepository,
             INotificationManager notificationManager,
-            IShopLocalRepository shopLocalRepo)
+            IShopLocalRepository shopLocalRepo,
+            IAnalyticsManager<int?> analyticsManager)
         {
             _promotionLocalRepository = promotionLocalRepository;
             _notificationManager = notificationManager;
             _shopLocalRepo = shopLocalRepo;
+            _metricManager = analyticsManager;
         }
 
         public override async Task LoadAsync()
@@ -149,6 +154,8 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
+            _metricManager.ReportSave(promoWithID.PromotionEntity);
+
             return promoWithID;
         }
 
@@ -159,6 +166,10 @@ namespace cashback_maui.Views.Listings.Promocodes
                 await _notificationManager.CancelPromotionNotifications(
                     item.PromotionEntity);
             }
+
+            //чтобы знать что я удаляю (кроме id) мне нужно найти в дб
+            var promo = await _promotionLocalRepository.FindByIDAsync(id);
+            _metricManager.ReportSave(promo);
 
             await _promotionLocalRepository.DeleteByIDAsync(id);
 

@@ -1,11 +1,13 @@
-﻿using System.Text.RegularExpressions;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
+using cashback_maui.Metrics;
+using System.Text.RegularExpressions;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing
 {
     public class DiscountCardListViewModel : BaseCardListViewmodel
     {
+        private readonly IMetricManager<int?> _metricManager;
         private readonly INotificationManager _notificationManager;
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
@@ -23,11 +25,13 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             IDiscountCardLocalRepository cardLocalRepo,
             IShopLocalRepository shopLocalRepo,
             IMCCLocalRepository mCCLocalRepository,
-            INotificationManager notificationManager) : base(mCCLocalRepository)
+            INotificationManager notificationManager,
+            IMetricManager<int?> metricManager) : base(mCCLocalRepository)
         {
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
             _notificationManager = notificationManager;
+            _metricManager = metricManager;
         }
 
         public override async Task LoadAsync()
@@ -89,6 +93,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
+            _metricManager.ReportSave(cardWithId.CardEntity);
             return cardWithId;
         }
 
@@ -96,6 +101,10 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         {
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelDiscountCardNotifications(item.CardEntity);
+
+            //чтобы знать что я удаляю (кроме id) мне нужно найти в дб
+            var card = await _cardLocalRepo.FindByIDAsync(id);
+            _metricManager.ReportSave(card);
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);
