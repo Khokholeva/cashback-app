@@ -144,7 +144,7 @@ public class NotificationManager : INotificationManager
     public async Task SchedulePromotionNotifications(IPromotionEntity entity)
     {
         await CancelPromotionNotifications(entity);
-        if (entity.Id is null || entity.ValidUntil is null || entity.IsUsed)
+        if (entity.Id is null || entity.ValidUntil is null || entity.IsUsed || !entity.AreNotificationsEnabled)
             return;
 
         var expirationDate = entity.ValidUntil.Value;
@@ -291,10 +291,5 @@ public class NotificationManager : INotificationManager
             await SchedulePromotionNotifications(temp);
         }
 
-    }
-
-    public Task DoesPromotionHaveNotifications(IPromotionEntity entity)
-    {
-        throw new NotImplementedException();
     }
 }

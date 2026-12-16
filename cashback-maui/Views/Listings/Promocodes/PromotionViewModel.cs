@@ -114,7 +114,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                 PromoCodeGroups.Add(new PromoCodeGroup("Истекшие", expired));
         }
 
-        public async Task<PromoCodeListItem> SavePromocode(IPromotionEntity entity)
+        public async Task<PromoCodeListItem> SavePromocodeAsync(IPromotionEntity entity)
         {
             var promoWithID = new PromoCodeListItem(
                 await _promotionLocalRepository.SaveAsync(entity));
@@ -138,7 +138,8 @@ namespace cashback_maui.Views.Listings.Promocodes
                 entity.Name,
                 entity.Code,
                 entity.Description,
-                entity.Id
+                entity.Id,
+                entity.AreNotificationsEnabled
             );
 
             var promoWithID = new PromoCodeListItem(

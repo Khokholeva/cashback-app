@@ -11,6 +11,8 @@ namespace cashback_maui.Views.Listings
         [ObservableProperty] private bool areNotificationsEnabled;
         [ObservableProperty] private bool isDirty = false;
         protected readonly INotificationManager _notificationManager;
+        public event Action<string>? ShowFillAllFieldsAlert;
+        public event Action<string>? ScrollToFieldRequested;
 
         protected BaseRedactViewmodel(INotificationManager notificationManager)
         {
@@ -62,6 +64,15 @@ namespace cashback_maui.Views.Listings
             IsDirty = true;
             if (value)
                 _ = RequestNotificationPermissionAsync();
+        }
+
+        protected void InvokeShowFillAllFieldsAlert(string fieldName)
+        {
+            ShowFillAllFieldsAlert?.Invoke(fieldName);
+        }
+        protected void InvokeScrollToFieldRequested(string fieldName)
+        {
+            ScrollToFieldRequested?.Invoke(fieldName);
         }
     }
 }

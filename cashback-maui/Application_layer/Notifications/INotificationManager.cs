@@ -31,5 +31,4 @@ public interface INotificationManager
         string description);
 
     Task RescheduleAllNotificationsAsync();
-    Task DoesPromotionHaveNotifications(IPromotionEntity entity);
 }

@@ -7,7 +7,7 @@ namespace cashback_maui.EntitiesFromUI
 {
     internal class PromotionFromUI : IPromotionEntity
     {
-        public PromotionFromUI(int shopID, DateTime? validUntil, bool isUsed, string name, string code, string? description, int? id)
+        public PromotionFromUI(int shopID, DateTime? validUntil, bool isUsed, string name, string code, string? description, int? id, bool notificationsEnabled)
         {
             ShopID = shopID;
             ValidUntil = validUntil;
@@ -16,6 +16,7 @@ namespace cashback_maui.EntitiesFromUI
             Code = code;
             Description = description;
             Id = id;
+            AreNotificationsEnabled = notificationsEnabled;
         }
 
         public int ShopID { get; }
@@ -31,5 +32,7 @@ namespace cashback_maui.EntitiesFromUI
         public string? Description { get; }
 
         public int? Id { get; }
+
+        public bool AreNotificationsEnabled { get; }
     }
 }

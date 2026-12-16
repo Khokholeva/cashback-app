@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="cashback_maui.Views.Listings.Promocodes.WatchPromocodeView"
+             x:Name="RootView">
+
+    <Grid RowDefinitions="75, *">
+
+        <!-- Верхняя панель -->
+        <ContentView x:Name="TopPanelHost" Grid.Row="0" />
+
+        <!-- Контент -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="15" Spacing="15">
+
+                <!-- Магазин -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Магазин" TextColor="Black" FontAttributes="Bold" />
+                    <Border BackgroundColor="#EAE5E5"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,10">
+                        <Label Text="{Binding ShopName}" TextColor="Black" FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Промокод с кнопкой копирования -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Промокод" TextColor="Black" FontAttributes="Bold" />
+                    <Border BackgroundColor="White"
+                            Stroke="#E8DCDC"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,6">
+                        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Code}"
+                                   TextColor="Black"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+
+                            <Button Grid.Column="1"
+                                    x:Name="CopyButton"
+                                    Text="▢"
+                                    FontSize="23"
+                                    Padding="0"
+                                    WidthRequest="30"
+                                    HeightRequest="30"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#444444"
+                                    Clicked="OnCopyClicked" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Срок действия -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Срок действия" TextColor="Black" FontAttributes="Bold" />
+                    <Border BackgroundColor="#EAE5E5"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,10">
+                        <Label Text="{Binding ExpiryText}"
+                               TextColor="{Binding DateColor}"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Описание -->
+                <VerticalStackLayout Spacing="5" IsVisible="{Binding HasDescription}">
+                    <Label Text="Описание" TextColor="Black" FontAttributes="Bold" />
+                    <Border BackgroundColor="#EAE5E5"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="12,10">
+                        <Label Text="{Binding Description}"
+                               TextColor="Black"
+                               FontSize="16" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Статус (использован / истёк) -->
+                <Border IsVisible="{Binding HasStatus}"
+                        BackgroundColor="#F7F0F0"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="12,10">
+                    <Label Text="{Binding StatusText}"
+                           TextColor="{Binding StatusColor}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentView>

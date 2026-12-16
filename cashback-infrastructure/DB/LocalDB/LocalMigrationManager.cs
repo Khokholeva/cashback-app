@@ -19,7 +19,19 @@ public class LocalMigrationManager : ILocalMigrationManager
                     FROM pragma_table_info('Promocodes')
                     WHERE name = 'code'
                 );"
-        )
+        ),
+        new Migration(
+            migrationCommand: @"
+                ALTER TABLE Promocodes
+                ADD COLUMN notifications_enabled INTEGER NOT NULL DEFAULT 0;",
+
+            checkIfExistsCommand: @"
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM pragma_table_info('Promocodes')
+                    WHERE name = 'notifications_enabled'
+                );"
+    )
     ];
 
     public async Task ApplyAllMigrationsAsync(string dataSource)

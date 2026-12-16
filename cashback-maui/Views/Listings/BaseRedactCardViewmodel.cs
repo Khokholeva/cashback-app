@@ -9,9 +9,8 @@ namespace cashback_maui.Views.Listings
 {
     public abstract partial class BaseRedactCardViewmodel : BaseRedactViewmodel
     {
-        public event Action<string>? ShowFillAllFieldsAlert;
+
         public event Action<int>? ScrollToCategoryRequested;
-        public event Action<string>? ScrollToFieldRequested;
         public ObservableCollection<CategoryListItem> Categories { get; } = [];
 
         [ObservableProperty]
@@ -39,7 +38,7 @@ namespace cashback_maui.Views.Listings
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
-                        ShowFillAllFieldsAlert?.Invoke(category.IsErrorName ? "имя категории" : "процент кэшбека");
+                        InvokeShowFillAllFieldsAlert(category.IsErrorName ? "имя категории" : "процент кэшбека");
                         ScrollToCategoryRequested?.Invoke(i);
                     });
                     return false;
@@ -62,20 +61,12 @@ namespace cashback_maui.Views.Listings
         protected abstract Task SaveMCCAsync(IMCCEntity entity);
         protected abstract IReadOnlyDictionary<string, int> MCCsNamesToIDs { get; }
 
-        protected void InvokeShowFillAllFieldsAlert(string fieldName)
-        {
-            ShowFillAllFieldsAlert?.Invoke(fieldName);
-        }
-
         protected void InvokeScrollToCategoryRequested(int categoryIndex)
         {
             ScrollToCategoryRequested?.Invoke(categoryIndex);
         }
 
-        protected void InvokeScrollToFieldRequested(string fieldName)
-        {
-            ScrollToFieldRequested?.Invoke(fieldName);
-        }
+
         protected async void ScheduleNotification<T>(TimeSpan? previousNotification, int? previousNotificationDay, T entity)
             where T : INotificationEntity<int?>
         {
@@ -100,15 +91,6 @@ namespace cashback_maui.Views.Listings
 
                     if (AreNotificationsEnabled)
                         await _notificationManager.ScheduleBankCardNotification(bankCard);
-                }
-
-                else if (entity is IPromotionEntity promotion)
-                {
-                    if (previousNotification is not null)
-                        await _notificationManager.CancelPromotionNotifications(promotion);
-
-                    if (AreNotificationsEnabled)
-                        await _notificationManager.SchedulePromotionNotifications(promotion);
                 }
             }
         }

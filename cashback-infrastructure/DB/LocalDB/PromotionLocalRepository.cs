@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 using cashback_domain.Entities;
 using Microsoft.Data.Sqlite;
 
@@ -52,6 +51,9 @@ namespace cashback_infrastructure.DB
                 ? string.Empty
                 : reader.GetString(6);
 
+            // новое: читаем флаг уведомлений
+            var notificationsEnabled = reader.GetInt32(7) == 1;
+
             return new PromotionEntityFromDB(
                 shopId,
                 validUntil,
@@ -59,6 +61,7 @@ namespace cashback_infrastructure.DB
                 name,
                 code,
                 description,
+                notificationsEnabled, // новое
                 id
             );
         }
@@ -72,7 +75,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText = @"
-                SELECT id, shop_id, valid_until, is_used, name, code, description
+                SELECT id, shop_id, valid_until, is_used, name, code, description, notifications_enabled
                 FROM Promocodes
                 WHERE id = $id";
 
@@ -93,7 +96,7 @@ namespace cashback_infrastructure.DB
             var cmd = connection.CreateCommand();
 
             cmd.CommandText = @"
-                SELECT id, shop_id, valid_until, is_used, name, code, description
+                SELECT id, shop_id, valid_until, is_used, name, code, description, notifications_enabled
                 FROM Promocodes";
 
             using var reader = await cmd.ExecuteReaderAsync();
@@ -122,7 +125,7 @@ namespace cashback_infrastructure.DB
             }
 
             cmd.CommandText = $@"
-                SELECT id, shop_id, valid_until, is_used, name, code, description
+                SELECT id, shop_id, valid_until, is_used, name, code, description, notifications_enabled
                 FROM Promocodes
                 WHERE id IN ({string.Join(", ", parameterNames)})";
 
@@ -142,7 +145,8 @@ namespace cashback_infrastructure.DB
                     is_used INTEGER NOT NULL,
                     name TEXT NOT NULL,
                     code TEXT NOT NULL,
-                    description TEXT
+                    description TEXT,
+                    notifications_enabled INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE INDEX IF NOT EXISTS ix_promocodes_shop
@@ -173,13 +177,18 @@ namespace cashback_infrastructure.DB
                 "$description",
                 (object?)entity.Description ?? DBNull.Value);
 
+            // новое: сохраняем флаг уведомлений
+            cmd.Parameters.AddWithValue(
+                "$notifications_enabled",
+                entity.AreNotificationsEnabled ? 1 : 0);
+
             if (entity.Id is null)
             {
                 cmd.CommandText = @"
                     INSERT INTO Promocodes
-                        (shop_id, valid_until, is_used, name, code, description)
+                        (shop_id, valid_until, is_used, name, code, description, notifications_enabled)
                     VALUES
-                        ($shop_id, $valid_until, $is_used, $name, $code, $description)
+                        ($shop_id, $valid_until, $is_used, $name, $code, $description, $notifications_enabled)
                     RETURNING id;";
 
                 var result = await cmd.ExecuteScalarAsync();
@@ -192,6 +201,7 @@ namespace cashback_infrastructure.DB
                     entity.Name,
                     entity.Code,
                     entity.Description,
+                    entity.AreNotificationsEnabled, // новое
                     newId);
             }
             else
@@ -204,7 +214,8 @@ namespace cashback_infrastructure.DB
                         is_used = $is_used,
                         name = $name,
                         code = $code,
-                        description = $description
+                        description = $description,
+                        notifications_enabled = $notifications_enabled
                     WHERE id = $id";
 
                 cmd.Parameters.AddWithValue("$id", entity.Id.Value);
@@ -225,6 +236,7 @@ namespace cashback_infrastructure.DB
             string name,
             string code,
             string? description,
+            bool notificationsEnabled, // новое
             int? id)
         {
             ShopID = shopId;
@@ -233,6 +245,7 @@ namespace cashback_infrastructure.DB
             Name = name;
             Code = code;
             Description = description;
+            AreNotificationsEnabled = notificationsEnabled; // новое
             Id = id;
         }
 
@@ -242,6 +255,7 @@ namespace cashback_infrastructure.DB
         public string Name { get; init; }
         public string Code { get; init; }
         public string? Description { get; init; }
+        public bool AreNotificationsEnabled { get; init; } // новое
         public int? Id { get; init; }
     }
 }

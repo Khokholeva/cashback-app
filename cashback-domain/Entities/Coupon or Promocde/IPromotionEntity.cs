@@ -8,5 +8,6 @@
         public string Name { get; }
         public string Code { get; }
         public string? Description { get; }
+        public bool AreNotificationsEnabled { get; }
     }
 }
