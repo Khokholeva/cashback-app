@@ -24,10 +24,7 @@ namespace cashback_infrastructure.DB
         private IPromotionEntity ReadFromDB(SqliteDataReader reader)
         {
             var id = reader.GetInt32(0);
-
-            var shopId = reader.IsDBNull(1)
-                ? (int?)null
-                : reader.GetInt32(1);
+            var shopId = reader.GetInt32(1);
 
             var validUntilString = reader.IsDBNull(2)
                 ? null
@@ -47,9 +44,7 @@ namespace cashback_infrastructure.DB
                 }
             }
 
-            // SQLite хранит bool как 0 или 1
             var isUsed = reader.GetInt32(3) == 1;
-
             var name = reader.GetString(4);
             var code = reader.GetString(5);
 
@@ -142,7 +137,7 @@ namespace cashback_infrastructure.DB
             return @"
                 CREATE TABLE IF NOT EXISTS Promocodes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    shop_id INTEGER,
+                    shop_id INTEGER NOT NULL,
                     valid_until TEXT,
                     is_used INTEGER NOT NULL,
                     name TEXT NOT NULL,
@@ -159,9 +154,7 @@ namespace cashback_infrastructure.DB
             await using var connection = await GetConnection();
             var cmd = connection.CreateCommand();
 
-            cmd.Parameters.AddWithValue(
-                "$shop_id",
-                (object?)entity.ShopID ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$shop_id", entity.ShopID);
 
             cmd.Parameters.AddWithValue(
                 "$valid_until",
@@ -173,13 +166,8 @@ namespace cashback_infrastructure.DB
                 "$is_used",
                 entity.IsUsed ? 1 : 0);
 
-            cmd.Parameters.AddWithValue(
-                "$name",
-                entity.Name);
-
-            cmd.Parameters.AddWithValue(
-                "$code",
-                entity.Code);
+            cmd.Parameters.AddWithValue("$name", entity.Name);
+            cmd.Parameters.AddWithValue("$code", entity.Code);
 
             cmd.Parameters.AddWithValue(
                 "$description",
@@ -231,12 +219,12 @@ namespace cashback_infrastructure.DB
     internal class PromotionEntityFromDB : IPromotionEntity
     {
         public PromotionEntityFromDB(
-            int? shopId,
+            int shopId,
             DateTime? validUntil,
             bool isUsed,
             string name,
             string code,
-            string description,
+            string? description,
             int? id)
         {
             ShopID = shopId;
@@ -248,12 +236,12 @@ namespace cashback_infrastructure.DB
             Id = id;
         }
 
-        public int? ShopID { get; init; }
+        public int ShopID { get; init; }
         public DateTime? ValidUntil { get; init; }
         public bool IsUsed { get; init; }
         public string Name { get; init; }
         public string Code { get; init; }
-        public string Description { get; init; }
+        public string? Description { get; init; }
         public int? Id { get; init; }
     }
 }

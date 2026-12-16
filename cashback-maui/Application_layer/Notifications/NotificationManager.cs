@@ -292,4 +292,9 @@ public class NotificationManager : INotificationManager
         }
 
     }
+
+    public Task DoesPromotionHaveNotifications(IPromotionEntity entity)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -18,7 +18,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 
         private readonly IDiscountCardLocalRepository _cardLocalRepo;
         private readonly IShopLocalRepository _shopLocalRepo;
-        private readonly IMCCLocalRepository _mccLocalRepo;
 
         public DiscountCardListViewModel(
             IDiscountCardLocalRepository cardLocalRepo,
