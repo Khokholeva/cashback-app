@@ -11,6 +11,7 @@ public partial class RedactPromocodeView : ContentView, IBackButtonInterceptor
     private readonly PromotionViewModel _listViewModel;
     private readonly RedactPromocodeViewModel _viewModel;
     private readonly Func<IEnumerable<string>, string, bool, CategoryPickerPopup> _createPickerPopup;
+    private readonly Func<IContentManager, PromoCodeListItem, WatchPromocodeView> _createWatchView;
 
     public const string ShopDefault = "Другой";
 
@@ -20,13 +21,15 @@ public partial class RedactPromocodeView : ContentView, IBackButtonInterceptor
         PromotionViewModel listViewModel,
         PromoCodeListItem? fillData,
         Func<PromoCodeListItem?, RedactPromocodeViewModel> createViewModel,
-        Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createPickerPopup)
+        Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createPickerPopup,
+        Func<IContentManager, PromoCodeListItem, WatchPromocodeView> createWatchView)
     {
         InitializeComponent();
 
         _contentManager = contentManager;
         _listViewModel = listViewModel;
         _createPickerPopup = createPickerPopup;
+        _createWatchView = createWatchView;
         _viewModel = createViewModel(fillData);
 
         TopPanelHost.Content = topPanel;
@@ -74,9 +77,18 @@ public partial class RedactPromocodeView : ContentView, IBackButtonInterceptor
         BindingContext = _viewModel;
     }
 
+    // Логика как в RedactDiscountCardView.GoBack:
+    //   сохранённый item -> заменяем текущий подэкран на Watch;
+    //   отмена / системный Back -> обычный GoBack с проверкой на несохранённые данные.
     private async void TryCloseAsync(PromoCodeListItem? item)
     {
-        if (item is not null || !await OnBackButtonPressedAsync())
+        if (item is not null)
+        {
+            _contentManager.ReplaceSub(_createWatchView(_contentManager, item));
+            return;
+        }
+
+        if (!await OnBackButtonPressedAsync())
             _contentManager.GoBack();
     }
 

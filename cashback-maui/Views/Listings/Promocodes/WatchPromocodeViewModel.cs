@@ -12,10 +12,7 @@ public partial class WatchPromocodeViewModel : ObservableObject
 
     public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
 
-    public string ExpiryText =>
-        ValidUntil.HasValue
-            ? $"До {ValidUntil.Value:dd.MM.yyyy}"
-            : "Без срока";
+    public string ExpiryText => _item.ExpiryLabel;
 
     public bool IsUsed { get; }
     public bool IsExpired { get; }
@@ -27,17 +24,21 @@ public partial class WatchPromocodeViewModel : ObservableObject
 
     public bool HasStatus => IsUsed || IsExpired;
 
-    public string StatusColor =>
-        IsExpired ? "#D65B62" : "#888888";
+    public string StatusColor => _item.BorderColor;
 
-    public double ContentOpacity =>
-        IsUsed ? 0.55 : 1;
+    public double ContentOpacity => _item.CardOpacity;
+
+    public string DateColor => _item.DateColor;
 
     public DateTime? ValidUntil { get; }
+
+    private readonly PromoCodeListItem _item;
 
     public WatchPromocodeViewModel(PromoCodeListItem item, PromotionViewModel listViewModel)
     {
         var entity = item.PromotionEntity;
+
+        _item = item;
 
         Name = entity.Name;
         Code = entity.Code;

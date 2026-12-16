@@ -6,26 +6,38 @@ namespace cashback_maui.Views.Listings.Promocodes;
 
 public partial class PromotionView : ListingContentView
 {
-
-    private PromotionViewModel ViewModel;
-    private IContentManager ContentManager;
+    private readonly PromotionViewModel _viewModel;
+    private readonly IContentManager _contentManager;
+    private readonly Func<IContentManager, PromoCodeListItem?, RedactPromocodeView> _createRedactView;
+    private readonly Func<IContentManager, PromoCodeListItem, WatchPromocodeView> _createWatchView;
     private bool _isLoaded;
-
-    public PromotionView(TopPanelRoot topPanel, PromotionViewModel viewModel, IContentManager contentManager) : base(topPanel)
+    private bool _suppressNextCardTap;
+    public PromotionView(
+        TopPanelRoot topPanel,
+        PromotionViewModel viewModel,
+        IContentManager contentManager,
+        Func<IContentManager, PromoCodeListItem?, RedactPromocodeView> createRedactView,
+        Func<IContentManager, PromoCodeListItem, WatchPromocodeView> createWatchView) : base(topPanel)
     {
-        ViewModel = viewModel;
-        ContentManager = contentManager;
-        BindingContext = ViewModel;
+        InitializeComponent();
+        TopPanelHost.Content = topPanel;
+
+        _viewModel = viewModel;
+        _contentManager = contentManager;
+        _createRedactView = createRedactView;
+        _createWatchView = createWatchView;
+        BindingContext = _viewModel;
     }
 
     public override void OnPlusButtonClicked(object sender, EventArgs e)
     {
-        throw new NotImplementedException();
+        var view = _createRedactView(_contentManager, null);
+        _contentManager.NavigateTo(view);
     }
 
     public override void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        ViewModel.ApplyFilter(e.NewTextValue);
+        _viewModel.ApplyFilter(e.NewTextValue);
     }
 
     public override async void OnAppear()
@@ -39,7 +51,7 @@ public partial class PromotionView : ListingContentView
 
         try
         {
-            await ViewModel.LoadAsync();
+            await _viewModel.LoadAsync();
             _isLoaded = true;
         }
         catch (Exception ex)
@@ -63,16 +75,56 @@ public partial class PromotionView : ListingContentView
         if (item.PromotionEntity.IsUsed == e.Value)
             return;
 
-        await ViewModel.ChangePromocodeIsUsed(item);
+        await _viewModel.ChangePromocodeIsUsed(item);
     }
 
     private async void OnCopyClicked(object sender, EventArgs e)
     {
+        _suppressNextCardTap = true;
+
         if (sender is not Button button ||
             button.BindingContext is not PromoCodeListItem item)
             return;
 
-        await Clipboard.Default.SetTextAsync(
-            item.PromotionEntity.Code);
+        await Clipboard.Default.SetTextAsync(item.PromotionEntity.Code);
+
+        var originalText = button.Text;
+        var originalColor = button.TextColor;
+
+        button.Text = "✓";
+        button.TextColor = Color.FromArgb("#2E7D32");
+
+        await Task.Delay(1200);
+
+        button.Text = originalText;
+        button.TextColor = originalColor;
+
+        SemanticScreenReader.Announce("Промокод скопирован");
+
+        await Task.Delay(50);
+        _suppressNextCardTap = false;
+    }
+
+    private void OnCardTapped(object sender, TappedEventArgs e)
+    {
+        if (_suppressNextCardTap) return;
+
+        PromoCodeListItem? item = null;
+
+        if (sender is Border recognizer &&
+            recognizer.BindingContext is PromoCodeListItem fromRecognizer)
+        {
+            item = fromRecognizer;
+        }
+        else if (sender is VisualElement element &&
+                 element.BindingContext is PromoCodeListItem fromElement)
+        {
+            item = fromElement;
+        }
+
+        if (item is null) return;
+
+        var view = _createWatchView(_contentManager, item);
+        _contentManager.NavigateTo(view);
     }
 }

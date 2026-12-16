@@ -51,10 +51,14 @@
 
                             <Border Stroke="{Binding BorderColor}"
                                     StrokeThickness="{Binding BorderThickness}"
-                                    BackgroundColor="#EDE1E0"
+                                    BackgroundColor="{StaticResource AppBackground}"
                                     StrokeShape="RoundRectangle 13"
                                     Padding="9"
                                     Opacity="{Binding CardOpacity}">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCardTapped" />
+                                </Border.GestureRecognizers>
 
                                 <Grid RowDefinitions="Auto,Auto,Auto"
                                       RowSpacing="7">
