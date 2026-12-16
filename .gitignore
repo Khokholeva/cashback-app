@@ -57,3 +57,8 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+#logs
+crash.txt
+crash-log.txt
+update-app.ps1
