@@ -192,6 +192,48 @@ namespace cashback_maui
                     color
                 ));
 
+            builder.Services.AddTransient<Func<PromoCodeListItem?, RedactPromocodeViewModel>>(sp =>
+                item => new RedactPromocodeViewModel(
+                    item,
+                    sp.GetRequiredService<PromotionViewModel>(),
+                    sp.GetRequiredService<INotificationManager>()));
+
+            // WatchPromocodeViewModel(PromoCodeListItem fillData, PromotionViewModel)
+            builder.Services.AddTransient<Func<PromoCodeListItem, WatchPromocodeViewModel>>(sp =>
+                item => new WatchPromocodeViewModel(
+                    item,
+                    sp.GetRequiredService<PromotionViewModel>()));
+
+            builder.Services.AddTransient<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>(sp =>
+                (contentManager, item) => new WatchPromocodeView(
+                    sp.GetRequiredService<TopPanelCard>(),
+                    contentManager,
+                    sp.GetRequiredService<PromotionViewModel>(),
+                    item,
+                    sp.GetRequiredService<Func<PromoCodeListItem, WatchPromocodeViewModel>>(),
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, RedactPromocodeView>>()));
+
+            // RedactPromocodeView — параметр с `?`, поэтому только вручную
+            // (ActivatorUtilities.CreateInstance<RedactPromocodeView> не сработает: он не знает,
+            //  какой из параметров может быть null, и упадёт при попытке разрешить его из DI).
+            builder.Services.AddTransient<Func<IContentManager, PromoCodeListItem?, RedactPromocodeView>>(sp =>
+                (contentManager, item) => new RedactPromocodeView(
+                    sp.GetRequiredService<TopPanelCard>(),
+                    contentManager,
+                    sp.GetRequiredService<PromotionViewModel>(),
+                    item,
+                    sp.GetRequiredService<Func<PromoCodeListItem?, RedactPromocodeViewModel>>(),
+                    sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()));
+
+            builder.Services.AddTransient<Func<IContentManager, PromotionView>>(sp =>
+                contentManager => new PromotionView(
+                    sp.GetRequiredService<TopPanelRoot>(),
+                    sp.GetRequiredService<PromotionViewModel>(),
+                    contentManager,
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem?, RedactPromocodeView>>(),
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()));
+
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
