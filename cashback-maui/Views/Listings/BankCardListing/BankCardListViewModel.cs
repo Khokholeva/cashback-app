@@ -1,13 +1,13 @@
 using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
 using System.Text.RegularExpressions;
-using cashback_maui.Metrics;
+using cashback_infrastructure.Analytics;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
     public class BankCardListViewModel : BaseCardListViewmodel
     {
-        private readonly IMetricManager<int?> _metricManager;
+        private readonly IAnalyticsManager _analyticsManager;
         private readonly INotificationManager _notificationManager;
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<BankCardListItem> BankCards { get; private set; } = [];
@@ -24,13 +24,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
             IMCCLocalRepository mccLocalRepo,
             IBankLocalRepository bankLocalRepo,
             INotificationManager notificationManager,
-            IMetricManager<int?> metricManager) : base(mccLocalRepo)
+            IAnalyticsManager metricManager) : base(mccLocalRepo)
             
         {
             _cardLocalRepo = cardLocalRepo;
             _bankLocalRepo = bankLocalRepo;
             _notificationManager = notificationManager;
-            _metricManager = metricManager;
+            _analyticsManager = metricManager;
         }
 
         public override async Task LoadAsync()
@@ -95,7 +95,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
 
-            _metricManager.ReportSave(cardWithId.CardEntity);
+            _analyticsManager.ReportBankCardSave();
 
             return cardWithId; //// 0
         }
@@ -105,9 +105,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelBankCardNotifications(item.CardEntity); //// 0
 
-            //чтобы знать что я удаляю (кроме id) мне нужно найти в дб
-            var card = await _cardLocalRepo.FindByIDAsync(id);
-            _metricManager.ReportSave(card);
+            _analyticsManager.ReportBankCardDeletion();
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);

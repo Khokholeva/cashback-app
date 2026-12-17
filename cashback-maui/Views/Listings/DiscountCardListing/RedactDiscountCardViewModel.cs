@@ -1,17 +1,19 @@
-﻿using System.Globalization;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
+using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Globalization;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
 public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 {
+    private readonly IAnalyticsManager _analyticsManager;
     private readonly DiscountCardListViewModel _listViewModel;
     private readonly DiscountCardListItem? _originalItem;
 
@@ -33,10 +35,13 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     // События и делегаты (аналогично BankCard)
     public event Action<DiscountCardListItem?>? OnCloseRequested;
 
-    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel, INotificationManager notificationManager) : base(notificationManager)
+    public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel,
+        INotificationManager notificationManager,
+        IAnalyticsManager analyticsManager) : base(notificationManager)
     {
         _originalItem = fillData;
         _listViewModel = listViewModel;
+        _analyticsManager = analyticsManager;
 
         if (fillData is not null)
         {

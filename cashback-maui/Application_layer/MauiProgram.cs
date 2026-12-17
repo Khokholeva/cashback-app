@@ -2,7 +2,6 @@
 using cashback_infrastructure.DB;
 using cashback_infrastructure.DB.LocalDB;
 using cashback_maui.Application_layer.Notifications;
-using cashback_maui.Metrics;
 using cashback_maui.Navigation;
 using cashback_maui.Views;
 using cashback_maui.Views.Listings.BankCardListing;
@@ -12,14 +11,15 @@ using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.LifecycleEvents;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using System.Globalization;
 using ZXing.Net.Maui.Controls;
+using cashback_infrastructure.Analytics;
 #if ANDROID
-using IO.Appmetrica.Analytics;
+using cashback_maui.Analytics;
 #endif
+
 namespace cashback_maui
 {
     public static class MauiProgram
@@ -54,24 +54,21 @@ namespace cashback_maui
                             EnableSound = true
                         });
                     });
-                })
-                .ConfigureLifecycleEvents(events =>
-                {
-#if ANDROID
-                    events.AddAndroid(android => android
-                        .OnStop(activity =>
-                        {
-                            AppMetrica.SendEventsBuffer();
-                        }));
-#endif
                 });
+
 #if ANDROID
             var context = Android.App.Application.Context;
             var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
             var logPath = Path.Combine(externalDir ?? FileSystem.AppDataDirectory, "app_log.txt");
             builder.Logging.AddProvider(new FileAllErrorLoggerProvider(logPath));
 
-            builder.Services.AddSingleton<IMetricManager<int?>, AppMetricaManager>();
+            builder.Services.AddSingleton<IAnalyticsManager>(sp =>
+            {
+                var service = new AppMetricaManager();
+                service.Initialize();
+                return service;
+            });
+
 #endif
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();
@@ -132,7 +129,8 @@ namespace cashback_maui
                 item => new RedactDiscountCardViewModel(
                     item,
                     sp.GetRequiredService<DiscountCardListViewModel>(),
-                    sp.GetRequiredService<INotificationManager>())
+                    sp.GetRequiredService<INotificationManager>(),
+                    sp.GetRequiredService<IAnalyticsManager>())
             );
 
             builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp => //// 0
@@ -164,7 +162,8 @@ namespace cashback_maui
                 item => new RedactBankCardViewModel(
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
-                    sp.GetRequiredService<INotificationManager>()
+                    sp.GetRequiredService<INotificationManager>(),
+                    sp.GetRequiredService<IAnalyticsManager>()
                     )
             );
 
@@ -197,7 +196,6 @@ namespace cashback_maui
             builder.Logging.AddDebug();
 #endif
             var buildRes = builder.Build();
-
 
 
 

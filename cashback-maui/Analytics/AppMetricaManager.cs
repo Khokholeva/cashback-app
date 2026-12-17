@@ -1,56 +1,93 @@
 ﻿#if ANDROID
-using cashback_domain.Entities;
 using System.Text.Json;
-using IO.Appmetrica.Analytics; 
+using IO.Appmetrica.Analytics;
+using cashback_infrastructure.Analytics;
+using Android.Content;
 
 //IO.AppmetricaAnalytics работает на net-android, infrastructure на net10, если менять там куча зависимостей ломается
 namespace cashback_maui.Analytics
 {
-    public class AppMetricaManager: IAnalyticsManager<int?>
+    public class AppMetricaManager: IAnalyticsManager
     {
+        //если у аппметрики свои id то не нужно
+        string userID;
+        private const string UserIdKey = "app_user_id";
 
-        public void ReportNamedEntityEvent(string reportString, IEntity<int?> entity)
+        public static string GetOrCreateUserId()
         {
-            var type = entity.GetType();
+            var existingId = Preferences.Default.Get<string?>(UserIdKey, null);
+            if (!string.IsNullOrWhiteSpace(existingId))
+            {
+                return existingId;
+            }
+
+            var newId = Guid.NewGuid().ToString();
+            Preferences.Default.Set(UserIdKey, newId);
+            return newId;
+        }
+
+        public void Initialize()
+        {
+            userID = GetOrCreateUserId();
+        }
+
+
+        public void ReportWithString(string text)
+        {
             var parameters = new Dictionary<string, object>
                 {
-                    { "type", type.Name},
-                    { "name", type.GetProperty("Name")?.GetValue(entity) ?? "No name"}
+                    {"user", userID}
                 };
             string jsonParams = JsonSerializer.Serialize(parameters);
-            AppMetrica.ReportEvent(reportString, jsonParams);
+            AppMetrica.ReportEvent(text, jsonParams);
             AppMetrica.SendEventsBuffer();
         }
-
-        public void ReportView(IEntity<int?> entity)
+        public void ReportBankCardSave()
         {
-            ReportNamedEntityEvent("entity viewed", entity);
+            ReportWithString("bank card saved");
+
+        }
+        public void ReportBankCardDeletion()
+        {
+            ReportWithString("bank card deleted");
+        }
+        public void ReportBankCardEditCategories()
+        {
+            ReportWithString("bank card edited categories");
+        }
+        public void ReportDiscountCardSave()
+        {
+            ReportWithString("discount card saved");
         }
 
-        public void ReportSave(IEntity<int?> entity)
+        public void ReportDiscountCardDeletion()
         {
-            ReportNamedEntityEvent("entity saved", entity);
+            ReportWithString("discount card deleted");
         }
 
-        public void ReportDeletion(IEntity<int?> entity)
+        public void ReportDiscountCardEditCategories()
         {
-            ReportNamedEntityEvent("entity deleted", entity);
+            ReportWithString("discount card edited categories");
         }
 
-        public void ReportEditCategories(IEntity<int?> entity)
+        public void ReportPromocodeSave()
         {
-            ReportNamedEntityEvent("edited categories", entity);
+            ReportWithString("bpromocode saved");
         }
 
-        public void ReportUsage(IPromotionEntity entity)
+        public void ReportPromocodeDeletion()
         {
-            var parameters = new Dictionary<string, object>
-                {
-                    { "name", entity.Name},
-                };
+            ReportWithString("promocode deleted");
+        }
 
-            string jsonParams = JsonSerializer.Serialize(parameters);
-            AppMetrica.ReportEvent("promocode used", jsonParams);
+        public void ReportPromocodeUsage()
+        {
+            ReportWithString("promocode used");
+        }
+
+        public void ReportDiscountCardView()
+        {
+            ReportWithString("discount card viewed");
         }
     }
 }

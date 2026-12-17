@@ -1,7 +1,7 @@
 ﻿using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.EntitiesFromUI;
-using cashback_maui.Metrics;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +12,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
 {
     public partial class RedactBankCardViewModel : BaseRedactCardViewmodel
     {
-        //private readonly IMetricManager<int?> _metricManager;
+        private readonly IAnalyticsManager _analyticsManager;
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
@@ -54,11 +54,13 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel,
             BankCardListItem? fillData,
-            INotificationManager notificationManager
+            INotificationManager notificationManager,
+            IAnalyticsManager analyticsManager
             ) : base(notificationManager)
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
+            _analyticsManager = analyticsManager;
             
 
             if (fillData is not null)

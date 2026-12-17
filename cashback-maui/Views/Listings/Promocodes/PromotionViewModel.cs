@@ -1,10 +1,9 @@
-﻿
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using System.Collections.ObjectModel;
 using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
-using cashback_maui.Analytics;
+using cashback_infrastructure.Analytics;
 
 
 namespace cashback_maui.Views.Listings.Promocodes
@@ -20,7 +19,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
         private readonly Dictionary<int, IShopEntity> idToShop = [];
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
-        private readonly IAnalyticsManager<int?> _metricManager;
+        private readonly IAnalyticsManager _analyticsManager;
 
         public IReadOnlyDictionary<string, IShopEntity> NameToShop => nameToShop;
 
@@ -28,12 +27,12 @@ namespace cashback_maui.Views.Listings.Promocodes
             IPromotionLocalRepository promotionLocalRepository,
             INotificationManager notificationManager,
             IShopLocalRepository shopLocalRepo,
-            IAnalyticsManager<int?> analyticsManager)
+            IAnalyticsManager analyticsManager)
         {
             _promotionLocalRepository = promotionLocalRepository;
             _notificationManager = notificationManager;
             _shopLocalRepo = shopLocalRepo;
-            _metricManager = analyticsManager;
+            _analyticsManager = analyticsManager;
         }
 
         public override async Task LoadAsync()
@@ -128,6 +127,8 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
+            _analyticsManager.ReportPromocodeSave();
+
             return promoWithID;
         }
 
@@ -154,7 +155,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
-            _metricManager.ReportSave(promoWithID.PromotionEntity);
+            _analyticsManager.ReportPromocodeUsage();
 
             return promoWithID;
         }
@@ -167,9 +168,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                     item.PromotionEntity);
             }
 
-            //чтобы знать что я удаляю (кроме id) мне нужно найти в дб
-            var promo = await _promotionLocalRepository.FindByIDAsync(id);
-            _metricManager.ReportSave(promo);
+            _analyticsManager.ReportPromocodeDeletion();
 
             await _promotionLocalRepository.DeleteByIDAsync(id);
 
