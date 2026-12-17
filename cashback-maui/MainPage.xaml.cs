@@ -22,7 +22,7 @@ public partial class MainPage : ContentPage
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
         LoadingView loading,
-        PromotionView promotionView,
+        Func<IContentManager, PromotionView> promotionViewFactory,
         INotificationManager notificationManager)
     {
         InitializeComponent();
@@ -33,7 +33,7 @@ public partial class MainPage : ContentPage
         _cashbacksView = cashbacksViewFactory(ContentManager);
         _discountsView = discountsViewFactory(ContentManager);
         _loading = loading;
-        _promotionView = promotionView;
+        _promotionView = promotionViewFactory(ContentManager);
         _notificationManager = notificationManager;
 
         ContentManager.NavigationChanged += OnNavigationChanged;

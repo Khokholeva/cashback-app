@@ -133,7 +133,7 @@ namespace cashback_maui
                 ));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
-            builder.Services.AddTransient<PromotionView>();
+            builder.Services.AddSingleton<PromotionViewModel>();
 
             builder.Services.AddSingleton<MainPage>();
             builder.Services.AddSingleton<LoadingView>();
@@ -151,6 +151,13 @@ namespace cashback_maui
                     item,
                     sp.GetRequiredService<INotificationManager>()
                     )
+            );
+
+            builder.Services.AddTransient<Func<IContentManager, PromotionView>>(sp =>
+                contentManager => ActivatorUtilities.CreateInstance<PromotionView>(
+                    sp,
+                    contentManager
+                )
             );
 
             builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
