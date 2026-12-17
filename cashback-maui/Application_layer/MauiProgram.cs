@@ -168,9 +168,12 @@ namespace cashback_maui
             );
 
             builder.Services.AddTransient<Func<IContentManager, PromotionView>>(sp =>
-                contentManager => ActivatorUtilities.CreateInstance<PromotionView>(
-                    sp,
-                    contentManager
+                contentManager => new PromotionView(
+                    sp.GetRequiredService<TopPanelRoot>(),
+                    sp.GetRequiredService<PromotionViewModel>(),
+                    contentManager,
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem?, RedactPromocodeView>>(),
+                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()
                 )
             );
 
@@ -231,14 +234,6 @@ namespace cashback_maui
                     item,
                     sp.GetRequiredService<Func<PromoCodeListItem?, RedactPromocodeViewModel>>(),
                     sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
-                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()));
-
-            builder.Services.AddTransient<Func<IContentManager, PromotionView>>(sp =>
-                contentManager => new PromotionView(
-                    sp.GetRequiredService<TopPanelRoot>(),
-                    sp.GetRequiredService<PromotionViewModel>(),
-                    contentManager,
-                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem?, RedactPromocodeView>>(),
                     sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()));
 
 #if DEBUG
