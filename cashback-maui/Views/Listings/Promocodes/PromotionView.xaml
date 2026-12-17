@@ -51,7 +51,7 @@
 
                             <Border Stroke="{Binding BorderColor}"
                                     StrokeThickness="{Binding BorderThickness}"
-                                    BackgroundColor="{StaticResource AppBackground}"
+                                    BackgroundColor="{StaticResource AppBackground2}"
                                     StrokeShape="RoundRectangle 13"
                                     Padding="9"
                                     Opacity="{Binding CardOpacity}">

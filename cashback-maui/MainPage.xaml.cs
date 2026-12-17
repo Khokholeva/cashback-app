@@ -81,10 +81,10 @@ public partial class MainPage : ContentPage
         ContentManager.SetRoot(_discountsView);
     }
 
-    //private void OnPromotionClicked(object sender, EventArgs e)
-    //{
-        //ContentManager.SetRoot(_promotionView);
-    //}
+    private void OnPromotionClicked(object sender, EventArgs e)
+    {
+        ContentManager.SetRoot(_promotionView);
+    }
 
 
     //Обновление нижней навигации
@@ -102,8 +102,8 @@ public partial class MainPage : ContentPage
         DiscountIndicator.IsVisible =
             ReferenceEquals(ContentManager.CurrentRoot, _discountsView);
 
-        //PromotionIndicator.IsVisible =
-            //ReferenceEquals(ContentManager.CurrentRoot, _promotionView);
+        PromotionIndicator.IsVisible =
+            ReferenceEquals(ContentManager.CurrentRoot, _promotionView);
 
         //Цвет иконок
         CashbackIcon.Source = CashbackIndicator.IsVisible
