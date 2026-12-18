@@ -19,20 +19,17 @@ namespace cashback_maui.Views.Listings.Promocodes
 
         private readonly Dictionary<int, IShopEntity> idToShop = [];
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
-        private readonly IAnalyticsManager _analyticsManager;
 
         public IReadOnlyDictionary<string, IShopEntity> NameToShop => nameToShop;
 
         public PromotionViewModel(
             IPromotionLocalRepository promotionLocalRepository,
             INotificationManager notificationManager,
-            IShopLocalRepository shopLocalRepo,
-            IAnalyticsManager analyticsManager)
+            IShopLocalRepository shopLocalRepo)
         {
             _promotionLocalRepository = promotionLocalRepository;
             _notificationManager = notificationManager;
             _shopLocalRepo = shopLocalRepo;
-            _analyticsManager = analyticsManager;
         }
 
         public override async Task LoadAsync()
@@ -127,7 +124,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
-            _analyticsManager.ReportPromocodeSave();
+            OPTLManager.ReportPromocodeSave();
 
             return promoWithID;
         }
@@ -160,7 +157,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
-            _analyticsManager.ReportPromocodeUsage();
+            OPTLManager.ReportPromocodeUsage();
 
             return promoWithID;
         }
@@ -173,7 +170,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                     item.PromotionEntity);
             }
 
-            _analyticsManager.ReportPromocodeDeletion();
+            OPTLManager.ReportPromocodeDeletion();
 
             await _promotionLocalRepository.DeleteByIDAsync(id);
 

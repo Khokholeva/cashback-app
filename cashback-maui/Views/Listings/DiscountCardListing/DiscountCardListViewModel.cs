@@ -7,7 +7,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 {
     public class DiscountCardListViewModel : BaseCardListViewmodel
     {
-        private readonly IAnalyticsManager _analyticsManager;
         private readonly INotificationManager _notificationManager;
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<DiscountCardListItem> DiscountCards { get; } = [];
@@ -25,13 +24,11 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             IDiscountCardLocalRepository cardLocalRepo,
             IShopLocalRepository shopLocalRepo,
             IMCCLocalRepository mCCLocalRepository,
-            INotificationManager notificationManager,
-            IAnalyticsManager metricManager) : base(mCCLocalRepository)
+            INotificationManager notificationManager) : base(mCCLocalRepository)
         {
             _cardLocalRepo = cardLocalRepo;
             _shopLocalRepo = shopLocalRepo;
             _notificationManager = notificationManager;
-            _analyticsManager = metricManager;
         }
 
         public override async Task LoadAsync()
@@ -93,7 +90,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
-            _analyticsManager.ReportDiscountCardSave();
+            OPTLManager.ReportDiscountCardSave();
             return cardWithId;
         }
 
@@ -102,7 +99,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelDiscountCardNotifications(item.CardEntity);
 
-            _analyticsManager.ReportDiscountCardDeletion();
+            OPTLManager.ReportDiscountCardDeletion();
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);

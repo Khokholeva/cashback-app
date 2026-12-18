@@ -1,4 +1,5 @@
 ﻿using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
 using cashback_infrastructure.DB;
 using cashback_infrastructure.DB.LocalDB;
 using cashback_maui.Application_layer.Notifications;
@@ -11,14 +12,14 @@ using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using System.Globalization;
 using ZXing.Net.Maui.Controls;
-using cashback_infrastructure.Analytics;
-#if ANDROID
-using cashback_maui.Analytics;
-#endif
 
 namespace cashback_maui
 {
@@ -61,15 +62,34 @@ namespace cashback_maui
             var externalDir = context.GetExternalFilesDir(null)?.AbsolutePath;
             var logPath = Path.Combine(externalDir ?? FileSystem.AppDataDirectory, "app_log.txt");
             builder.Logging.AddProvider(new FileAllErrorLoggerProvider(logPath));
-
-            builder.Services.AddSingleton<IAnalyticsManager>(sp =>
-            {
-                var service = new AppMetricaManager();
-                service.Initialize();
-                return service;
-            });
-
 #endif
+
+            //сборщик метрик
+            var meterProvider = Sdk.CreateMeterProviderBuilder()
+                .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("CashbackApp"))
+                .AddMeter(OPTLManager.MeterName)
+                .AddOtlpExporter((options, readerOptions) =>
+                {
+                    options.Endpoint = new Uri("http://153.51.187.223:9091/metrics");
+                    options.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                    readerOptions.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 5000;
+
+                })
+                .Build();
+
+            builder.Services.AddSingleton(meterProvider);
+
+            builder.ConfigureLifecycleEvents(events =>
+            {
+#if ANDROID
+                events.AddAndroid(android => android
+                    .OnPause(activity =>
+                    {
+                        // Приложение уходит в фон
+                        meterProvider.ForceFlush();
+                    }));
+#endif
+            });
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();
             builder.Services.AddSingleton<IBankCardLocalRepository, BankCardLocalRepository>();
@@ -129,8 +149,7 @@ namespace cashback_maui
                 item => new RedactDiscountCardViewModel(
                     item,
                     sp.GetRequiredService<DiscountCardListViewModel>(),
-                    sp.GetRequiredService<INotificationManager>(),
-                    sp.GetRequiredService<IAnalyticsManager>())
+                    sp.GetRequiredService<INotificationManager>())
             );
 
             builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp => //// 0
@@ -162,8 +181,7 @@ namespace cashback_maui
                 item => new RedactBankCardViewModel(
                     sp.GetRequiredService<BankCardListViewModel>(),
                     item,
-                    sp.GetRequiredService<INotificationManager>(),
-                    sp.GetRequiredService<IAnalyticsManager>()
+                    sp.GetRequiredService<INotificationManager>()
                     )
             );
 

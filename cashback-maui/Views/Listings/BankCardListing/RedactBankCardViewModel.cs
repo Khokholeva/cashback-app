@@ -12,7 +12,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
 {
     public partial class RedactBankCardViewModel : BaseRedactCardViewmodel
     {
-        private readonly IAnalyticsManager _analyticsManager;
         private readonly BankCardListViewModel _listViewModel;
         private readonly BankCardListItem? _originalItem; // null, если создаем новую
 
@@ -54,13 +53,11 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel,
             BankCardListItem? fillData,
-            INotificationManager notificationManager,
-            IAnalyticsManager analyticsManager
+            INotificationManager notificationManager
             ) : base(notificationManager)
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
-            _analyticsManager = analyticsManager;
             
 
             if (fillData is not null)
@@ -162,6 +159,9 @@ namespace cashback_maui.Views.Listings.BankCardListing
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
 
             IsDirty = false;
+
+            //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
+            OPTLManager.ReportBankCardEditCategories();
 
         }
 
