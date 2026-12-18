@@ -68,10 +68,12 @@ namespace cashback_maui
             var meterProvider = Sdk.CreateMeterProviderBuilder()
                 .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("CashbackApp"))
                 .AddMeter(OPTLManager.MeterName)
-                .AddOtlpExporter(options =>
+                .AddOtlpExporter((options, readerOptions) =>
                 {
                     options.Endpoint = new Uri("http://153.51.187.223:9091/metrics");
                     options.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                    readerOptions.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 5000;
+
                 })
                 .Build();
 
