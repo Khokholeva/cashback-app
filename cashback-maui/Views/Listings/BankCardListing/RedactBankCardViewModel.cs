@@ -161,7 +161,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             IsDirty = false;
 
             //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
-            OPTLManager.ReportBankCardEditCategories();
+            MetricCounters.ReportBankCardEditCategories();
 
         }
 

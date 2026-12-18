@@ -1,4 +1,5 @@
-﻿using cashback_maui.Application_layer.Notifications;
+﻿using cashback_infrastructure.Analytics;
+using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
@@ -16,6 +17,8 @@ public partial class MainPage : ContentPage
     private bool IsAppInitialized = false;
     private readonly PromotionView _promotionView;
     private readonly INotificationManager _notificationManager;
+
+    private bool _metricsStarted = false;
 
     public MainPage(
         Func<ContentView, IContentManager> createContentManager,
@@ -37,6 +40,18 @@ public partial class MainPage : ContentPage
         _notificationManager = notificationManager;
 
         ContentManager.NavigationChanged += OnNavigationChanged;
+    }
+
+    private static string GetOrCreateInstanceId()
+    {
+        const string key = "metrics_instance_id";
+        var id = Preferences.Default.Get(key, string.Empty);
+        if (string.IsNullOrEmpty(id))
+        {
+            id = Guid.NewGuid().ToString("N");
+            Preferences.Default.Set(key, id);
+        }
+        return id;
     }
 
     protected override async void OnAppearing()
@@ -67,6 +82,14 @@ public partial class MainPage : ContentPage
         {
             ContentManager.ReplaceRoot(_cashbacksView);
             IsAppInitialized = true;
+        }
+
+        if (!_metricsStarted)
+        {
+            var metrics = IPlatformApplication.Current?.Services.GetRequiredService<MetricCounters>();
+            var pusher = IPlatformApplication.Current?.Services.GetRequiredService<MetricsPusherService>();
+            pusher.Start(GetOrCreateInstanceId());
+            _metricsStarted = true;
         }
     }
 

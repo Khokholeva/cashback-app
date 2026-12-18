@@ -92,7 +92,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
 
-            OPTLManager.ReportBankCardSave();
+            MetricCounters.ReportBankCardSave();
 
             return cardWithId; //// 0
         }
@@ -102,7 +102,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelBankCardNotifications(item.CardEntity); //// 0
 
-            OPTLManager.ReportBankCardDeletion();
+            MetricCounters.ReportBankCardDeletion();
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);

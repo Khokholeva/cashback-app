@@ -90,7 +90,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
-            OPTLManager.ReportDiscountCardSave();
+            MetricCounters.ReportDiscountCardSave();
             return cardWithId;
         }
 
@@ -99,7 +99,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelDiscountCardNotifications(item.CardEntity);
 
-            OPTLManager.ReportDiscountCardDeletion();
+            MetricCounters.ReportDiscountCardDeletion();
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);

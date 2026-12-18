@@ -124,7 +124,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
-            OPTLManager.ReportPromocodeSave();
+            MetricCounters.ReportPromocodeSave();
 
             return promoWithID;
         }
@@ -157,7 +157,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
-            OPTLManager.ReportPromocodeUsage();
+            MetricCounters.ReportPromocodeUsage();
 
             return promoWithID;
         }
@@ -170,7 +170,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                     item.PromotionEntity);
             }
 
-            OPTLManager.ReportPromocodeDeletion();
+            MetricCounters.ReportPromocodeDeletion();
 
             await _promotionLocalRepository.DeleteByIDAsync(id);
 

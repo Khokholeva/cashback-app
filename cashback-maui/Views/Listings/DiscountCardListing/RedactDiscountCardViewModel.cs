@@ -153,7 +153,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
 
         //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
-        OPTLManager.ReportDiscountCardEditCategories();
+        MetricCounters.ReportDiscountCardEditCategories();
     }
 
     [RelayCommand]

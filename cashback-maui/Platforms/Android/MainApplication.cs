@@ -1,6 +1,5 @@
 ﻿using Android.App;
 using Android.Runtime;
-using IO.Appmetrica.Analytics;
 
 namespace cashback_maui
 {
