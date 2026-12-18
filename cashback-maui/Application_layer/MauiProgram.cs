@@ -1,4 +1,5 @@
 ﻿using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
 using cashback_infrastructure.DB;
 using cashback_infrastructure.DB.LocalDB;
 using cashback_maui.Application_layer.Notifications;
@@ -11,14 +12,14 @@ using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
 using System.Globalization;
 using ZXing.Net.Maui.Controls;
-using cashback_infrastructure.Analytics;
-using OpenTelemetry.Resources;
-using OpenTelemetry;
-using OpenTelemetry.Metrics;
 
 namespace cashback_maui
 {
@@ -63,18 +64,30 @@ namespace cashback_maui
             builder.Logging.AddProvider(new FileAllErrorLoggerProvider(logPath));
 #endif
 
+            //сборщик метрик
             var meterProvider = Sdk.CreateMeterProviderBuilder()
                 .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("CashbackApp"))
                 .AddMeter(OPTLManager.MeterName)
                 .AddOtlpExporter(options =>
                 {
-                    //добавить адрес
-                    options.Endpoint = new Uri("https://example.com");
+                    options.Endpoint = new Uri("http://153.51.187.223:9091/metrics");
                     options.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
                 })
                 .Build();
 
             builder.Services.AddSingleton(meterProvider);
+
+            builder.ConfigureLifecycleEvents(events =>
+            {
+#if ANDROID
+                events.AddAndroid(android => android
+                    .OnPause(activity =>
+                    {
+                        // Приложение уходит в фон
+                        meterProvider.ForceFlush();
+                    }));
+#endif
+            });
 
             builder.Services.AddSingleton<IBankLocalRepository, BankLocalRepository>();
             builder.Services.AddSingleton<IBankCardLocalRepository, BankCardLocalRepository>();
