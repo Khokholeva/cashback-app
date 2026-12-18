@@ -13,6 +13,8 @@ namespace cashback_maui.Views.Listings
         public event Action<int>? ScrollToCategoryRequested;
         public ObservableCollection<CategoryListItem> Categories { get; } = [];
 
+        public bool changedCategories = false;
+
         [ObservableProperty]
         private int selectedDay = 1;
 

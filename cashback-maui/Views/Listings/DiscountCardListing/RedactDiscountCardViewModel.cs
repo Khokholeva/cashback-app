@@ -1,4 +1,5 @@
-﻿using cashback_domain.Entities;
+﻿using AndroidX.Camera.Camera2.Internal.Compat.Quirk;
+using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
 using cashback_infrastructure.Analytics;
@@ -23,7 +24,6 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     [ObservableProperty] private string cardNumber = string.Empty;
     [ObservableProperty] private string barcodeType = "EAN-13";
     [ObservableProperty] private string selectedColorHex = "#FF0000";
-
 
 
     public List<int> AvailableDays { get; } = Enumerable.Range(1, 31).ToList();
@@ -79,6 +79,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 
         // Сбрасываем флаг после инициализации
         IsDirty = false;
+        changedCategories = false;
         _isInitializing = false;
     }
 
@@ -95,6 +96,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         Categories.Add(new CategoryListItem("", string.Empty));
         InvokeScrollToCategoryRequested(Categories.Count - 1);
         IsDirty = true;
+        changedCategories = true;
     }
 
     [RelayCommand]
@@ -104,6 +106,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         {
             Categories.Remove(item);
             IsDirty = true;
+            changedCategories = true;
         }
     }
 
@@ -149,11 +152,13 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 
         ScheduleNotification(previousNotification, previousNotificationDay, res.CardEntity);
 
-        IsDirty = false;
+        if (changedCategories) MetricCounters.ReportDiscountCardEditCategories();
+
+        IsDirty = false; 
+        changedCategories = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
 
-        //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
-        MetricCounters.ReportDiscountCardEditCategories();
+       
     }
 
     [RelayCommand]

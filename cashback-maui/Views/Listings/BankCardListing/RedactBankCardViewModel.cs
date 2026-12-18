@@ -113,6 +113,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             // В самом конце конструктора сбрасываем флаг, 
             // так как начальное заполнение не считается изменением пользователя
             IsDirty = false;
+            changedCategories = false;
             _isInitializing = false;
         }
 
@@ -158,10 +159,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
             OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
 
-            IsDirty = false;
+            if (changedCategories) MetricCounters.ReportBankCardEditCategories();
 
-            //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
-            MetricCounters.ReportBankCardEditCategories();
+            IsDirty = false;
+            changedCategories = false;
 
         }
 
@@ -180,6 +181,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             {
                 Categories.Remove(item);
                 IsDirty = true;
+                changedCategories = true;
             }
         }
 
@@ -190,6 +192,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             Categories.Add(new CategoryListItem("", string.Empty));
             InvokeScrollToCategoryRequested(Categories.Count - 1);
             IsDirty = true;
+            changedCategories = true;
         }
 
         // CommunityToolkit.Mvvm автоматически вызывает эти методы при изменении свойств
