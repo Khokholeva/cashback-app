@@ -112,7 +112,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                 PromoCodeGroups.Add(new PromoCodeGroup("Активные", active));
 
             if (used.Count > 0)
-                PromoCodeGroups.Add(new PromoCodeGroup("Неактивные", used));
+                PromoCodeGroups.Add(new PromoCodeGroup("Использованные", used));
 
             if (expired.Count > 0)
                 PromoCodeGroups.Add(new PromoCodeGroup("Истекшие", expired));
@@ -136,6 +136,11 @@ namespace cashback_maui.Views.Listings.Promocodes
             PromoCodeListItem listItem)
         {
             var entity = listItem.PromotionEntity;
+
+            if (!entity.IsUsed)
+                await _notificationManager.CancelPromotionNotifications(entity);
+            else if (entity.AreNotificationsEnabled)
+                await _notificationManager.SchedulePromotionNotifications(entity);
 
             listItem.PromotionEntity = new PromotionFromUI(
                 entity.ShopID,
