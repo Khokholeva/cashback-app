@@ -63,3 +63,6 @@ crash.txt
 crash-log.txt
 update-app.ps1
 app_log.txt
+
+#user settings
+*.csproj.user

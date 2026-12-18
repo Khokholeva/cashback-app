@@ -7,7 +7,6 @@ namespace cashback_maui.Views.Listings.BankCardListing
 {
     public class BankCardListViewModel : BaseCardListViewmodel
     {
-        private readonly IAnalyticsManager _analyticsManager;
         private readonly INotificationManager _notificationManager;
         // Коллекция, которая привязана к UI
         public ObservableRangeCollection<BankCardListItem> BankCards { get; private set; } = [];
@@ -23,14 +22,12 @@ namespace cashback_maui.Views.Listings.BankCardListing
             IBankCardLocalRepository cardLocalRepo,
             IMCCLocalRepository mccLocalRepo,
             IBankLocalRepository bankLocalRepo,
-            INotificationManager notificationManager,
-            IAnalyticsManager metricManager) : base(mccLocalRepo)
+            INotificationManager notificationManager) : base(mccLocalRepo)
             
         {
             _cardLocalRepo = cardLocalRepo;
             _bankLocalRepo = bankLocalRepo;
             _notificationManager = notificationManager;
-            _analyticsManager = metricManager;
         }
 
         public override async Task LoadAsync()
@@ -95,7 +92,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
 
-            _analyticsManager.ReportBankCardSave();
+            OPTLManager.ReportBankCardSave();
 
             return cardWithId; //// 0
         }
@@ -105,7 +102,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             if (_allCards.TryGetValue(id, out var item))
                 await _notificationManager.CancelBankCardNotifications(item.CardEntity); //// 0
 
-            _analyticsManager.ReportBankCardDeletion();
+            OPTLManager.ReportBankCardDeletion();
 
             await _cardLocalRepo.DeleteByIDAsync(id);
             _allCards.Remove(id);

@@ -13,7 +13,6 @@ namespace cashback_maui.Views.Listings.DiscountCardListing;
 
 public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 {
-    private readonly IAnalyticsManager _analyticsManager;
     private readonly DiscountCardListViewModel _listViewModel;
     private readonly DiscountCardListItem? _originalItem;
 
@@ -36,12 +35,10 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     public event Action<DiscountCardListItem?>? OnCloseRequested;
 
     public RedactDiscountCardViewModel(DiscountCardListItem? fillData, DiscountCardListViewModel listViewModel,
-        INotificationManager notificationManager,
-        IAnalyticsManager analyticsManager) : base(notificationManager)
+        INotificationManager notificationManager) : base(notificationManager)
     {
         _originalItem = fillData;
         _listViewModel = listViewModel;
-        _analyticsManager = analyticsManager;
 
         if (fillData is not null)
         {
@@ -154,6 +151,9 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 
         IsDirty = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
+
+        //пока что всегда когда нажимаешь сохранить - чтобы проверить что работает счетчик
+        OPTLManager.ReportDiscountCardEditCategories();
     }
 
     [RelayCommand]
