@@ -51,10 +51,6 @@ namespace cashback_infrastructure.Analytics
         {
             DiscountCardActions.WithLabels("edit").Inc();
         }
-        public static void ReportDiscountCardView()
-        {
-            DiscountCardActions.WithLabels("view").Inc();
-        }
         public static void ReportPromocodeSave()
         {
             PromocodeActions.WithLabels("save").Inc();

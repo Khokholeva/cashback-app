@@ -165,6 +165,8 @@ namespace cashback_maui.Views.Listings.Promocodes
 
             ApplyFilter(CurrentFilter);
 
+            MetricCounters.ReportPromocodeUsage();
+
             return promoWithID;
         }
 

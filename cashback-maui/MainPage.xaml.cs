@@ -19,8 +19,10 @@ public partial class MainPage : ContentPage
     private readonly INotificationManager _notificationManager;
 
     private bool _metricsStarted = false;
+    private readonly IServiceProvider _serviceProvider;
 
     public MainPage(
+        IServiceProvider serviceProvider,
         Func<ContentView, IContentManager> createContentManager,
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
@@ -31,6 +33,7 @@ public partial class MainPage : ContentPage
         InitializeComponent();
 
         ContentManager = createContentManager(ContentHost);
+        _serviceProvider = serviceProvider;
 
         // Присваиваем внедренные объекты
         _cashbacksView = cashbacksViewFactory(ContentManager);
@@ -78,19 +81,23 @@ public partial class MainPage : ContentPage
         {
             await DisplayAlertAsync("Ошибка запуска", $"Не удалось загрузить базу данных: {ex.Message}", "ОК");
         }
-        finally
-        {
-            ContentManager.ReplaceRoot(_cashbacksView);
-            IsAppInitialized = true;
-        }
 
         if (!_metricsStarted)
         {
-            var metrics = IPlatformApplication.Current?.Services.GetRequiredService<MetricCounters>();
-            var pusher = IPlatformApplication.Current?.Services.GetRequiredService<MetricsPusherService>();
-            pusher.Start(GetOrCreateInstanceId());
-            _metricsStarted = true;
+            try
+            {
+                var pusher = _serviceProvider.GetRequiredService<MetricsPusherService>();
+                pusher.Start(GetOrCreateInstanceId());
+                _metricsStarted = true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MetricsPush] не удалось запустить: {ex}");
+            }
         }
+
+        ContentManager.ReplaceRoot(_cashbacksView);
+        IsAppInitialized = true;
     }
 
     //Переключение вкладок

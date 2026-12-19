@@ -61,9 +61,6 @@ public partial class WatchDiscountCardViewModel : ObservableObject
         }
 
         shopName = listViewModel.GetCardShopInfo(entity).Name;
-
-        //наверно для view тут?
-        MetricCounters.ReportDiscountCardView();
     }
 
     private async Task LoadBarcodeImage(IBarcode barcode)

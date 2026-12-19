@@ -153,7 +153,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         ScheduleNotification(previousNotification, previousNotificationDay, res.CardEntity);
 
         if (_originalItem is not null && !_originalItem.CardEntity.CategoryIdToCashbackValue.IsDictEqualTo(mccDict))
-            MetricCounters.ReportBankCardEditCategories();
+            MetricCounters.ReportDiscountCardEditCategories();
 
         IsDirty = false; 
         changedCategories = false;
