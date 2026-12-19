@@ -1,4 +1,5 @@
-﻿using cashback_maui.Application_layer.Notifications;
+﻿using cashback_infrastructure.Analytics;
+using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
@@ -87,6 +88,8 @@ public partial class MainPage : ContentPage
         {
             try
             {
+                MetricCounters.EnsureInitialized();
+                var metrics = _serviceProvider.GetRequiredService<MetricCounters>();
                 var pusher = _serviceProvider.GetRequiredService<MetricsPusherService>();
                 pusher.Start(GetOrCreateInstanceId());
                 _metricsStarted = true;

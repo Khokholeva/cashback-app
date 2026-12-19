@@ -26,6 +26,34 @@ namespace cashback_infrastructure.Analytics
                LabelNames = new[] { "action" }
            });
 
+        static MetricCounters()
+        {
+            EnsureInitialized();
+        }
+
+        /// <summary>
+        /// Регистрирует все дочерние счётчики с нулевыми значениями,
+        /// чтобы они всегда присутствовали в экспорте, даже если действие ещё не выполнялось.
+        /// </summary>
+        public static void EnsureInitialized()
+        {
+            BankCardActions.WithLabels("save");
+            BankCardActions.WithLabels("delete");
+            BankCardActions.WithLabels("edit");
+            BankCardActions.WithLabels("watch");
+
+            DiscountCardActions.WithLabels("save");
+            DiscountCardActions.WithLabels("delete");
+            DiscountCardActions.WithLabels("edit");
+            DiscountCardActions.WithLabels("watch");
+
+            PromocodeActions.WithLabels("save");
+            PromocodeActions.WithLabels("delete");
+            PromocodeActions.WithLabels("use");
+            PromocodeActions.WithLabels("watch");
+        }
+
+
         public static void ReportBankCardSave()
         {
             BankCardActions.WithLabels("save").Inc();
