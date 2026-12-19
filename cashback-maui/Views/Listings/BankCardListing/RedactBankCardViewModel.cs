@@ -147,7 +147,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     Note,
                     int.TryParse(Limit, out var res) ? res : null,
                     LastDigits,
-                    string.Join("/", [ExpiresMonth, ExpiresYear]),
+                    string.IsNullOrWhiteSpace(ExpiresMonth) || string.IsNullOrWhiteSpace(ExpiresYear) ? null : string.Join("/", [ExpiresMonth, ExpiresYear]),
                     SelectedColorHex,
                     CardName,
                     AreNotificationsEnabled ? SelectedTime : null,
@@ -246,6 +246,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 validationRes = (false, "имя банка");
             if (string.IsNullOrWhiteSpace(CardName))
                 validationRes = (false, "имя карты");
+            if (string.IsNullOrWhiteSpace(ExpiresMonth) && !string.IsNullOrWhiteSpace(ExpiresYear))
+                validationRes = (false, "год истечения срока годности");
+            if (!string.IsNullOrWhiteSpace(ExpiresMonth) && string.IsNullOrWhiteSpace(ExpiresYear))
+                validationRes = (false, "месяц истечения срока годности");
 
             if (!validationRes.Item1)
             {
