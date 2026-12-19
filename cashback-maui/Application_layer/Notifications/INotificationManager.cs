@@ -24,12 +24,11 @@ public interface INotificationManager
 
     DateTime AddOneMonth(DateTime date);
 
-    Task ScheduleNotificationForNextMonth(
-        DateTime notificationDate,
-        int notificationId,
-        string title,
-        string description,
-        string returningData);
+    //Task ScheduleNotificationForNextMonth(
+    //    DateTime notificationDate,
+    //    int notificationId,
+    //    string title,
+    //    string description);
 
     Task RescheduleAllNotificationsAsync();
 }
