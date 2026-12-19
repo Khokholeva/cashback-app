@@ -1,5 +1,3 @@
-using AndroidX.Lifecycle;
-using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
@@ -14,6 +12,7 @@ public partial class PromotionView : ListingContentView
     private readonly Func<IContentManager, PromoCodeListItem, WatchPromocodeView> _createWatchView;
     private bool _isLoaded;
     private bool _suppressNextCardTap;
+
     public PromotionView(
         TopPanelRoot topPanel,
         PromotionViewModel viewModel,
@@ -42,15 +41,13 @@ public partial class PromotionView : ListingContentView
         _viewModel.ApplyFilter(e.NewTextValue);
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await _viewModel.LoadAsync();
@@ -82,11 +79,11 @@ public partial class PromotionView : ListingContentView
 
     private async void OnCopyClicked(object sender, EventArgs e)
     {
-        _suppressNextCardTap = true;
-
         if (sender is not Button button ||
-            button.BindingContext is not PromoCodeListItem item)
+        button.BindingContext is not PromoCodeListItem item)
             return;
+
+        _suppressNextCardTap = true;
 
         await Clipboard.Default.SetTextAsync(item.PromotionEntity.Code);
 
@@ -129,8 +126,10 @@ public partial class PromotionView : ListingContentView
         _contentManager.NavigateTo(view);
     }
 
-    public void OpenById(int id)
+    public async Task OpenByIdAsync(int id)
     {
+        await EnsureLoadedAsync();
+
         if (!_viewModel.AllPromocodes.TryGetValue(id, out var value))
         {
             SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть промокод. Похоже, он уже удалён");

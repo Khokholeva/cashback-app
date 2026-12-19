@@ -1,9 +1,9 @@
-﻿using System.Text.RegularExpressions;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
-using cashback_infrastructure.Analytics;
 
 
 namespace cashback_maui.Views.Listings.Promocodes

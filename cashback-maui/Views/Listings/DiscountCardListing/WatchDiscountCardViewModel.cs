@@ -1,9 +1,8 @@
-﻿using cashback_domain.Entities.Cards.Discount_Card;
+﻿using System.Collections.ObjectModel;
+using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
-using cashback_infrastructure.Analytics;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Collections.ObjectModel;
 using ZXing.Net.Maui;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;

@@ -50,7 +50,8 @@ namespace cashback_maui
             var data = e.Request?.ReturningData;
             if (string.IsNullOrEmpty(data)) return;
 
-            PendingNotificationNavigation?.Invoke(data);
+            MainThread.BeginInvokeOnMainThread(() =>
+                PendingNotificationNavigation?.Invoke(data));
         }
 
         private async Task InitializeDatabaseAsync()

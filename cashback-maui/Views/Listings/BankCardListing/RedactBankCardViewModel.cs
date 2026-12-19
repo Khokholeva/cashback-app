@@ -1,4 +1,6 @@
-﻿using cashback_domain.Entities;
+﻿using System.Globalization;
+using System.Text.RegularExpressions;
+using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.EntitiesFromUI;
@@ -6,8 +8,6 @@ using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -59,7 +59,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
-            
+
 
             if (fillData is not null)
             {

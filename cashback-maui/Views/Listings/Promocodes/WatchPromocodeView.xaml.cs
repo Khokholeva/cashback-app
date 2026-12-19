@@ -1,7 +1,5 @@
-using cashback_maui.Extensions;
 using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
-using CommunityToolkit.Maui.Extensions;
 
 namespace cashback_maui.Views.Listings.Promocodes;
 

@@ -34,15 +34,13 @@ public partial class CashbacksView : ListingContentView
         BindingContext = viewModel;
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await viewModel.LoadAsync();
@@ -81,8 +79,10 @@ public partial class CashbacksView : ListingContentView
         }
     }
 
-    public void OpenById(int id)
+    public async Task OpenByIdAsync(int id)
     {
+        await EnsureLoadedAsync();
+
         if (!viewModel.AllCards.TryGetValue(id, out var value))
         {
             SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть банковскую карту. Похоже, она уже удалена");

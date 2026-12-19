@@ -1,4 +1,5 @@
-﻿using cashback_domain.Entities;
+﻿using System.Globalization;
+using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
 using cashback_infrastructure.DB;
 using cashback_infrastructure.DB.LocalDB;
@@ -14,7 +15,6 @@ using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
-using System.Globalization;
 using ZXing.Net.Maui.Controls;
 
 namespace cashback_maui

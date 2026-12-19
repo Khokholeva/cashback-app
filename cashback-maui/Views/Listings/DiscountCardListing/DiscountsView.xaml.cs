@@ -1,4 +1,3 @@
-using AndroidX.Lifecycle;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
@@ -34,15 +33,13 @@ public partial class DiscountsView : ListingContentView
         BindingContext = viewModel;
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await viewModel.LoadAsync();
@@ -50,7 +47,7 @@ public partial class DiscountsView : ListingContentView
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Ошибка при загрузке дисконтных карт: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
         }
         finally
         {
@@ -81,8 +78,10 @@ public partial class DiscountsView : ListingContentView
         }
     }
 
-    public void OpenById(int id)
+    public async Task OpenByIdAsync(int id)
     {
+        await EnsureLoadedAsync();
+
         if (!viewModel.AllCards.TryGetValue(id, out var value))
         {
             SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть дисконтную карту. Похоже, она уже удалена");

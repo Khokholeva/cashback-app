@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using cashback_domain.Entities;
 
 namespace cashback_maui.Views.Listings.Promocodes;
 

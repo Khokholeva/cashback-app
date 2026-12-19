@@ -1,5 +1,4 @@
-﻿using cashback_domain.Entities;
-using cashback_maui.Application_layer.Notifications;
+﻿using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

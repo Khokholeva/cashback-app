@@ -1,4 +1,5 @@
-﻿using cashback_domain.Entities;
+﻿using System.Globalization;
+using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
 using cashback_infrastructure.Analytics;
@@ -8,7 +9,6 @@ using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
@@ -155,11 +155,11 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         if (_originalItem is not null && !_originalItem.CardEntity.CategoryIdToCashbackValue.IsDictEqualTo(mccDict))
             MetricCounters.ReportDiscountCardEditCategories();
 
-        IsDirty = false; 
+        IsDirty = false;
         changedCategories = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
 
-       
+
     }
 
     [RelayCommand]

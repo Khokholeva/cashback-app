@@ -1,5 +1,4 @@
-﻿using cashback_infrastructure.Analytics;
-using cashback_maui.Application_layer.Notifications;
+﻿using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
@@ -19,6 +18,7 @@ public partial class MainPage : ContentPage
     private readonly INotificationManager _notificationManager;
     private bool _metricsStarted = false;
     private readonly IServiceProvider _serviceProvider;
+    private string? _pendingNotificationData;
 
     public MainPage(
         IServiceProvider serviceProvider,
@@ -42,6 +42,8 @@ public partial class MainPage : ContentPage
         _notificationManager = notificationManager;
 
         ContentManager.NavigationChanged += OnNavigationChanged;
+
+        App.PendingNotificationNavigation += OnPendingNotificationNavigation;
     }
 
     private static string GetOrCreateInstanceId()
@@ -114,17 +116,19 @@ public partial class MainPage : ContentPage
             {
                 case "bankcard":
                     ContentManager.ReplaceRoot(_cashbacksView);
-                    _cashbacksView.OpenById(res);
+                    await _cashbacksView.OpenByIdAsync(res);
                     break;
                 case "promocode":
                     ContentManager.ReplaceRoot(_promotionView);
-                    _promotionView.OpenById(res);
+                    await _promotionView.OpenByIdAsync(res);
                     break;
                 case "discountcard":
                     ContentManager.ReplaceRoot(_discountsView);
-                    _discountsView.OpenById(res);
+                    await _discountsView.OpenByIdAsync(res);
                     break;
             }
+
+            IsAppInitialized = true;
         }
     }
 
@@ -213,5 +217,51 @@ public partial class MainPage : ContentPage
         }
 
         return base.OnBackButtonPressed();
+    }
+
+    private async void OnPendingNotificationNavigation(string data)
+    {
+        if (string.IsNullOrEmpty(data)) return;
+
+        // Приложение ещё не инициализировано — придержим до конца OnAppearing
+        if (!IsAppInitialized)
+        {
+            _pendingNotificationData = data;
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+            await TryNavigateFromNotificationDataAsync(data));
+    }
+
+    private async Task<bool> TryNavigateFromNotificationDataAsync(string data)
+    {
+        var splitData = data.Split(';');
+        if (splitData.Length < 2 || !int.TryParse(splitData[1], out var id))
+        {
+            SemanticScreenReader.Announce("Не удалось открыть предмет уведомления");
+            return false;
+        }
+
+        switch (splitData[0])
+        {
+            case "bankcard":
+                ContentManager.ReplaceRoot(_cashbacksView);
+                await _cashbacksView.OpenByIdAsync(id);
+                return true;
+
+            case "promocode":
+                ContentManager.ReplaceRoot(_promotionView);
+                await _promotionView.OpenByIdAsync(id);
+                return true;
+
+            case "discountcard":
+                ContentManager.ReplaceRoot(_discountsView);
+                await _discountsView.OpenByIdAsync(id);
+                return true;
+
+            default:
+                return false;
+        }
     }
 }

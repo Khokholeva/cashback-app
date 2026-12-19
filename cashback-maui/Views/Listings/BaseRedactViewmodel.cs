@@ -1,7 +1,6 @@
 ﻿using cashback_maui.Application_layer.Notifications;
-using cashback_maui.Extensions;
-using Plugin.LocalNotification;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Plugin.LocalNotification;
 
 namespace cashback_maui.Views.Listings
 {

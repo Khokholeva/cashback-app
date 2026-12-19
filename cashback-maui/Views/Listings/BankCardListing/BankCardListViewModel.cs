@@ -1,7 +1,7 @@
-using cashback_domain.Entities;
-using cashback_maui.Application_layer.Notifications;
 using System.Text.RegularExpressions;
+using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -24,7 +24,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             IMCCLocalRepository mccLocalRepo,
             IBankLocalRepository bankLocalRepo,
             INotificationManager notificationManager) : base(mccLocalRepo)
-            
+
         {
             _cardLocalRepo = cardLocalRepo;
             _bankLocalRepo = bankLocalRepo;
