@@ -11,7 +11,7 @@ public sealed class MetricsPusherService : IDisposable
             Endpoint = "http://153.51.187.223:9091/metrics",
             Job = "cashback",
             Instance = instanceId,
-            IntervalMilliseconds = 15000,
+            IntervalMilliseconds = 10000,
             OnError = ex => System.Diagnostics.Debug.WriteLine($"[MetricsPush] {ex}")
         });
 
