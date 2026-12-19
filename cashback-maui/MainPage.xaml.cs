@@ -137,9 +137,9 @@ public partial class MainPage : ContentPage
             ? "discount_cards_light.svg"
             : "discount_cards_dark.svg";
 
-        //PromotionIcon.Source = PromotionIndicator.IsVisible
-            //? "promotion_light.svg"
-            //: "promotion_dark.svg";
+        PromotionIcon.Source = PromotionIndicator.IsVisible
+            ? "promotion_light.svg"
+            : "promotion_dark.svg";
     }
 
     //Системная кнопка Android Back

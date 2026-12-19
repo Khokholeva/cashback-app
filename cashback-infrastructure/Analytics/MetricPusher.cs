@@ -10,7 +10,8 @@ public sealed class MetricsPusherService : IDisposable
         {
             Endpoint = "http://153.51.187.223:9091/metrics",
             Job = "cashback",
-            Instance = instanceId
+            Instance = instanceId,
+            IntervalMilliseconds = 15000
         });
 
         _pusher.Start();

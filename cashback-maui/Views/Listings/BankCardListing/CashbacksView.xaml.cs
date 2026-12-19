@@ -1,3 +1,4 @@
+using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
@@ -9,6 +10,7 @@ public partial class CashbacksView : ListingContentView
     private readonly BankCardListViewModel viewModel;
     private readonly IContentManager contentManager;
     private readonly Func<IContentManager, BankCardListItem?, RedactBankCardView> createAddView;
+    private readonly Func<IContentManager, BankCardListItem, WatchBankCardView> createWatchView;
 
     private bool _isLoaded = false;
 
@@ -16,7 +18,8 @@ public partial class CashbacksView : ListingContentView
         TopPanelRoot topPanel,
         IContentManager contentManager,
         BankCardListViewModel viewModel,
-        Func<IContentManager, BankCardListItem?, RedactBankCardView> createAddView)
+        Func<IContentManager, BankCardListItem?, RedactBankCardView> createAddView,
+        Func<IContentManager, BankCardListItem, WatchBankCardView> createWatchView)
         : base(topPanel)
     {
         InitializeComponent();
@@ -26,6 +29,7 @@ public partial class CashbacksView : ListingContentView
         this.viewModel = viewModel;
         this.contentManager = contentManager;
         this.createAddView = createAddView;
+        this.createWatchView = createWatchView;
 
         BindingContext = viewModel;
     }
@@ -55,17 +59,13 @@ public partial class CashbacksView : ListingContentView
         }
     }
 
-    public override void OnPlusButtonClicked(
-        object sender,
-        EventArgs e)
+    public override void OnPlusButtonClicked(object sender, EventArgs e)
     {
         var addView = createAddView(contentManager, null);
         contentManager.NavigateTo(addView);
     }
 
-    public override void OnSearchTextChanged(
-        object sender,
-        TextChangedEventArgs e)
+    public override void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
         viewModel.ApplyFilter(e.NewTextValue);
     }
@@ -75,7 +75,8 @@ public partial class CashbacksView : ListingContentView
         if (sender is Border border &&
             border.BindingContext is BankCardListItem tappedCard)
         {
-            var watchView = createAddView(contentManager, tappedCard);
+            MetricCounters.ReportBankCardWatch();
+            var watchView = createWatchView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);
         }
     }

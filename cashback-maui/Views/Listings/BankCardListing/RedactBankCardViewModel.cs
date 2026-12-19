@@ -2,6 +2,7 @@
 using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications; //// 0
 using cashback_maui.EntitiesFromUI;
+using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -49,7 +50,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         private string expiresYear = string.Empty;
 
         // Событие для закрытия страницы (возврата назад)
-        public event Action<bool>? OnCloseRequested; //Аргумент - сохранили ли мы данные при вызове функции
+        public event Action<BankCardListItem?>? OnCloseRequested;
 
         public RedactBankCardViewModel(BankCardListViewModel listViewModel,
             BankCardListItem? fillData,
@@ -157,9 +158,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
             ScheduleNotification(previousNotification, previousNotificationDay, savedCard.CardEntity);
 
-            OnCloseRequested?.Invoke(true); // Закрываем экран после сохранения
+            OnCloseRequested?.Invoke(savedCard); // Закрываем экран после сохранения
 
-            if (changedCategories) MetricCounters.ReportBankCardEditCategories();
+            if (_originalItem is not null && !_originalItem.CardEntity.MccIdToCashbackValue.IsDictEqualTo(mccDict))
+                MetricCounters.ReportBankCardEditCategories();
 
             IsDirty = false;
             changedCategories = false;
@@ -169,7 +171,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         [RelayCommand]
         private void Cancel()
         {
-            OnCloseRequested?.Invoke(false);
+            OnCloseRequested?.Invoke(null);
         }
 
 

@@ -67,5 +67,19 @@ namespace cashback_infrastructure.Analytics
         {
             PromocodeActions.WithLabels("use").Inc();
         }
+
+        public static void ReportPromocodeWatch()
+        {
+            PromocodeActions.WithLabels("watch").Inc();
+        }
+
+        public static void ReportBankCardWatch()
+        {
+            BankCardActions.WithLabels("watch").Inc();
+        }
+        public static void ReportDiscountCardWatch()
+        {
+            DiscountCardActions.WithLabels("watch").Inc();
+        }
     }
 }

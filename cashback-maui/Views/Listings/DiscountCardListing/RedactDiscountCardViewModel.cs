@@ -1,10 +1,10 @@
-﻿using AndroidX.Camera.Camera2.Internal.Compat.Quirk;
-using cashback_domain.Entities;
+﻿using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
+using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -152,7 +152,8 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
 
         ScheduleNotification(previousNotification, previousNotificationDay, res.CardEntity);
 
-        if (changedCategories) MetricCounters.ReportDiscountCardEditCategories();
+        if (_originalItem is not null && !_originalItem.CardEntity.CategoryIdToCashbackValue.IsDictEqualTo(mccDict))
+            MetricCounters.ReportBankCardEditCategories();
 
         IsDirty = false; 
         changedCategories = false;

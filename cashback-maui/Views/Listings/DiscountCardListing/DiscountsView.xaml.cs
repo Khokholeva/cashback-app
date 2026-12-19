@@ -1,3 +1,4 @@
+using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
 
@@ -73,6 +74,7 @@ public partial class DiscountsView : ListingContentView
         if (sender is Border recognizer &&
             recognizer.BindingContext is DiscountCardListItem tappedCard)
         {
+            MetricCounters.ReportDiscountCardWatch();
             var watchView = createWatchView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);
         }

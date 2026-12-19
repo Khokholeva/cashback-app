@@ -17,17 +17,18 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     private readonly Func<IEnumerable<string>, string, bool, CategoryPickerPopup> CreateCategoryPickerPopup;
     private readonly TopPanelCard _topPanel;
     public const string BankDefault = "Другой";
+    private readonly Func<IContentManager, BankCardListItem, WatchBankCardView> _createWatchView;
 
     public RedactBankCardView(
-    TopPanelCard topPanel,
-    IContentManager contentManager,
-    BankCardListViewModel cardViewModel,
-    BankCardListItem? fillData,
-    Func<string, ColorPickerPopup> colorPickerPopupFactory,
-    INotificationManager notificationManager, //// 0
-    Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup,
-    Func<BankCardListItem?, RedactBankCardViewModel> createRedactViewModel
-    )
+        TopPanelCard topPanel,
+        IContentManager contentManager,
+        BankCardListViewModel cardViewModel,
+        BankCardListItem? fillData,
+        Func<string, ColorPickerPopup> colorPickerPopupFactory,
+        INotificationManager notificationManager,
+        Func<IEnumerable<string>, string, bool, CategoryPickerPopup> createCategoryPickerPopup,
+        Func<BankCardListItem?, RedactBankCardViewModel> createRedactViewModel,
+        Func<IContentManager, BankCardListItem, WatchBankCardView> createWatchView)
     {
         InitializeComponent();
 
@@ -39,13 +40,14 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         _cardViewModel = cardViewModel;
         BindingContext = _viewModel;
         _notificationManager = notificationManager; //// 0
+        _createWatchView = createWatchView;
 
         TopPanelHost.Content = topPanel;
         topPanel.Title = fillData is null
             ? "Добавить банковскую карту"
             : "Изменить банковскую карту";
 
-        topPanel.BackButtonClicked += async (s, e) => await TryCloseAsync(false);
+        topPanel.BackButtonClicked += async (s, e) => await TryCloseAsync(null);
 
         if (fillData is not null)
         {
@@ -59,7 +61,7 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
             };
         }
 
-        _viewModel.OnCloseRequested += async willSave => await TryCloseAsync(willSave);
+        _viewModel.OnCloseRequested += async savedCard => await TryCloseAsync(savedCard);
 
         _viewModel.ShowFillAllFieldsAlert += async fieldName =>
         {
@@ -109,10 +111,15 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
         };
     }
 
-    private async Task TryCloseAsync(bool willSave)
+    private async Task TryCloseAsync(BankCardListItem? savedCard)
     {
-        // willSave == true — пользователь нажал «Сохранить»: диалог о потере данных не нужен
-        if (willSave || !await OnBackButtonPressedAsync())
+        if (savedCard is not null)
+        {
+            _contentManager.ReplaceSub(_createWatchView(_contentManager, savedCard));
+            return;
+        }
+
+        if (!await OnBackButtonPressedAsync())
             _contentManager.GoBack();
     }
 

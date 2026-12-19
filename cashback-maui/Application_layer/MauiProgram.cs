@@ -73,7 +73,6 @@ namespace cashback_maui
             builder.Services.AddSingleton<ILocalMigrationManager, LocalMigrationManager>();
             builder.Services.AddTransient<TopPanelRoot>();
             builder.Services.AddTransient<TopPanelCard>();
-            builder.Services.AddTransient<RedactDiscountCardView>();
 
             builder.Services.AddSingleton<DiscountCardListViewModel>();
             builder.Services.AddTransient<Func<IContentManager, DiscountsView>>(sp =>
@@ -124,7 +123,7 @@ namespace cashback_maui
                     sp.GetRequiredService<INotificationManager>())
             );
 
-            builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp => //// 0
+            builder.Services.AddTransient<Func<IContentManager, BankCardListItem?, RedactBankCardView>>(sp =>
                 (contentManager, item) => new RedactBankCardView(
                     sp.GetRequiredService<TopPanelCard>(),
                     contentManager,
@@ -133,7 +132,8 @@ namespace cashback_maui
                     sp.GetRequiredService<Func<string, ColorPickerPopup>>(),
                     sp.GetRequiredService<INotificationManager>(),
                     sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
-                    sp.GetRequiredService<Func<BankCardListItem?, RedactBankCardViewModel>>()
+                    sp.GetRequiredService<Func<BankCardListItem?, RedactBankCardViewModel>>(),
+                    sp.GetRequiredService<Func<IContentManager, BankCardListItem, WatchBankCardView>>() // <-- новое
                 ));
 
             builder.Services.AddSingleton<BankCardListViewModel>();
@@ -158,14 +158,10 @@ namespace cashback_maui
             );
 
             builder.Services.AddTransient<Func<IContentManager, PromotionView>>(sp =>
-                contentManager => new PromotionView(
-                    sp.GetRequiredService<TopPanelRoot>(),
-                    sp.GetRequiredService<PromotionViewModel>(),
-                    contentManager,
-                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem?, RedactPromocodeView>>(),
-                    sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()
-                )
-            );
+                contentManager => ActivatorUtilities.CreateInstance<PromotionView>(
+                    sp,
+                    contentManager
+                ));
 
             builder.Services.AddSingleton<Func<ContentView, IContentManager>>(sp =>
                 host => new ContentManager(host));
@@ -225,6 +221,20 @@ namespace cashback_maui
                     sp.GetRequiredService<Func<PromoCodeListItem?, RedactPromocodeViewModel>>(),
                     sp.GetRequiredService<Func<IEnumerable<string>, string, bool, CategoryPickerPopup>>(),
                     sp.GetRequiredService<Func<IContentManager, PromoCodeListItem, WatchPromocodeView>>()));
+
+            builder.Services.AddTransient<Func<BankCardListItem, WatchBankCardViewModel>>(sp =>
+                item => new WatchBankCardViewModel(
+                    item,
+                    sp.GetRequiredService<BankCardListViewModel>()));
+
+            builder.Services.AddTransient<Func<IContentManager, BankCardListItem, WatchBankCardView>>(sp =>
+                (contentManager, item) => new WatchBankCardView(
+                    sp.GetRequiredService<TopPanelCard>(),
+                    contentManager,
+                    sp.GetRequiredService<BankCardListViewModel>(),
+                    item,
+                    sp.GetRequiredService<Func<BankCardListItem, WatchBankCardViewModel>>(),
+                    sp.GetRequiredService<Func<IContentManager, BankCardListItem, RedactBankCardView>>()));
 
 #if DEBUG
             builder.Logging.AddDebug();

@@ -1,3 +1,4 @@
+using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Loading;
 using cashback_maui.Views.TopPanel;
@@ -123,7 +124,6 @@ public partial class PromotionView : ListingContentView
         }
 
         if (item is null) return;
-
         var view = _createWatchView(_contentManager, item);
         _contentManager.NavigateTo(view);
     }
