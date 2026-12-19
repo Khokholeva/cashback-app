@@ -39,7 +39,7 @@
 
                 <Label
                     Grid.Column="2"
-                    Text="Изменить карту"
+                    Text="Изменить"
                     FontSize="16"
                     TextColor="{StaticResource Primary}"
                     VerticalOptions="Center"

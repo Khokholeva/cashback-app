@@ -134,12 +134,7 @@ namespace cashback_maui.Views.Listings.Promocodes
         {
             var entity = listItem.PromotionEntity;
 
-            if (!entity.IsUsed)
-                await _notificationManager.CancelPromotionNotifications(entity);
-            else if (entity.AreNotificationsEnabled)
-                await _notificationManager.SchedulePromotionNotifications(entity);
-
-            listItem.PromotionEntity = new PromotionFromUI(
+            var updatedEntity = new PromotionFromUI(
                 entity.ShopID,
                 entity.ValidUntil,
                 !entity.IsUsed,
@@ -150,14 +145,25 @@ namespace cashback_maui.Views.Listings.Promocodes
                 entity.AreNotificationsEnabled
             );
 
-            var promoWithID = new PromoCodeListItem(
-                await _promotionLocalRepository.SaveAsync(listItem.PromotionEntity));
+            // Сохраняем новое состояние промокода.
+            var savedEntity = await _promotionLocalRepository.SaveAsync(updatedEntity);
+
+            var promoWithID = new PromoCodeListItem(savedEntity);
+
+            // Отменяем уведомления, запланированные для прежнего состояния.
+            await _notificationManager.CancelPromotionNotifications(entity);
+
+            // Если промокод снова активен, планируем уведомления заново.
+            if (!promoWithID.PromotionEntity.IsUsed &&
+                promoWithID.PromotionEntity.AreNotificationsEnabled)
+            {
+                await _notificationManager.SchedulePromotionNotifications(
+                    promoWithID.PromotionEntity);
+            }
 
             _allPromocodes[promoWithID.PromotionEntity.Id!.Value] = promoWithID;
 
             ApplyFilter(CurrentFilter);
-
-            MetricCounters.ReportPromocodeUsage();
 
             return promoWithID;
         }

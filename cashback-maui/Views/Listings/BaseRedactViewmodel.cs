@@ -1,5 +1,6 @@
 ﻿using cashback_maui.Application_layer.Notifications;
 using cashback_maui.Extensions;
+using Plugin.LocalNotification;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace cashback_maui.Views.Listings
@@ -21,14 +22,32 @@ namespace cashback_maui.Views.Listings
 
         private async Task RequestNotificationPermissionAsync()
         {
-            bool granted = await VisualTreeExtensions.RequestNotificationPermissionAsync();
+            bool granted = true;
+
+            // Проверяем разрешения на платформах,
+            // поддерживаемых Plugin.LocalNotification.
+            if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+            {
+                granted = await LocalNotificationCenter.Current.AreNotificationsEnabled();
+
+                if (!granted)
+                {
+                    await LocalNotificationCenter.Current.RequestNotificationPermission();
+
+                    granted = await LocalNotificationCenter.Current.AreNotificationsEnabled();
+                }
+            }
+
+            // Разрешение получено или платформа не требует
+            // запроса через этот механизм.
             if (granted)
                 return;
 
-            // Пользователь отказал — возвращаем переключатель в false
+            // Пользователь отказал — возвращаем переключатель в false.
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 _isRevertingNotificationToggle = true;
+
                 try
                 {
                     AreNotificationsEnabled = false;
@@ -39,11 +58,13 @@ namespace cashback_maui.Views.Listings
                 }
             });
 
-            // Предлагаем открыть настройки (актуально для «больше не спрашивать»)
+            // Предлагаем открыть настройки.
             await MainThread.InvokeOnMainThreadAsync(async () =>
             {
                 var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-                if (page is null) return;
+
+                if (page is null)
+                    return;
 
                 bool goToSettings = await page.DisplayAlertAsync(
                     "Нужно разрешение",
