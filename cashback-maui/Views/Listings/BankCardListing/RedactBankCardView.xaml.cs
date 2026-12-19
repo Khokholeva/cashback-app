@@ -100,6 +100,10 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
                     // но он хотя бы подсветит элемент
                     BankSelectorBorder.Focus();
                 }
+                else if (fieldName == "год истечения срока годности")
+                    YearEntry.Focus();
+                else if (fieldName == "месяц истечения срока годности")
+                    MonthEntry.Focus();
                 return false; // Таймер срабатывает один раз
             });
         };
