@@ -215,7 +215,7 @@ public class NotificationManager : INotificationManager
 
             Schedule =
             {
-                NotifyTime = new DateTimeOffset(date)
+                NotifyTime = new DateTimeOffset(date, TimeZoneInfo.Local.GetUtcOffset(date))
             }
         };
 
