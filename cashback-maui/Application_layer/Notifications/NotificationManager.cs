@@ -121,7 +121,8 @@ public class NotificationManager : INotificationManager
             ids[0],
             CalculateNextCardNotificationDate(day, time),
             "Напоминание выбрать категории в банке",
-            $"Не забудьте выбрать категории у карты «{entity.Name}».\nБанка «{entity.Bank.Name}»");
+            $"Не забудьте выбрать категории у карты «{entity.Name}» банка «{entity.Bank.Name}»",
+            $"bankcard;{entity.Id.Value}");
     }
 
     public async Task ScheduleDiscountCardNotification(IDiscountCardEntity entity)
@@ -138,7 +139,8 @@ public class NotificationManager : INotificationManager
             ids[0],
             CalculateNextCardNotificationDate(day, time),
             "Напоминание выбрать категории в магазине",
-            $"Не забудьте выбрать категории у дисконтной карты «{entity.Name}».");
+            $"Не забудьте выбрать категории у дисконтной карты «{entity.Name}».",
+            $"discountcard;{entity.Id.Value}");
     }
 
     public async Task SchedulePromotionNotifications(IPromotionEntity entity)
@@ -166,13 +168,15 @@ public class NotificationManager : INotificationManager
             notificationIds[0],
             threeDaysDate,
             "Скоро закончится промокод",
-            $"Промокод «{entity.Name}» закончится через 3 дня.");
+            $"Промокод «{entity.Name}» закончится через 3 дня.",
+            $"promocode;{entity.Id.Value}");
 
         await ScheduleEntityNotification(
             notificationIds[1],
             oneDayDate,
             "Промокод заканчивается завтра",
-            $"Промокод «{entity.Name}» закончится завтра.");
+            $"Промокод «{entity.Name}» закончится завтра.",
+            $"promocode;{entity.Id.Value}");
     }
 
     public Task CancelBankCardNotifications(IBankCardEntity entity)
@@ -194,7 +198,8 @@ public class NotificationManager : INotificationManager
         int notificationId,
         DateTime? notificationDate,
         string title,
-        string description)
+        string description,
+        string returningData)
     {
         if (notificationDate is null)
             return;
@@ -209,7 +214,7 @@ public class NotificationManager : INotificationManager
             NotificationId = notificationId,
             Title = title,
             Description = description,
-
+            ReturningData = returningData,
             Android =
             {
                 ChannelId = "cashback_reminders",

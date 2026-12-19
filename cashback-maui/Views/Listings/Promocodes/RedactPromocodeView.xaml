@@ -14,12 +14,14 @@
                     <VerticalStackLayout Spacing="15">
 
                         <!-- Магазин -->
+                        <!-- Магазин -->
                         <VerticalStackLayout Spacing="5">
+                            <Label Text="Магазин" TextColor="Black" />
                             <Border x:Name="ShopSelectorBorder"
-                                    BackgroundColor="White"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 8"
-                                    Padding="12,10">
+                                BackgroundColor="White"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="12,10">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnShopClicked" />
                                 </Border.GestureRecognizers>
@@ -78,7 +80,7 @@
                         <Grid ColumnDefinitions="*, Auto">
                             <VerticalStackLayout>
                                 <Label Text="Уведомления" TextColor="Black" />
-                                <Label Text="Напомнимм перед тем, как промокод сгорит"
+                                <Label Text="Напомним перед тем, как промокод сгорит"
                                        FontSize="12"
                                        TextColor="Gray" />
                             </VerticalStackLayout>

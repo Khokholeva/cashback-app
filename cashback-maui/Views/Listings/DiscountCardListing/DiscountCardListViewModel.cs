@@ -13,6 +13,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, DiscountCardListItem> _allCards = [];
+        public IReadOnlyDictionary<int, DiscountCardListItem> AllCards => _allCards;
         private readonly Dictionary<int, IShopEntity> idToShop = [];
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
         public IReadOnlyDictionary<string, IShopEntity> NameToShop { get => nameToShop; }

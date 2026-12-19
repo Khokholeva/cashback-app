@@ -57,7 +57,7 @@
                 TextColor="Black"
                 CornerRadius="8"
                 HorizontalOptions="Fill"
-                FontSize="14"/>
+                FontSize="12"/>
 
                     </VerticalStackLayout>
                 </CollectionView.Header>

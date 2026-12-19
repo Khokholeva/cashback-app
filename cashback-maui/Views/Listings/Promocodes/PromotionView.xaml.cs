@@ -1,3 +1,4 @@
+using AndroidX.Lifecycle;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.Loading;
@@ -126,5 +127,15 @@ public partial class PromotionView : ListingContentView
         if (item is null) return;
         var view = _createWatchView(_contentManager, item);
         _contentManager.NavigateTo(view);
+    }
+
+    public void OpenById(int id)
+    {
+        if (!_viewModel.AllPromocodes.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть промокод. Похоже, он уже удалён");
+            return;
+        }
+        _contentManager.NavigateTo(_createWatchView(_contentManager, value));
     }
 }

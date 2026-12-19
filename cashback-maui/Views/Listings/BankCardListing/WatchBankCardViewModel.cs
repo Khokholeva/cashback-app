@@ -20,6 +20,10 @@ public partial class WatchBankCardViewModel : ObservableObject
     public bool HasExpires { get; }
     public bool HasNote { get; }
 
+    public int? NotificationDay { get; }
+    public TimeSpan? NotificationTime { get; }
+    public bool HasNotification { get; }
+
     public ObservableCollection<CategoryListItem> Categories { get; } = new();
 
     public bool HasCategories => Categories.Count > 0;
@@ -34,6 +38,10 @@ public partial class WatchBankCardViewModel : ObservableObject
         LastDigits = entity.LastDigits ?? string.Empty;
         Expires = entity.Expires ?? string.Empty;
         Note = entity.AdditionalInfo ?? string.Empty;
+
+        NotificationDay = entity.NotificationDay;
+        NotificationTime = entity.NotificationTime;
+        HasNotification = entity.NotificationDay is not null && entity.NotificationTime is not null;
 
         HasBankName = !string.IsNullOrWhiteSpace(BankName);
         HasLimit = !string.IsNullOrWhiteSpace(LimitText);

@@ -72,6 +72,31 @@
                         </Border>
                     </VerticalStackLayout>
 
+                    <!-- УВЕДОМЛЕНИЕ -->
+                    <VerticalStackLayout Spacing="5" IsVisible="{Binding HasNotification}">
+                        <Label Text="Уведомление" TextColor="Black" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                Padding="12,10">
+                                <Label Text="{Binding NotificationDay, StringFormat='{0}-е число'}"
+                   TextColor="Black"
+                   FontSize="16" />
+                            </Border>
+                            <Border Grid.Column="1"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                Padding="12,10">
+                                <Label Text="{Binding NotificationTime, StringFormat='{0:hh\\:mm}'}"
+                   TextColor="Black"
+                   FontSize="16" />
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+
                     <!-- ЗАГОЛОВОК КАТЕГОРИЙ -->
                     <Label Text="Категории кешбека"
                            IsVisible="{Binding HasCategories}"

@@ -80,4 +80,14 @@ public partial class CashbacksView : ListingContentView
             contentManager.NavigateTo(watchView);
         }
     }
+
+    public void OpenById(int id)
+    {
+        if (!viewModel.AllCards.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть банковскую карту. Похоже, она уже удалена");
+            return;
+        }
+        contentManager.NavigateTo(createWatchView(contentManager, value));
+    }
 }

@@ -14,6 +14,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
         private readonly IPromotionLocalRepository _promotionLocalRepository;
         private readonly Dictionary<int, PromoCodeListItem> _allPromocodes = [];
+        public IReadOnlyDictionary<int, PromoCodeListItem> AllPromocodes => _allPromocodes;
         private readonly INotificationManager _notificationManager;
         private readonly IShopLocalRepository _shopLocalRepo;
 

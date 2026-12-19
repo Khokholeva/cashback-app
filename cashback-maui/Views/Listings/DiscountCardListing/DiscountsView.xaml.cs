@@ -1,3 +1,4 @@
+using AndroidX.Lifecycle;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
@@ -78,5 +79,15 @@ public partial class DiscountsView : ListingContentView
             var watchView = createWatchView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);
         }
+    }
+
+    public void OpenById(int id)
+    {
+        if (!viewModel.AllCards.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("„то-то пошло не так и мы не смогли открыть дисконтную карту. ѕохоже, она уже удалена");
+            return;
+        }
+        contentManager.NavigateTo(createWatchView(contentManager, value));
     }
 }

@@ -17,7 +17,6 @@ public partial class MainPage : ContentPage
     private bool IsAppInitialized = false;
     private readonly PromotionView _promotionView;
     private readonly INotificationManager _notificationManager;
-
     private bool _metricsStarted = false;
     private readonly IServiceProvider _serviceProvider;
 
@@ -95,9 +94,38 @@ public partial class MainPage : ContentPage
                 System.Diagnostics.Debug.WriteLine($"[MetricsPush] не удалось запустить: {ex}");
             }
         }
+        if (App.LaunchData is null)
+        {
+            ContentManager.ReplaceRoot(_cashbacksView);
+            IsAppInitialized = true;
+        }
 
-        ContentManager.ReplaceRoot(_cashbacksView);
-        IsAppInitialized = true;
+        if (App.LaunchData is not null)
+        {
+            var splitData = App.LaunchData.Split(";");
+            if (!int.TryParse(splitData[1], out var res))
+            {
+                SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть предмет уведомления");
+                ContentManager.ReplaceRoot(_cashbacksView);
+                return;
+            }
+
+            switch (splitData[0])
+            {
+                case "bankcard":
+                    ContentManager.ReplaceRoot(_cashbacksView);
+                    _cashbacksView.OpenById(res);
+                    break;
+                case "promocode":
+                    ContentManager.ReplaceRoot(_promotionView);
+                    _promotionView.OpenById(res);
+                    break;
+                case "discountcard":
+                    ContentManager.ReplaceRoot(_discountsView);
+                    _discountsView.OpenById(res);
+                    break;
+            }
+        }
     }
 
     //Переключение вкладок

@@ -2,6 +2,8 @@
 using cashback_domain.Entities;
 using cashback_infrastructure.DB.LocalDB;
 using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.EventArgs;
 
 namespace cashback_maui
 {
@@ -12,9 +14,16 @@ namespace cashback_maui
 
         public static Task? InitializationTask { get; private set; }
 
+        public static event Action<string>? PendingNotificationNavigation;
+        public static string? LaunchData;
+
         public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
+
+            LocalNotificationCenter.Current.NotificationActionTapped += OnNotificationActionTapped;
+
+            LaunchData = LocalNotificationCenter.LaunchNotificationDetails?.Request?.ReturningData;
 
             _serviceProvider = serviceProvider;
             _logger = logger;
@@ -34,6 +43,14 @@ namespace cashback_maui
             RegisterPlatformSpecificExceptionHandlers();
 
             InitializationTask = InitializeDatabaseAsync();
+        }
+
+        private void OnNotificationActionTapped(NotificationActionEventArgs e)
+        {
+            var data = e.Request?.ReturningData;
+            if (string.IsNullOrEmpty(data)) return;
+
+            PendingNotificationNavigation?.Invoke(data);
         }
 
         private async Task InitializeDatabaseAsync()

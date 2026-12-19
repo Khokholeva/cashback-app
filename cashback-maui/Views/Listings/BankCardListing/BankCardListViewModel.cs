@@ -13,6 +13,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
+        public IReadOnlyDictionary<int, BankCardListItem> AllCards => _allCards;
         private readonly IBankCardLocalRepository _cardLocalRepo;
         private readonly IBankLocalRepository _bankLocalRepo;
         private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
