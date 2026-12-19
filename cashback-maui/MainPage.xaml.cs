@@ -96,40 +96,33 @@ public partial class MainPage : ContentPage
                 System.Diagnostics.Debug.WriteLine($"[MetricsPush] не удалось запустить: {ex}");
             }
         }
-        if (App.LaunchData is null)
-        {
-            ContentManager.ReplaceRoot(_cashbacksView);
-            IsAppInitialized = true;
-        }
 
+        var navigated = false;
+
+        // 1. Холодный старт
         if (App.LaunchData is not null)
         {
-            var splitData = App.LaunchData.Split(";");
-            if (!int.TryParse(splitData[1], out var res))
-            {
-                SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть предмет уведомления");
-                ContentManager.ReplaceRoot(_cashbacksView);
-                return;
-            }
-
-            switch (splitData[0])
-            {
-                case "bankcard":
-                    ContentManager.ReplaceRoot(_cashbacksView);
-                    await _cashbacksView.OpenByIdAsync(res);
-                    break;
-                case "promocode":
-                    ContentManager.ReplaceRoot(_promotionView);
-                    await _promotionView.OpenByIdAsync(res);
-                    break;
-                case "discountcard":
-                    ContentManager.ReplaceRoot(_discountsView);
-                    await _discountsView.OpenByIdAsync(res);
-                    break;
-            }
-
-            IsAppInitialized = true;
+            var data = App.LaunchData;
+            App.LaunchData = null; // больше не обрабатываем
+            navigated = await TryNavigateFromNotificationDataAsync(data);
         }
+
+        // 2. Горячий тап, пришедший пока шла инициализация
+        if (_pendingNotificationData is not null)
+        {
+            var data = _pendingNotificationData;
+            _pendingNotificationData = null;
+            if (!navigated)
+                navigated = await TryNavigateFromNotificationDataAsync(data);
+        }
+
+        // 3. Фолбэк — если уведомления не было или данные невалидны
+        if (!navigated)
+        {
+            ContentManager.ReplaceRoot(_cashbacksView);
+        }
+
+        IsAppInitialized = true;
     }
 
     //Переключение вкладок
