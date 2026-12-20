@@ -246,9 +246,9 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 validationRes = (false, "имя банка");
             if (string.IsNullOrWhiteSpace(CardName))
                 validationRes = (false, "имя карты");
-            if (string.IsNullOrWhiteSpace(ExpiresMonth) && !string.IsNullOrWhiteSpace(ExpiresYear))
-                validationRes = (false, "год истечения срока годности");
             if (!string.IsNullOrWhiteSpace(ExpiresMonth) && string.IsNullOrWhiteSpace(ExpiresYear))
+                validationRes = (false, "год истечения срока годности");
+            if (string.IsNullOrWhiteSpace(ExpiresMonth) && !string.IsNullOrWhiteSpace(ExpiresYear))
                 validationRes = (false, "месяц истечения срока годности");
 
             if (!validationRes.Item1)
