@@ -36,13 +36,13 @@
 
                             <!-- Название карты -->
                             <VerticalStackLayout Spacing="5">
-                                <Label Text="Название карты*" TextColor="Black" />
+                                <Label Text="Название карты" TextColor="Black" />
                                 <Entry Text="{Binding CardName}" x:Name="CardNameEntry" Placeholder="Введите название карты..." BackgroundColor="White" TextColor="Black" />
                             </VerticalStackLayout>
 
                             <!-- Номер карты и тип -->
                             <VerticalStackLayout Spacing="5">
-                                <Label Text="Номер карты*" TextColor="Black" />
+                                <Label Text="Номер карты" TextColor="Black" />
                                 <Grid ColumnDefinitions="*, 120" ColumnSpacing="10">
                                     <Entry Grid.Column="0" Text="{Binding CardNumber}" BackgroundColor="White" TextColor="Black" />
                                     <Picker Grid.Column="1" ItemsSource="{Binding BarcodeTypes}" SelectedItem="{Binding BarcodeType}" BackgroundColor="White" TextColor="Black" />

@@ -22,7 +22,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     [ObservableProperty] private string shopName = StartShopName;
     [ObservableProperty] private string cardName = string.Empty;
     [ObservableProperty] private string cardNumber = string.Empty;
-    [ObservableProperty] private string barcodeType = "EAN-13";
+    [ObservableProperty] private string barcodeType = "Ean13";
     [ObservableProperty] private string selectedColorHex = "#FF0000";
 
 
@@ -127,7 +127,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         // Создаем штрихкод, если введены данные
         IBarcode? barcode = string.IsNullOrWhiteSpace(CardNumber)
             ? null
-            : new BarcodeFromUI(BarcodeType, CardNumber);
+            : new BarcodeFromUI(BarcodeType, CardNumber.Trim());
 
         var previousNotification = _originalItem?.CardEntity.NotificationTime;
         var previousNotificationDay = _originalItem?.CardEntity.NotificationDay;

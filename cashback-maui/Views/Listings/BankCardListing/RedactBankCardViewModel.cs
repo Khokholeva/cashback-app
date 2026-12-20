@@ -206,7 +206,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 return;
 
             if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
-                expiresMonth = oldValue ?? string.Empty;
+                lastDigits = oldValue ?? string.Empty;
         }
         partial void OnExpiresMonthChanged(string? oldValue, string newValue)
         {
@@ -236,7 +236,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 return;
 
             if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
-                expiresMonth = oldValue ?? string.Empty;
+                limit = oldValue ?? string.Empty;
         }
 
         private bool ValidateAllFields()
