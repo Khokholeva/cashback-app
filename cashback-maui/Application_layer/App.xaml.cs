@@ -15,15 +15,12 @@ namespace cashback_maui
         public static Task? InitializationTask { get; private set; }
 
         public static event Action<string>? PendingNotificationNavigation;
-        public static string? LaunchData;
 
         public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
 
             LocalNotificationCenter.Current.NotificationActionTapped += OnNotificationActionTapped;
-
-            LaunchData = LocalNotificationCenter.LaunchNotificationDetails?.Request?.ReturningData;
 
             _serviceProvider = serviceProvider;
             _logger = logger;
@@ -47,8 +44,13 @@ namespace cashback_maui
 
         private void OnNotificationActionTapped(NotificationActionEventArgs e)
         {
+            if (!e.IsTapped)
+                return;
+
             var data = e.Request?.ReturningData;
-            if (string.IsNullOrEmpty(data)) return;
+
+            if (string.IsNullOrWhiteSpace(data))
+                return;
 
             MainThread.BeginInvokeOnMainThread(() =>
                 PendingNotificationNavigation?.Invoke(data));

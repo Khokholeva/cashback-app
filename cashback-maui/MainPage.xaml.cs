@@ -5,6 +5,7 @@ using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
+using Plugin.LocalNotification;
 
 namespace cashback_maui;
 
@@ -20,7 +21,7 @@ public partial class MainPage : ContentPage
     private bool _metricsStarted = false;
     private readonly IServiceProvider _serviceProvider;
     private string? _pendingNotificationData;
-
+    private bool _launchNotificationProcessed = false;
     public MainPage(
         IServiceProvider serviceProvider,
         Func<ContentView, IContentManager> createContentManager,
@@ -103,11 +104,19 @@ public partial class MainPage : ContentPage
         var navigated = false;
 
         // 1. Холодный старт
-        if (App.LaunchData is not null)
+        if (!_launchNotificationProcessed)
         {
-            var data = App.LaunchData;
-            App.LaunchData = null; // больше не обрабатываем
-            navigated = await TryNavigateFromNotificationDataAsync(data);
+            _launchNotificationProcessed = true;
+
+            var launchDetails = LocalNotificationCenter.LaunchNotificationDetails;
+
+            if (launchDetails?.DidNotificationLaunchApp == true)
+            {
+                var data = launchDetails.Request?.ReturningData;
+
+                if (!string.IsNullOrWhiteSpace(data))
+                    navigated = await TryNavigateFromNotificationDataAsync(data);
+            }
         }
 
         // 2. Горячий тап, пришедший пока шла инициализация
