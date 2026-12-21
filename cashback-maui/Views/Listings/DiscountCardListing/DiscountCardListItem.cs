@@ -25,6 +25,30 @@ namespace cashback_maui.Views
         public string BackGroundColor => CardEntity.BackGroundColor;
         public string TextColor => BackGroundColor.ConvertColorToBWContrast();
 
+        private string _categoriesString = string.Empty;
+
+        public string CategoriesString
+        {
+            get => _categoriesString;
+            private set
+            {
+                if (_categoriesString == value) return;
+                _categoriesString = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public void LoadCategories(IReadOnlyDictionary<int, string> MCCsIdToMCCs)
+        {
+            if (CardEntity.CategoryIdToCashbackValue.Count == 0)
+                CategoriesString = "Вы не указали категории кешбека.";
+
+            else
+            {
+                CategoriesString = string.Join(" • ", CardEntity.CategoryIdToCashbackValue.Select(kvPair => $"{kvPair.Value}% {MCCsIdToMCCs[kvPair.Key]}"));
+            }
+        }
+
         public DiscountCardListItem(IDiscountCardEntity cardEntity)
         {
             CardEntity = cardEntity ?? throw new ArgumentNullException(nameof(cardEntity));

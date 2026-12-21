@@ -75,7 +75,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public void LoadCategories(IReadOnlyDictionary<int, string> MCCsIdToMCCs)
         {
             if (CardEntity.MccIdToCashbackValue.Count == 0)
-                CategoriesString = "Пока ничего нет. Добавьте категорий!";
+                CategoriesString = "Вы не указали категории кешбека.";
 
             else
             {

@@ -256,6 +256,34 @@ namespace cashback_infrastructure.Analytics
                LabelNames = new[] { "action" }
            });
 
+        static MetricCounters()
+        {
+            EnsureInitialized();
+        }
+
+        /// <summary>
+        /// Регистрирует все дочерние счётчики с нулевыми значениями,
+        /// чтобы они всегда присутствовали в экспорте, даже если действие ещё не выполнялось.
+        /// </summary>
+        public static void EnsureInitialized()
+        {
+            BankCardActions.WithLabels("save");
+            BankCardActions.WithLabels("delete");
+            BankCardActions.WithLabels("edit");
+            BankCardActions.WithLabels("watch");
+
+            DiscountCardActions.WithLabels("save");
+            DiscountCardActions.WithLabels("delete");
+            DiscountCardActions.WithLabels("edit");
+            DiscountCardActions.WithLabels("watch");
+
+            PromocodeActions.WithLabels("save");
+            PromocodeActions.WithLabels("delete");
+            PromocodeActions.WithLabels("use");
+            PromocodeActions.WithLabels("watch");
+        }
+
+
         public static void ReportBankCardSave()
         {
             BankCardActions.WithLabels("save").Inc();
@@ -280,10 +308,6 @@ namespace cashback_infrastructure.Analytics
         public static void ReportDiscountCardEditCategories()
         {
             DiscountCardActions.WithLabels("edit").Inc();
-        }
-        public static void ReportDiscountCardView()
-        {
-            DiscountCardActions.WithLabels("view").Inc();
         }
         public static void ReportPromocodeSave()
         {
@@ -327,7 +351,8 @@ public sealed class MetricsPusherService : IDisposable
             Endpoint = "http://153.51.187.223:9091/metrics",
             Job = "cashback",
             Instance = instanceId,
-            IntervalMilliseconds = 15000
+            IntervalMilliseconds = 10000,
+            OnError = ex => System.Diagnostics.Debug.WriteLine($"[MetricsPush] {ex}")
         });
 
         _pusher.Start();
@@ -2228,11 +2253,11 @@ public interface INotificationManager
 
     DateTime AddOneMonth(DateTime date);
 
-    Task ScheduleNotificationForNextMonth(
-        DateTime notificationDate,
-        int notificationId,
-        string title,
-        string description);
+    //Task ScheduleNotificationForNextMonth(
+    //    DateTime notificationDate,
+    //    int notificationId,
+    //    string title,
+    //    string description);
 
     Task RescheduleAllNotificationsAsync();
 }
@@ -2371,7 +2396,8 @@ public class NotificationManager : INotificationManager
             ids[0],
             CalculateNextCardNotificationDate(day, time),
             "РќР°РїРѕРјРёРЅР°РЅРёРµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё РІ Р±Р°РЅРєРµ",
-            $"РќРµ Р·Р°Р±СѓРґСЊС‚Рµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё Сѓ РєР°СЂС‚С‹ В«{entity.Name}В».\nР‘Р°РЅРєР° В«{entity.Bank.Name}В»");
+            $"РќРµ Р·Р°Р±СѓРґСЊС‚Рµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё Сѓ РєР°СЂС‚С‹ В«{entity.Name}В» Р±Р°РЅРєР° В«{entity.Bank.Name}В»",
+            $"bankcard;{entity.Id.Value}");
     }
 
     public async Task ScheduleDiscountCardNotification(IDiscountCardEntity entity)
@@ -2388,17 +2414,26 @@ public class NotificationManager : INotificationManager
             ids[0],
             CalculateNextCardNotificationDate(day, time),
             "РќР°РїРѕРјРёРЅР°РЅРёРµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё РІ РјР°РіР°Р·РёРЅРµ",
-            $"РќРµ Р·Р°Р±СѓРґСЊС‚Рµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё Сѓ РґРёСЃРєРѕРЅС‚РЅРѕР№ РєР°СЂС‚С‹ В«{entity.Name}В».");
+            $"РќРµ Р·Р°Р±СѓРґСЊС‚Рµ РІС‹Р±СЂР°С‚СЊ РєР°С‚РµРіРѕСЂРёРё Сѓ РґРёСЃРєРѕРЅС‚РЅРѕР№ РєР°СЂС‚С‹ В«{entity.Name}В».",
+            $"discountcard;{entity.Id.Value}");
     }
 
     public async Task SchedulePromotionNotifications(IPromotionEntity entity)
     {
         await CancelPromotionNotifications(entity);
-        if (entity.Id is null || entity.ValidUntil is null || entity.IsUsed || !entity.AreNotificationsEnabled)
+
+        if (entity.Id is null ||
+            entity.ValidUntil is null ||
+            entity.IsUsed ||
+            !entity.AreNotificationsEnabled)
+        {
             return;
+        }
 
-        var expirationDate = entity.ValidUntil.Value;
+        // Р‘РµСЂС‘Рј С‚РѕР»СЊРєРѕ РєР°Р»РµРЅРґР°СЂРЅСѓСЋ РґР°С‚Сѓ, Р±РµР· СЃРѕС…СЂР°РЅС‘РЅРЅРѕРіРѕ РІСЂРµРјРµРЅРё.
+        var expirationDate = entity.ValidUntil.Value.Date;
 
+        // РЈРІРµРґРѕРјР»РµРЅРёСЏ РЅР°Р·РЅР°С‡Р°СЋС‚СЃСЏ СЂРѕРІРЅРѕ РЅР° 00:00.
         var threeDaysDate = expirationDate.AddDays(-3);
         var oneDayDate = expirationDate.AddDays(-1);
 
@@ -2408,13 +2443,15 @@ public class NotificationManager : INotificationManager
             notificationIds[0],
             threeDaysDate,
             "РЎРєРѕСЂРѕ Р·Р°РєРѕРЅС‡РёС‚СЃСЏ РїСЂРѕРјРѕРєРѕРґ",
-            $"РџСЂРѕРјРѕРєРѕРґ В«{entity.Name}В» Р·Р°РєРѕРЅС‡РёС‚СЃСЏ С‡РµСЂРµР· 3 РґРЅСЏ.");
+            $"РџСЂРѕРјРѕРєРѕРґ В«{entity.Name}В» Р·Р°РєРѕРЅС‡РёС‚СЃСЏ С‡РµСЂРµР· 3 РґРЅСЏ.",
+            $"promocode;{entity.Id.Value}");
 
         await ScheduleEntityNotification(
             notificationIds[1],
             oneDayDate,
             "РџСЂРѕРјРѕРєРѕРґ Р·Р°РєР°РЅС‡РёРІР°РµС‚СЃСЏ Р·Р°РІС‚СЂР°",
-            $"РџСЂРѕРјРѕРєРѕРґ В«{entity.Name}В» Р·Р°РєРѕРЅС‡РёС‚СЃСЏ Р·Р°РІС‚СЂР°.");
+            $"РџСЂРѕРјРѕРєРѕРґ В«{entity.Name}В» Р·Р°РєРѕРЅС‡РёС‚СЃСЏ Р·Р°РІС‚СЂР°.",
+            $"promocode;{entity.Id.Value}");
     }
 
     public Task CancelBankCardNotifications(IBankCardEntity entity)
@@ -2436,7 +2473,8 @@ public class NotificationManager : INotificationManager
         int notificationId,
         DateTime? notificationDate,
         string title,
-        string description)
+        string description,
+        string returningData)
     {
         if (notificationDate is null)
             return;
@@ -2451,7 +2489,7 @@ public class NotificationManager : INotificationManager
             NotificationId = notificationId,
             Title = title,
             Description = description,
-
+            ReturningData = returningData,
             Android =
             {
                 ChannelId = "cashback_reminders",
@@ -2564,6 +2602,8 @@ public class NotificationManager : INotificationManager
 using cashback_domain.Entities;
 using cashback_infrastructure.DB.LocalDB;
 using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.EventArgs;
 
 namespace cashback_maui
 {
@@ -2574,9 +2614,13 @@ namespace cashback_maui
 
         public static Task? InitializationTask { get; private set; }
 
+        public static event Action<string>? PendingNotificationNavigation;
+
         public App(IServiceProvider serviceProvider, ILogger<App> logger)
         {
             InitializeComponent();
+
+            LocalNotificationCenter.Current.NotificationActionTapped += OnNotificationActionTapped;
 
             _serviceProvider = serviceProvider;
             _logger = logger;
@@ -2596,6 +2640,20 @@ namespace cashback_maui
             RegisterPlatformSpecificExceptionHandlers();
 
             InitializationTask = InitializeDatabaseAsync();
+        }
+
+        private void OnNotificationActionTapped(NotificationActionEventArgs e)
+        {
+            if (!e.IsTapped)
+                return;
+
+            var data = e.Request?.ReturningData;
+
+            if (string.IsNullOrWhiteSpace(data))
+                return;
+
+            MainThread.BeginInvokeOnMainThread(() =>
+                PendingNotificationNavigation?.Invoke(data));
         }
 
         private async Task InitializeDatabaseAsync()
@@ -2784,6 +2842,7 @@ namespace cashback_maui
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Application_layer\MauiProgram.cs ===
+using System.Globalization;
 using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
 using cashback_infrastructure.DB;
@@ -2800,7 +2859,6 @@ using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.LocalNotification;
 using Plugin.LocalNotification.Core.Models.AndroidOption;
-using System.Globalization;
 using ZXing.Net.Maui.Controls;
 
 namespace cashback_maui
@@ -3169,9 +3227,6 @@ namespace cashback_maui.EntitiesFromUI
     }
 }
 === G:\proekt\cashback-app\cashback-maui\EntitiesFromUI\PromotionFromUI.cs ===
-using System;
-using System.Collections.Generic;
-using System.Text;
 using cashback_domain.Entities;
 
 namespace cashback_maui.EntitiesFromUI
@@ -3208,10 +3263,6 @@ namespace cashback_maui.EntitiesFromUI
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Extensions\DictionaryExtensions.cs ===
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace cashback_maui.Extensions
 {
     public static class DictionaryExtensions
@@ -3474,7 +3525,10 @@ public interface IContentManager
 }
 === G:\proekt\cashback-app\cashback-maui\Platforms\Android\MainActivity.cs ===
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
+using Android.OS;
+using Plugin.LocalNotification;
 
 namespace cashback_maui
 {
@@ -3488,6 +3542,18 @@ namespace cashback_maui
         ScreenOrientation = ScreenOrientation.Portrait)]
     public class MainActivity : MauiAppCompatActivity
     {
+        protected override void OnCreate(Bundle? savedInstanceState)
+        {
+            base.OnCreate(savedInstanceState);
+            // плагин сам вызывает NotifyNotificationTapped в base.OnCreate,
+            // но если у вас кастомный OnCreate без base — обязательно вызовите
+        }
+
+        protected override void OnNewIntent(Intent? intent)
+        {
+            base.OnNewIntent(intent);
+            LocalNotificationCenter.NotifyNotificationTapped(intent);
+        }
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Platforms\Android\MainApplication.cs ===
@@ -4474,7 +4540,7 @@ public partial class ColorPalette : ContentView
                 TextColor="Black"
                 CornerRadius="8"
                 HorizontalOptions="Fill"
-                FontSize="14"/>
+                FontSize="12"/>
 
                     </VerticalStackLayout>
                 </CollectionView.Header>
@@ -4797,7 +4863,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         public void LoadCategories(IReadOnlyDictionary<int, string> MCCsIdToMCCs)
         {
             if (CardEntity.MccIdToCashbackValue.Count == 0)
-                CategoriesString = "РџРѕРєР° РЅРёС‡РµРіРѕ РЅРµС‚. Р”РѕР±Р°РІСЊС‚Рµ РєР°С‚РµРіРѕСЂРёР№!";
+                CategoriesString = "Р’С‹ РЅРµ СѓРєР°Р·Р°Р»Рё РєР°С‚РµРіРѕСЂРёРё РєРµС€Р±РµРєР°.";
 
             else
             {
@@ -4808,10 +4874,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
 }
 
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\BankCardListing\BankCardListViewModel.cs ===
-using cashback_domain.Entities;
-using cashback_maui.Application_layer.Notifications;
 using System.Text.RegularExpressions;
+using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -4823,6 +4889,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
 
         // РџРѕР»РЅС‹Р№ СЃРїРёСЃРѕРє РєР°СЂС‚ РёР· Р‘Р” (РґР»СЏ С„РёР»СЊС‚СЂР°С†РёРё)
         private readonly Dictionary<int, BankCardListItem> _allCards = [];
+        public IReadOnlyDictionary<int, BankCardListItem> AllCards => _allCards;
         private readonly IBankCardLocalRepository _cardLocalRepo;
         private readonly IBankLocalRepository _bankLocalRepo;
         private readonly Dictionary<string, IBankEntity> _bankNameToBank = [];
@@ -4833,7 +4900,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
             IMCCLocalRepository mccLocalRepo,
             IBankLocalRepository bankLocalRepo,
             INotificationManager notificationManager) : base(mccLocalRepo)
-            
+
         {
             _cardLocalRepo = cardLocalRepo;
             _bankLocalRepo = bankLocalRepo;
@@ -5037,15 +5104,13 @@ public partial class CashbacksView : ListingContentView
         BindingContext = viewModel;
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await viewModel.LoadAsync();
@@ -5082,6 +5147,18 @@ public partial class CashbacksView : ListingContentView
             var watchView = createWatchView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);
         }
+    }
+
+    public async Task OpenByIdAsync(int id)
+    {
+        await EnsureLoadedAsync();
+
+        if (!viewModel.AllCards.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("Р§С‚Рѕ-С‚Рѕ РїРѕС€Р»Рѕ РЅРµ С‚Р°Рє Рё РјС‹ РЅРµ СЃРјРѕРіР»Рё РѕС‚РєСЂС‹С‚СЊ Р±Р°РЅРєРѕРІСЃРєСѓСЋ РєР°СЂС‚Сѓ. РџРѕС…РѕР¶Рµ, РѕРЅР° СѓР¶Рµ СѓРґР°Р»РµРЅР°");
+            return;
+        }
+        contentManager.NavigateTo(createWatchView(contentManager, value));
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\BankCardListing\ColorPickerPopup.xaml ===
@@ -5566,6 +5643,10 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
                     // РЅРѕ РѕРЅ С…РѕС‚СЏ Р±С‹ РїРѕРґСЃРІРµС‚РёС‚ СЌР»РµРјРµРЅС‚
                     BankSelectorBorder.Focus();
                 }
+                else if (fieldName == "РіРѕРґ РёСЃС‚РµС‡РµРЅРёСЏ СЃСЂРѕРєР° РіРѕРґРЅРѕСЃС‚Рё")
+                    YearEntry.Focus();
+                else if (fieldName == "РјРµСЃСЏС† РёСЃС‚РµС‡РµРЅРёСЏ СЃСЂРѕРєР° РіРѕРґРЅРѕСЃС‚Рё")
+                    MonthEntry.Focus();
                 return false; // РўР°Р№РјРµСЂ СЃСЂР°Р±Р°С‚С‹РІР°РµС‚ РѕРґРёРЅ СЂР°Р·
             });
         };
@@ -5696,6 +5777,8 @@ public partial class RedactBankCardView : ContentView, IBackButtonInterceptor
     //}
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\BankCardListing\RedactBankCardViewModel.cs ===
+using System.Globalization;
+using System.Text.RegularExpressions;
 using cashback_domain.Entities;
 using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications; //// 0
@@ -5704,8 +5787,6 @@ using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace cashback_maui.Views.Listings.BankCardListing
 {
@@ -5757,7 +5838,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
         {
             _listViewModel = listViewModel;
             _originalItem = fillData;
-            
+
 
             if (fillData is not null)
             {
@@ -5845,7 +5926,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                     Note,
                     int.TryParse(Limit, out var res) ? res : null,
                     LastDigits,
-                    string.Join("/", [ExpiresMonth, ExpiresYear]),
+                    string.IsNullOrWhiteSpace(ExpiresMonth) || string.IsNullOrWhiteSpace(ExpiresYear) ? null : string.Join("/", [ExpiresMonth, ExpiresYear]),
                     SelectedColorHex,
                     CardName,
                     AreNotificationsEnabled ? SelectedTime : null,
@@ -5904,7 +5985,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 return;
 
             if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
-                expiresMonth = oldValue ?? string.Empty;
+                lastDigits = oldValue ?? string.Empty;
         }
         partial void OnExpiresMonthChanged(string? oldValue, string newValue)
         {
@@ -5934,7 +6015,7 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 return;
 
             if (!Regex.IsMatch(newValue, @"^[0-9]+$"))
-                expiresMonth = oldValue ?? string.Empty;
+                limit = oldValue ?? string.Empty;
         }
 
         private bool ValidateAllFields()
@@ -5944,6 +6025,10 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 validationRes = (false, "имя банка");
             if (string.IsNullOrWhiteSpace(CardName))
                 validationRes = (false, "имя карты");
+            if (!string.IsNullOrWhiteSpace(ExpiresMonth) && string.IsNullOrWhiteSpace(ExpiresYear))
+                validationRes = (false, "год истечения срока годности");
+            if (string.IsNullOrWhiteSpace(ExpiresMonth) && !string.IsNullOrWhiteSpace(ExpiresYear))
+                validationRes = (false, "месяц истечения срока годности");
 
             if (!validationRes.Item1)
             {
@@ -6037,6 +6122,31 @@ namespace cashback_maui.Views.Listings.BankCardListing
                                 Padding="12,10">
                             <Label Text="{Binding Note}" TextColor="Black" FontSize="16" />
                         </Border>
+                    </VerticalStackLayout>
+
+                    <!-- РЈР’Р•Р”РћРњР›Р•РќРР• -->
+                    <VerticalStackLayout Spacing="5" IsVisible="{Binding HasNotification}">
+                        <Label Text="РЈРІРµРґРѕРјР»РµРЅРёРµ" TextColor="Black" FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                            <Border Grid.Column="0"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                Padding="12,10">
+                                <Label Text="{Binding NotificationDay, StringFormat='{0}-Рµ С‡РёСЃР»Рѕ'}"
+                   TextColor="Black"
+                   FontSize="16" />
+                            </Border>
+                            <Border Grid.Column="1"
+                BackgroundColor="White"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                Padding="12,10">
+                                <Label Text="{Binding NotificationTime, StringFormat='{0:hh\\:mm}'}"
+                   TextColor="Black"
+                   FontSize="16" />
+                            </Border>
+                        </Grid>
                     </VerticalStackLayout>
 
                     <!-- Р—РђР“РћР›РћР’РћРљ РљРђРўР•Р“РћР РР™ -->
@@ -6153,6 +6263,10 @@ public partial class WatchBankCardViewModel : ObservableObject
     public bool HasExpires { get; }
     public bool HasNote { get; }
 
+    public int? NotificationDay { get; }
+    public TimeSpan? NotificationTime { get; }
+    public bool HasNotification { get; }
+
     public ObservableCollection<CategoryListItem> Categories { get; } = new();
 
     public bool HasCategories => Categories.Count > 0;
@@ -6167,6 +6281,10 @@ public partial class WatchBankCardViewModel : ObservableObject
         LastDigits = entity.LastDigits ?? string.Empty;
         Expires = entity.Expires ?? string.Empty;
         Note = entity.AdditionalInfo ?? string.Empty;
+
+        NotificationDay = entity.NotificationDay;
+        NotificationTime = entity.NotificationTime;
+        HasNotification = entity.NotificationDay is not null && entity.NotificationTime is not null;
 
         HasBankName = !string.IsNullOrWhiteSpace(BankName);
         HasLimit = !string.IsNullOrWhiteSpace(LimitText);
@@ -6352,6 +6470,30 @@ namespace cashback_maui.Views
         public string BackGroundColor => CardEntity.BackGroundColor;
         public string TextColor => BackGroundColor.ConvertColorToBWContrast();
 
+        private string _categoriesString = string.Empty;
+
+        public string CategoriesString
+        {
+            get => _categoriesString;
+            private set
+            {
+                if (_categoriesString == value) return;
+                _categoriesString = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public void LoadCategories(IReadOnlyDictionary<int, string> MCCsIdToMCCs)
+        {
+            if (CardEntity.CategoryIdToCashbackValue.Count == 0)
+                CategoriesString = "Вы не указали категории кешбека.";
+
+            else
+            {
+                CategoriesString = string.Join(" • ", CardEntity.CategoryIdToCashbackValue.Select(kvPair => $"{kvPair.Value}% {MCCsIdToMCCs[kvPair.Key]}"));
+            }
+        }
+
         public DiscountCardListItem(IDiscountCardEntity cardEntity)
         {
             CardEntity = cardEntity ?? throw new ArgumentNullException(nameof(cardEntity));
@@ -6366,10 +6508,10 @@ namespace cashback_maui.Views
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\DiscountCardListing\DiscountCardListViewModel.cs ===
-using cashback_domain.Entities;
-using cashback_maui.Application_layer.Notifications;
-using cashback_infrastructure.Analytics;
 using System.Text.RegularExpressions;
+using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
+using cashback_maui.Application_layer.Notifications;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing
 {
@@ -6381,6 +6523,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
 
         // Полный список карт из БД (для фильтрации)
         private readonly Dictionary<int, DiscountCardListItem> _allCards = [];
+        public IReadOnlyDictionary<int, DiscountCardListItem> AllCards => _allCards;
         private readonly Dictionary<int, IShopEntity> idToShop = [];
         private readonly Dictionary<string, IShopEntity> nameToShop = [];
         public IReadOnlyDictionary<string, IShopEntity> NameToShop { get => nameToShop; }
@@ -6406,6 +6549,8 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             await ExecuteSafelyAsync(LoadShopsAsyncUnsafe, "Ошибка при загрузке магазинов");
 
             await ExecuteSafelyAsync(LoadMCCsAsyncUnsafe, "Ошибка при загрузке всех категорий");
+            foreach (var item in _allCards.Values)
+                item.LoadCategories(MCCsIdsToNames);
 
             ApplyFilter(CurrentFilter);
         }
@@ -6456,6 +6601,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         public async Task<DiscountCardListItem> SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
+            cardWithId.LoadCategories(MCCsIdsToNames);
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
             MetricCounters.ReportDiscountCardSave();
@@ -6571,15 +6717,13 @@ public partial class DiscountsView : ListingContentView
         BindingContext = viewModel;
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await viewModel.LoadAsync();
@@ -6587,7 +6731,7 @@ public partial class DiscountsView : ListingContentView
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Ошибка при загрузке дисконтных карт: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Ошибка загрузки: {ex.Message}");
         }
         finally
         {
@@ -6616,6 +6760,18 @@ public partial class DiscountsView : ListingContentView
             var watchView = createWatchView(contentManager, tappedCard);
             contentManager.NavigateTo(watchView);
         }
+    }
+
+    public async Task OpenByIdAsync(int id)
+    {
+        await EnsureLoadedAsync();
+
+        if (!viewModel.AllCards.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("Что-то пошло не так и мы не смогли открыть дисконтную карту. Похоже, она уже удалена");
+            return;
+        }
+        contentManager.NavigateTo(createWatchView(contentManager, value));
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\DiscountCardListing\RedactDiscountCardView.xaml ===
@@ -6657,13 +6813,13 @@ public partial class DiscountsView : ListingContentView
 
                             <!-- РќР°Р·РІР°РЅРёРµ РєР°СЂС‚С‹ -->
                             <VerticalStackLayout Spacing="5">
-                                <Label Text="РќР°Р·РІР°РЅРёРµ РєР°СЂС‚С‹*" TextColor="Black" />
+                                <Label Text="РќР°Р·РІР°РЅРёРµ РєР°СЂС‚С‹" TextColor="Black" />
                                 <Entry Text="{Binding CardName}" x:Name="CardNameEntry" Placeholder="Р’РІРµРґРёС‚Рµ РЅР°Р·РІР°РЅРёРµ РєР°СЂС‚С‹..." BackgroundColor="White" TextColor="Black" />
                             </VerticalStackLayout>
 
                             <!-- РќРѕРјРµСЂ РєР°СЂС‚С‹ Рё С‚РёРї -->
                             <VerticalStackLayout Spacing="5">
-                                <Label Text="РќРѕРјРµСЂ РєР°СЂС‚С‹*" TextColor="Black" />
+                                <Label Text="РќРѕРјРµСЂ РєР°СЂС‚С‹" TextColor="Black" />
                                 <Grid ColumnDefinitions="*, 120" ColumnSpacing="10">
                                     <Entry Grid.Column="0" Text="{Binding CardNumber}" BackgroundColor="White" TextColor="Black" />
                                     <Picker Grid.Column="1" ItemsSource="{Binding BarcodeTypes}" SelectedItem="{Binding BarcodeType}" BackgroundColor="White" TextColor="Black" />
@@ -7103,6 +7259,7 @@ public partial class RedactDiscountCardView : ContentView
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\DiscountCardListing\RedactDiscountCardViewModel.cs ===
+using System.Globalization;
 using cashback_domain.Entities;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
@@ -7113,7 +7270,6 @@ using cashback_maui.Extensions;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
 
@@ -7127,7 +7283,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
     [ObservableProperty] private string shopName = StartShopName;
     [ObservableProperty] private string cardName = string.Empty;
     [ObservableProperty] private string cardNumber = string.Empty;
-    [ObservableProperty] private string barcodeType = "EAN-13";
+    [ObservableProperty] private string barcodeType = "Ean13";
     [ObservableProperty] private string selectedColorHex = "#FF0000";
 
 
@@ -7232,7 +7388,7 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         // Создаем штрихкод, если введены данные
         IBarcode? barcode = string.IsNullOrWhiteSpace(CardNumber)
             ? null
-            : new BarcodeFromUI(BarcodeType, CardNumber);
+            : new BarcodeFromUI(BarcodeType, CardNumber.Trim());
 
         var previousNotification = _originalItem?.CardEntity.NotificationTime;
         var previousNotificationDay = _originalItem?.CardEntity.NotificationDay;
@@ -7258,13 +7414,13 @@ public partial class RedactDiscountCardViewModel : BaseRedactCardViewmodel
         ScheduleNotification(previousNotification, previousNotificationDay, res.CardEntity);
 
         if (_originalItem is not null && !_originalItem.CardEntity.CategoryIdToCashbackValue.IsDictEqualTo(mccDict))
-            MetricCounters.ReportBankCardEditCategories();
+            MetricCounters.ReportDiscountCardEditCategories();
 
-        IsDirty = false; 
+        IsDirty = false;
         changedCategories = false;
         OnCloseRequested?.Invoke(res); // Закрываем экран после сохранения
 
-       
+
     }
 
     [RelayCommand]
@@ -7491,12 +7647,11 @@ public partial class WatchDiscountCardView : ContentView, IAppearable
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\DiscountCardListing\WatchDiscountCardViewModel.cs ===
+using System.Collections.ObjectModel;
 using cashback_domain.Entities.Cards.Discount_Card;
 using cashback_infrastructure;
-using cashback_infrastructure.Analytics;
 using cashback_maui.Views.Listings.BankCardListing.Categories;
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Collections.ObjectModel;
 using ZXing.Net.Maui;
 
 namespace cashback_maui.Views.Listings.DiscountCardListing;
@@ -7554,9 +7709,6 @@ public partial class WatchDiscountCardViewModel : ObservableObject
         }
 
         shopName = listViewModel.GetCardShopInfo(entity).Name;
-
-        //наверно для view тут?
-        MetricCounters.ReportDiscountCardView();
     }
 
     private async Task LoadBarcodeImage(IBarcode barcode)
@@ -7866,6 +8018,7 @@ public partial class PromotionView : ListingContentView
     private readonly Func<IContentManager, PromoCodeListItem, WatchPromocodeView> _createWatchView;
     private bool _isLoaded;
     private bool _suppressNextCardTap;
+
     public PromotionView(
         TopPanelRoot topPanel,
         PromotionViewModel viewModel,
@@ -7894,15 +8047,13 @@ public partial class PromotionView : ListingContentView
         _viewModel.ApplyFilter(e.NewTextValue);
     }
 
-    public override async void OnAppear()
+    protected override async Task LoadInternalAsync()
     {
         if (_isLoaded) return;
 
         LoadingView.IsVisible = true;
         CardsListView.IsVisible = false;
-
         await Task.Delay(50);
-
         try
         {
             await _viewModel.LoadAsync();
@@ -7934,11 +8085,11 @@ public partial class PromotionView : ListingContentView
 
     private async void OnCopyClicked(object sender, EventArgs e)
     {
-        _suppressNextCardTap = true;
-
         if (sender is not Button button ||
-            button.BindingContext is not PromoCodeListItem item)
+        button.BindingContext is not PromoCodeListItem item)
             return;
+
+        _suppressNextCardTap = true;
 
         await Clipboard.Default.SetTextAsync(item.PromotionEntity.Code);
 
@@ -7977,17 +8128,30 @@ public partial class PromotionView : ListingContentView
         }
 
         if (item is null) return;
+        MetricCounters.ReportPromocodeWatch();
         var view = _createWatchView(_contentManager, item);
         _contentManager.NavigateTo(view);
     }
+
+    public async Task OpenByIdAsync(int id)
+    {
+        await EnsureLoadedAsync();
+
+        if (!_viewModel.AllPromocodes.TryGetValue(id, out var value))
+        {
+            SemanticScreenReader.Announce("Р§С‚Рѕ-С‚Рѕ РїРѕС€Р»Рѕ РЅРµ С‚Р°Рє Рё РјС‹ РЅРµ СЃРјРѕРіР»Рё РѕС‚РєСЂС‹С‚СЊ РїСЂРѕРјРѕРєРѕРґ. РџРѕС…РѕР¶Рµ, РѕРЅ СѓР¶Рµ СѓРґР°Р»С‘РЅ");
+            return;
+        }
+        _contentManager.NavigateTo(_createWatchView(_contentManager, value));
+    }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\Promocodes\PromotionViewModel.cs ===
-using System.Text.RegularExpressions;
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using cashback_domain.Entities;
+using cashback_infrastructure.Analytics;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
-using cashback_infrastructure.Analytics;
 
 
 namespace cashback_maui.Views.Listings.Promocodes
@@ -7998,6 +8162,7 @@ namespace cashback_maui.Views.Listings.Promocodes
 
         private readonly IPromotionLocalRepository _promotionLocalRepository;
         private readonly Dictionary<int, PromoCodeListItem> _allPromocodes = [];
+        public IReadOnlyDictionary<int, PromoCodeListItem> AllPromocodes => _allPromocodes;
         private readonly INotificationManager _notificationManager;
         private readonly IShopLocalRepository _shopLocalRepo;
 
@@ -8118,12 +8283,7 @@ namespace cashback_maui.Views.Listings.Promocodes
         {
             var entity = listItem.PromotionEntity;
 
-            if (!entity.IsUsed)
-                await _notificationManager.CancelPromotionNotifications(entity);
-            else if (entity.AreNotificationsEnabled)
-                await _notificationManager.SchedulePromotionNotifications(entity);
-
-            listItem.PromotionEntity = new PromotionFromUI(
+            var updatedEntity = new PromotionFromUI(
                 entity.ShopID,
                 entity.ValidUntil,
                 !entity.IsUsed,
@@ -8134,8 +8294,21 @@ namespace cashback_maui.Views.Listings.Promocodes
                 entity.AreNotificationsEnabled
             );
 
-            var promoWithID = new PromoCodeListItem(
-                await _promotionLocalRepository.SaveAsync(listItem.PromotionEntity));
+            // Сохраняем новое состояние промокода.
+            var savedEntity = await _promotionLocalRepository.SaveAsync(updatedEntity);
+
+            var promoWithID = new PromoCodeListItem(savedEntity);
+
+            // Отменяем уведомления, запланированные для прежнего состояния.
+            await _notificationManager.CancelPromotionNotifications(entity);
+
+            // Если промокод снова активен, планируем уведомления заново.
+            if (!promoWithID.PromotionEntity.IsUsed &&
+                promoWithID.PromotionEntity.AreNotificationsEnabled)
+            {
+                await _notificationManager.SchedulePromotionNotifications(
+                    promoWithID.PromotionEntity);
+            }
 
             _allPromocodes[promoWithID.PromotionEntity.Id!.Value] = promoWithID;
 
@@ -8186,12 +8359,14 @@ namespace cashback_maui.Views.Listings.Promocodes
                     <VerticalStackLayout Spacing="15">
 
                         <!-- РњР°РіР°Р·РёРЅ -->
+                        <!-- РњР°РіР°Р·РёРЅ -->
                         <VerticalStackLayout Spacing="5">
+                            <Label Text="РњР°РіР°Р·РёРЅ" TextColor="Black" />
                             <Border x:Name="ShopSelectorBorder"
-                                    BackgroundColor="White"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 8"
-                                    Padding="12,10">
+                                BackgroundColor="White"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="12,10">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnShopClicked" />
                                 </Border.GestureRecognizers>
@@ -8250,7 +8425,7 @@ namespace cashback_maui.Views.Listings.Promocodes
                         <Grid ColumnDefinitions="*, Auto">
                             <VerticalStackLayout>
                                 <Label Text="РЈРІРµРґРѕРјР»РµРЅРёСЏ" TextColor="Black" />
-                                <Label Text="РќР°РїРѕРјРЅРёРјРј РїРµСЂРµРґ С‚РµРј, РєР°Рє РїСЂРѕРјРѕРєРѕРґ СЃРіРѕСЂРёС‚"
+                                <Label Text="РќР°РїРѕРјРЅРёРј РїРµСЂРµРґ С‚РµРј, РєР°Рє РїСЂРѕРјРѕРєРѕРґ СЃРіРѕСЂРёС‚"
                                        FontSize="12"
                                        TextColor="Gray" />
                             </VerticalStackLayout>
@@ -8402,7 +8577,6 @@ public partial class RedactPromocodeView : ContentView, IBackButtonInterceptor
     }
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\Promocodes\RedactPromocodeViewModel.cs ===
-using cashback_domain.Entities;
 using cashback_maui.Application_layer.Notifications;
 using cashback_maui.EntitiesFromUI;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8616,10 +8790,8 @@ public partial class RedactPromocodeViewModel : BaseRedactViewmodel
     </Grid>
 </ContentView>
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\Promocodes\WatchPromocodeView.xaml.cs ===
-using cashback_maui.Extensions;
 using cashback_maui.Navigation;
 using cashback_maui.Views.TopPanel;
-using CommunityToolkit.Maui.Extensions;
 
 namespace cashback_maui.Views.Listings.Promocodes;
 
@@ -8697,7 +8869,6 @@ public partial class WatchPromocodeView : ContentView, IAppearable
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\Promocodes\WatchPromocodeViewModel.cs ===
 using CommunityToolkit.Mvvm.ComponentModel;
-using cashback_domain.Entities;
 
 namespace cashback_maui.Views.Listings.Promocodes;
 
@@ -8895,8 +9066,8 @@ namespace cashback_maui.Views.Listings
 }
 === G:\proekt\cashback-app\cashback-maui\Views\Listings\BaseRedactViewmodel.cs ===
 using cashback_maui.Application_layer.Notifications;
-using cashback_maui.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Plugin.LocalNotification;
 
 namespace cashback_maui.Views.Listings
 {
@@ -8917,14 +9088,32 @@ namespace cashback_maui.Views.Listings
 
         private async Task RequestNotificationPermissionAsync()
         {
-            bool granted = await VisualTreeExtensions.RequestNotificationPermissionAsync();
+            bool granted = true;
+
+            // Проверяем разрешения на платформах,
+            // поддерживаемых Plugin.LocalNotification.
+            if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+            {
+                granted = await LocalNotificationCenter.Current.AreNotificationsEnabled();
+
+                if (!granted)
+                {
+                    await LocalNotificationCenter.Current.RequestNotificationPermission();
+
+                    granted = await LocalNotificationCenter.Current.AreNotificationsEnabled();
+                }
+            }
+
+            // Разрешение получено или платформа не требует
+            // запроса через этот механизм.
             if (granted)
                 return;
 
-            // Пользователь отказал — возвращаем переключатель в false
+            // Пользователь отказал — возвращаем переключатель в false.
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 _isRevertingNotificationToggle = true;
+
                 try
                 {
                     AreNotificationsEnabled = false;
@@ -8935,11 +9124,13 @@ namespace cashback_maui.Views.Listings
                 }
             });
 
-            // Предлагаем открыть настройки (актуально для «больше не спрашивать»)
+            // Предлагаем открыть настройки.
             await MainThread.InvokeOnMainThreadAsync(async () =>
             {
                 var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-                if (page is null) return;
+
+                if (page is null)
+                    return;
 
                 bool goToSettings = await page.DisplayAlertAsync(
                     "Нужно разрешение",
@@ -9363,7 +9554,7 @@ public partial class TopPanelCard : ContentView
 
                 <Label
                     Grid.Column="2"
-                    Text="РР·РјРµРЅРёС‚СЊ РєР°СЂС‚Сѓ"
+                    Text="РР·РјРµРЅРёС‚СЊ"
                     FontSize="16"
                     TextColor="{StaticResource Primary}"
                     VerticalOptions="Center"
@@ -9584,6 +9775,7 @@ namespace cashback_maui.Views
     public abstract class ListingContentView : ContentView, IAppearable
     {
         public TopPanelRoot TopPanel;
+        protected Task? _loadTask;
 
         protected ListingContentView(TopPanelRoot topPanel)
         {
@@ -9596,12 +9788,22 @@ namespace cashback_maui.Views
         /// Загружайте здесь данные из БД
         /// Пока идёт загрузка, должно прокручиваться колёсико
         /// </summary>
-        public virtual void OnAppear() { }
+        public virtual void OnAppear() {
+            _loadTask ??= LoadInternalAsync();
+        }
         public virtual void OnDisappear() { }
 
         public abstract void OnPlusButtonClicked(object sender, EventArgs e);
 
         public abstract void OnSearchTextChanged(object sender, TextChangedEventArgs e);
+
+        public async Task EnsureLoadedAsync()
+        {
+            if (_loadTask is not null)
+                await _loadTask;
+        }
+
+        protected abstract Task LoadInternalAsync();
     }
 }
 === G:\proekt\cashback-app\cashback-maui\cashback-maui.csproj ===
@@ -9876,6 +10078,7 @@ using cashback_maui.Views.Listings.BankCardListing;
 using cashback_maui.Views.Listings.DiscountCardListing;
 using cashback_maui.Views.Listings.Promocodes;
 using cashback_maui.Views.Loading;
+using Plugin.LocalNotification;
 
 namespace cashback_maui;
 
@@ -9888,10 +10091,12 @@ public partial class MainPage : ContentPage
     private bool IsAppInitialized = false;
     private readonly PromotionView _promotionView;
     private readonly INotificationManager _notificationManager;
-
     private bool _metricsStarted = false;
-
+    private readonly IServiceProvider _serviceProvider;
+    private string? _pendingNotificationData;
+    private bool _launchNotificationProcessed = false;
     public MainPage(
+        IServiceProvider serviceProvider,
         Func<ContentView, IContentManager> createContentManager,
         Func<IContentManager, CashbacksView> cashbacksViewFactory,
         Func<IContentManager, DiscountsView> discountsViewFactory,
@@ -9902,6 +10107,7 @@ public partial class MainPage : ContentPage
         InitializeComponent();
 
         ContentManager = createContentManager(ContentHost);
+        _serviceProvider = serviceProvider;
 
         // Присваиваем внедренные объекты
         _cashbacksView = cashbacksViewFactory(ContentManager);
@@ -9911,6 +10117,8 @@ public partial class MainPage : ContentPage
         _notificationManager = notificationManager;
 
         ContentManager.NavigationChanged += OnNavigationChanged;
+
+        App.PendingNotificationNavigation += OnPendingNotificationNavigation;
     }
 
     private static string GetOrCreateInstanceId()
@@ -9949,19 +10157,57 @@ public partial class MainPage : ContentPage
         {
             await DisplayAlertAsync("Ошибка запуска", $"Не удалось загрузить базу данных: {ex.Message}", "ОК");
         }
-        finally
-        {
-            ContentManager.ReplaceRoot(_cashbacksView);
-            IsAppInitialized = true;
-        }
 
         if (!_metricsStarted)
         {
-            var metrics = IPlatformApplication.Current?.Services.GetRequiredService<MetricCounters>();
-            var pusher = IPlatformApplication.Current?.Services.GetRequiredService<MetricsPusherService>();
-            pusher.Start(GetOrCreateInstanceId());
-            _metricsStarted = true;
+            try
+            {
+                MetricCounters.EnsureInitialized();
+                var metrics = _serviceProvider.GetRequiredService<MetricCounters>();
+                var pusher = _serviceProvider.GetRequiredService<MetricsPusherService>();
+                pusher.Start(GetOrCreateInstanceId());
+                _metricsStarted = true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MetricsPush] не удалось запустить: {ex}");
+            }
         }
+
+        var navigated = false;
+
+        // 1. Холодный старт
+        if (!_launchNotificationProcessed)
+        {
+            _launchNotificationProcessed = true;
+
+            var launchDetails = LocalNotificationCenter.LaunchNotificationDetails;
+
+            if (launchDetails?.DidNotificationLaunchApp == true)
+            {
+                var data = launchDetails.Request?.ReturningData;
+
+                if (!string.IsNullOrWhiteSpace(data))
+                    navigated = await TryNavigateFromNotificationDataAsync(data);
+            }
+        }
+
+        // 2. Горячий тап, пришедший пока шла инициализация
+        if (_pendingNotificationData is not null)
+        {
+            var data = _pendingNotificationData;
+            _pendingNotificationData = null;
+            if (!navigated)
+                navigated = await TryNavigateFromNotificationDataAsync(data);
+        }
+
+        // 3. Фолбэк — если уведомления не было или данные невалидны
+        if (!navigated)
+        {
+            ContentManager.ReplaceRoot(_cashbacksView);
+        }
+
+        IsAppInitialized = true;
     }
 
     //Переключение вкладок
@@ -10049,6 +10295,52 @@ public partial class MainPage : ContentPage
         }
 
         return base.OnBackButtonPressed();
+    }
+
+    private async void OnPendingNotificationNavigation(string data)
+    {
+        if (string.IsNullOrEmpty(data)) return;
+
+        // Приложение ещё не инициализировано — придержим до конца OnAppearing
+        if (!IsAppInitialized)
+        {
+            _pendingNotificationData = data;
+            return;
+        }
+
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+            await TryNavigateFromNotificationDataAsync(data));
+    }
+
+    private async Task<bool> TryNavigateFromNotificationDataAsync(string data)
+    {
+        var splitData = data.Split(';');
+        if (splitData.Length < 2 || !int.TryParse(splitData[1], out var id))
+        {
+            SemanticScreenReader.Announce("Не удалось открыть предмет уведомления");
+            return false;
+        }
+
+        switch (splitData[0])
+        {
+            case "bankcard":
+                ContentManager.ReplaceRoot(_cashbacksView);
+                await _cashbacksView.OpenByIdAsync(id);
+                return true;
+
+            case "promocode":
+                ContentManager.ReplaceRoot(_promotionView);
+                await _promotionView.OpenByIdAsync(id);
+                return true;
+
+            case "discountcard":
+                ContentManager.ReplaceRoot(_discountsView);
+                await _discountsView.OpenByIdAsync(id);
+                return true;
+
+            default:
+                return false;
+        }
     }
 }
 === G:\proekt\cashback-app\cashback-unit-tests\tests-infrastructure\DB\BankCardRepoTests.cs ===

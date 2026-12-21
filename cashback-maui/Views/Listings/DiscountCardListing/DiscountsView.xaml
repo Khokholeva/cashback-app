@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<views:ListingContentView 
+
+<views:ListingContentView
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:cashback_maui.Views"
@@ -7,48 +8,70 @@
     x:Class="cashback_maui.Views.Listings.DiscountCardListing.DiscountsView"
     x:Name="RootView">
 
-    <!-- Ваш оригинальный Grid -->
     <Grid RowDefinitions="75,*">
 
-        <!-- 1. Верхняя панель (остается без изменений) -->
-        <ContentView x:Name="TopPanelHost" Grid.Row="0" />
+        <!-- Верхняя панель -->
+        <ContentView
+            x:Name="TopPanelHost"
+            Grid.Row="0" />
 
-        <!-- 2. Основной контент (вторая строка) -->
+        <!-- Основной контент -->
         <Grid Grid.Row="1">
 
-            <!-- Слой загрузки (по умолчанию скрыт) -->
             <CollectionView
                 x:Name="CardsListView"
                 ItemsSource="{Binding DiscountCards}">
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="views:DiscountCardListItem">
+
                         <Border
                             BackgroundColor="{Binding BackGroundColor}"
                             StrokeThickness="0"
                             StrokeShape="RoundRectangle 12"
-                            HeightRequest="100"
-                            Margin="10">
+                            Margin="10,5">
 
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnCardTapped" />
                             </Border.GestureRecognizers>
 
-                            <Label
-                                Text="{Binding CardEntity.Name}"
-                                TextColor="{Binding TextColor}"
-                                VerticalOptions="Center"
-                                HorizontalOptions="Center"
-                                FontSize="16" />
+                            <!-- Название карты и категории кешбека -->
+                            <Grid
+                                RowDefinitions="Auto,Auto"
+                                RowSpacing="10"
+                                Padding="15">
+
+                                <Label
+                                    Grid.Row="0"
+                                    Text="{Binding CardEntity.Name}"
+                                    TextColor="{Binding TextColor}"
+                                    FontSize="18"
+                                    FontAttributes="Bold"
+                                    VerticalOptions="Center" />
+
+                                <Label
+                                    Grid.Row="1"
+                                    Text="{Binding CategoriesString}"
+                                    TextColor="{Binding TextColor}"
+                                    Opacity="0.7"
+                                    FontSize="14"
+                                    VerticalOptions="Center" />
+
+                            </Grid>
 
                         </Border>
+
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
+
             </CollectionView>
 
+            <!-- Индикатор загрузки -->
             <loading:LoadingView
                 x:Name="LoadingView" />
 
         </Grid>
+
     </Grid>
+
 </views:ListingContentView>

@@ -39,6 +39,8 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
             await ExecuteSafelyAsync(LoadShopsAsyncUnsafe, "Ошибка при загрузке магазинов");
 
             await ExecuteSafelyAsync(LoadMCCsAsyncUnsafe, "Ошибка при загрузке всех категорий");
+            foreach (var item in _allCards.Values)
+                item.LoadCategories(MCCsIdsToNames);
 
             ApplyFilter(CurrentFilter);
         }
@@ -62,7 +64,8 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
                 _allCards.Values
                 .Where(card =>
                 regex.IsMatch(card.CardEntity.Name)
-                || regex.IsMatch(idToShop[card.CardEntity.ShopId].Name)));
+                || regex.IsMatch(idToShop[card.CardEntity.ShopId].Name)
+                || regex.IsMatch(card.CategoriesString)));
         }
 
         private async Task LoadCardsAsyncUnsafe()
@@ -89,6 +92,7 @@ namespace cashback_maui.Views.Listings.DiscountCardListing
         public async Task<DiscountCardListItem> SaveAsync(IDiscountCardEntity card)
         {
             var cardWithId = new DiscountCardListItem(await _cardLocalRepo.SaveAsync(card));
+            cardWithId.LoadCategories(MCCsIdsToNames);
             _allCards[cardWithId.CardEntity.Id!.Value] = cardWithId;
             ApplyFilter(CurrentFilter);
             MetricCounters.ReportDiscountCardSave();

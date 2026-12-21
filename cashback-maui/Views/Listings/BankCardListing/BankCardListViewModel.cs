@@ -81,7 +81,8 @@ namespace cashback_maui.Views.Listings.BankCardListing
                 _allCards.Values
                 .Where(card =>
                 regex.IsMatch(card.CardEntity.Name)
-                || regex.IsMatch(card.CardEntity.Bank.Name)));
+                || regex.IsMatch(card.CardEntity.Bank.Name)
+                || regex.IsMatch(card.CategoriesString)));
         }
 
         public async Task<BankCardListItem> SaveAsync(IBankCardEntity card) //// 0
