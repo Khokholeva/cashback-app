@@ -35,8 +35,8 @@
                 <Image
                     x:Name="CashbackIcon"
                     Source="cashback_cards_dark.svg"
-                    WidthRequest="12.36"
-                    HeightRequest="12.36"
+                    WidthRequest="24"
+                    HeightRequest="24"
                     Aspect="AspectFit"
                     HorizontalOptions="Center"
                     VerticalOptions="Center" />
@@ -66,8 +66,8 @@
                 <Image
                     x:Name="DiscountIcon"
                     Source="discount_cards_dark.svg"
-                    WidthRequest="17"
-                    HeightRequest="16.23"
+                    WidthRequest="24"
+                    HeightRequest="24"
                     Aspect="AspectFit"
                     HorizontalOptions="Center"
                     VerticalOptions="Center" />

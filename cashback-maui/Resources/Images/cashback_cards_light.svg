@@ -1,3 +1,8 @@
-<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M12.3409 1.52273L1.52273 12.3409M4.61364 2.68182C4.61364 3.74873 3.74873 4.61364 2.68182 4.61364C1.6149 4.61364 0.75 3.74873 0.75 2.68182C0.75 1.6149 1.6149 0.75 2.68182 0.75C3.74873 0.75 4.61364 1.6149 4.61364 2.68182ZM13.1136 11.1818C13.1136 12.2487 12.2487 13.1136 11.1818 13.1136C10.1149 13.1136 9.25 12.2487 9.25 11.1818C9.25 10.1149 10.1149 9.25 11.1818 9.25C12.2487 9.25 13.1136 10.1149 13.1136 11.1818Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#EDDFDC"/>
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(5 5)">
+        <path d="M12 2.8L13.35 9.55C13.45 10.15 13 10.65 12.4 10.75L3 12.25C2.4 12.35 1.9 11.95 1.8 11.35L1.55 9.8" stroke="#EDDFDC" stroke-width="0.75" stroke-linejoin="round"/>
+        <path d="M1.85 0.75H10.65C11.4 0.75 12 1.35 12 2.1V8.65C12 9.4 11.4 10 10.65 10H1.85C1.1 10 0.5 9.4 0.5 8.65V2.1C0.5 1.35 1.1 0.75 1.85 0.75Z" stroke="#EDDFDC" stroke-width="0.75"/>
+        <path d="M0.5 2.8H12V4.1H0.5V2.8Z" fill="#EDDFDC"/>
+        <path d="M2.4 5.35H10.1" stroke="#EDDFDC" stroke-width="0.75" stroke-linecap="square"/>
+    </g>
 </svg>
